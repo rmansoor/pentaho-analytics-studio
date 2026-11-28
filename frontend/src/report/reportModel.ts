@@ -1,0 +1,173 @@
+import type { MetaColumn, MetaQueryResult, ReportColumn, ReportFilter, ReportGroup, ReportSpec, SummaryType } from '../lib/types';
+
+export function newReport(domain: string, model: string, modelName: string): ReportSpec {
+  return {
+    version: 1,
+    kind: 'report',
+    title: modelName ? `${modelName} report` : 'Untitled report',
+    domain,
+    model,
+    modelName,
+    columns: [],
+    groups: [],
+    filters: [],
+    options: { distinct: true, rowLimit: 1000, pageSize: 50, template: 'clean', showGrandTotal: true, showRowNumbers: false },
+  };
+}
+
+export const isNumeric = (dt: string) => dt === 'NUMERIC';
+
+export function defaultSummary(c: MetaColumn): SummaryType {
+  return isNumeric(c.dataType) && c.defaultAggregation !== 'NONE' ? 'SUM' : 'NONE';
+}
+
+/** Body for POST /meta/query. Group fields come first, then columns. */
+export function queryBody(spec: ReportSpec, promptValues?: Record<string, string[]>) {
+  const cols = [
+    ...spec.groups.map((g) => ({ column: g.column, aggregation: 'NONE' })),
+    ...spec.columns.map((c) => ({ column: c.column, aggregation: c.aggregation })),
+  ];
+  const filters = spec.filters
+    .map((f) => ({ ...f, values: promptValues?.[f.id] ?? f.values }))
+    .filter((f) => f.op === 'IS_NULL' || f.op === 'NOT_NULL' || f.values.length > 0)
+    .map((f) => ({ column: f.column, op: f.op, values: f.values, combine: f.combine ?? 'AND' }));
+  const sorts = [
+    ...spec.groups.map((g) => ({ column: g.column, aggregation: 'NONE', dir: g.sort })),
+    ...spec.columns.filter((c) => c.sort).map((c) => ({ column: c.column, aggregation: c.aggregation, dir: c.sort })),
+  ];
+  return { domain: spec.domain, model: spec.model, distinct: spec.options.distinct, limit: spec.options.rowLimit, columns: cols, filters, sorts };
+}
+
+export type Cell = string | number | boolean | null;
+export interface ReportLine {
+  kind: 'group-head' | 'data' | 'group-foot' | 'grand';
+  depth: number;
+  label?: string;
+  values: Cell[]; // aligned with spec.columns
+  rowNumber?: number;
+  rawIndex?: number;
+}
+
+export function summarize(values: Cell[], t: SummaryType): number | null {
+  if (t === 'NONE') return null;
+  if (t === 'COUNT') return values.filter((v) => v !== null && v !== '').length;
+  if (t === 'COUNT_DISTINCT') return new Set(values.filter((v) => v !== null)).size;
+  const nums = values.filter((v): v is number => typeof v === 'number');
+  if (!nums.length) return null;
+  switch (t) {
+    case 'SUM':
+      return nums.reduce((a, b) => a + b, 0);
+    case 'AVERAGE':
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    case 'MINIMUM':
+      return Math.min(...nums);
+    case 'MAXIMUM':
+      return Math.max(...nums);
+  }
+  return null;
+}
+
+/** Turns the flat result into group headers, data rows, group footers and a grand total. */
+export function layoutReport(spec: ReportSpec, res: MetaQueryResult): ReportLine[] {
+  const g = spec.groups.length;
+  const out: ReportLine[] = [];
+  const open: { key: string; start: number }[] = [];
+  const dataSince = (start: number) => out.slice(start).filter((l) => l.kind === 'data');
+  const closeTo = (level: number) => {
+    while (open.length > level) {
+      const grp = open.pop()!;
+      const depth = open.length;
+      const rows = dataSince(grp.start);
+      if (spec.groups[depth]?.showSummary && spec.columns.some((c) => c.summary !== 'NONE')) {
+        out.push({ kind: 'group-foot', depth, label: `${grp.key} total`, values: spec.columns.map((c, i) => summarize(rows.map((r) => r.values[i]), c.summary)) });
+      }
+    }
+  };
+  let n = 0;
+  res.rows.forEach((row, ri) => {
+    const keys = row.slice(0, g).map((v) => (v === null ? '(empty)' : String(v)));
+    let level = 0;
+    while (level < open.length && open[level].key === keys[level]) level++;
+    closeTo(level);
+    for (let d = level; d < g; d++) {
+      out.push({ kind: 'group-head', depth: d, label: `${spec.groups[d].caption}: ${keys[d]}`, values: [] });
+      open.push({ key: keys[d], start: out.length });
+    }
+    out.push({ kind: 'data', depth: g, values: row.slice(g) as Cell[], rowNumber: ++n, rawIndex: ri });
+  });
+  closeTo(0);
+  if (spec.options.showGrandTotal && spec.columns.some((c) => c.summary !== 'NONE') && res.rows.length) {
+    const data = out.filter((l) => l.kind === 'data');
+    out.push({ kind: 'grand', depth: 0, label: 'Grand total', values: spec.columns.map((c, i) => summarize(data.map((r) => r.values[i]), c.summary)) });
+  }
+  return out;
+}
+
+/** Pages hold `pageSize` data rows; headers/footers travel with their rows. */
+export function paginate(lines: ReportLine[], pageSize: number): ReportLine[][] {
+  if (pageSize <= 0) return [lines];
+  const pages: ReportLine[][] = [];
+  let cur: ReportLine[] = [];
+  let count = 0;
+  for (const l of lines) {
+    if (l.kind === 'data' && count >= pageSize) {
+      pages.push(cur);
+      cur = [];
+      count = 0;
+    }
+    if (l.kind === 'data') count++;
+    cur.push(l);
+  }
+  if (cur.length) pages.push(cur);
+  return pages.length ? pages : [[]];
+}
+
+export const SUMMARY_LABEL: Record<SummaryType, string> = {
+  NONE: 'None',
+  SUM: 'Sum',
+  AVERAGE: 'Average',
+  COUNT: 'Count',
+  COUNT_DISTINCT: 'Count distinct',
+  MINIMUM: 'Minimum',
+  MAXIMUM: 'Maximum',
+};
+export const AGG_LABEL: Record<string, string> = {
+  NONE: 'None (detail rows)',
+  SUM: 'Sum',
+  AVERAGE: 'Average',
+  COUNT: 'Count',
+  COUNT_DISTINCT: 'Count distinct',
+  MINIMUM: 'Minimum',
+  MAXIMUM: 'Maximum',
+};
+
+export const OP_LABEL: Record<string, string> = {
+  EQUAL: 'equals',
+  NOT_EQUAL: 'does not equal',
+  IN: 'is one of',
+  NOT_IN: 'is not one of',
+  GT: 'greater than',
+  GTE: 'at least',
+  LT: 'less than',
+  LTE: 'at most',
+  BETWEEN: 'between',
+  CONTAINS: 'contains',
+  NOT_CONTAINS: 'does not contain',
+  BEGINS_WITH: 'begins with',
+  ENDS_WITH: 'ends with',
+  IS_NULL: 'is empty',
+  NOT_NULL: 'is not empty',
+};
+
+export function opsFor(dataType: string): string[] {
+  if (dataType === 'NUMERIC' || dataType === 'DATE') return ['EQUAL', 'NOT_EQUAL', 'IN', 'NOT_IN', 'GT', 'GTE', 'LT', 'LTE', 'BETWEEN', 'IS_NULL', 'NOT_NULL'];
+  return ['IN', 'NOT_IN', 'EQUAL', 'NOT_EQUAL', 'CONTAINS', 'NOT_CONTAINS', 'BEGINS_WITH', 'ENDS_WITH', 'IS_NULL', 'NOT_NULL'];
+}
+
+export function describeReportFilter(f: ReportFilter): string {
+  if (f.op === 'IS_NULL' || f.op === 'NOT_NULL') return `${f.caption} ${OP_LABEL[f.op]}`;
+  const vals = f.op === 'BETWEEN' ? `${f.values[0] ?? '…'} and ${f.values[1] ?? '…'}` : f.values.slice(0, 3).join(', ') + (f.values.length > 3 ? ` +${f.values.length - 3}` : '');
+  return `${f.caption} ${OP_LABEL[f.op]} ${vals || '(any)'}`;
+}
+
+export type { ReportColumn, ReportGroup };

@@ -1,0 +1,418 @@
+package org.pentaho.studio.meta;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.pentaho.commons.connection.IPentahoResultSet;
+import org.pentaho.metadata.model.Category;
+import org.pentaho.metadata.model.Domain;
+import org.pentaho.metadata.model.LogicalColumn;
+import org.pentaho.metadata.model.LogicalModel;
+import org.pentaho.metadata.model.concept.types.AggregationType;
+import org.pentaho.metadata.model.concept.types.DataType;
+import org.pentaho.metadata.query.model.CombinationType;
+import org.pentaho.metadata.query.model.Constraint;
+import org.pentaho.metadata.query.model.Order;
+import org.pentaho.metadata.query.model.Query;
+import org.pentaho.metadata.query.model.Selection;
+import org.pentaho.metadata.repository.IMetadataDomainRepository;
+import org.pentaho.platform.engine.core.system.PentahoSessionHolder;
+import org.pentaho.platform.engine.core.system.PentahoSystem;
+import org.pentaho.platform.plugin.action.pentahometadata.MetadataQueryComponent;
+import org.pentaho.platform.util.messages.LocaleHelper;
+import org.pentaho.studio.util.Json;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Relational (Pentaho Metadata) endpoints used by the Report workspace.
+ * Served at /pentaho/plugin/analytics-studio/api/meta/*. Queries are expressed as a structured
+ * JSON spec and executed through MetadataQueryComponent, so model security and row-level
+ * security of the platform apply.
+ */
+@Path( "/analytics-studio/api/meta" )
+public class MetadataResource {
+  private static final Log LOG = LogFactory.getLog( MetadataResource.class );
+  static final int HARD_ROW_LIMIT = 50_000;
+
+  protected IMetadataDomainRepository repo() {
+    IMetadataDomainRepository r = PentahoSystem.get( IMetadataDomainRepository.class, PentahoSessionHolder.getSession() );
+    if ( r == null ) {
+      throw new IllegalStateException( "Metadata domain repository is not available" );
+    }
+    return r;
+  }
+
+  private static String locale() {
+    return LocaleHelper.getLocale().toString();
+  }
+
+  @GET
+  @Path( "/models" )
+  @Produces( MediaType.APPLICATION_JSON )
+  public Response models() {
+    try {
+      IMetadataDomainRepository r = repo();
+      String loc = locale();
+      List<Map<String, Object>> out = new ArrayList<>();
+      for ( String domainId : r.getDomainIds() ) {
+        Domain d;
+        try {
+          d = r.getDomain( domainId );
+        } catch ( Exception e ) {
+          continue;
+        }
+        if ( d == null ) {
+          continue;
+        }
+        for ( LogicalModel m : d.getLogicalModels() ) {
+          if ( !r.hasAccess( IMetadataDomainRepository.ACCESS_TYPE_READ, m ) || isHidden( m ) ) {
+            continue;
+          }
+          Map<String, Object> mm = new LinkedHashMap<>();
+          mm.put( "domain", domainId );
+          mm.put( "model", m.getId() );
+          mm.put( "name", m.getName( loc ) );
+          mm.put( "description", m.getDescription( loc ) );
+          out.add( mm );
+        }
+      }
+      out.sort( ( a, b ) -> String.valueOf( a.get( "name" ) ).compareToIgnoreCase( String.valueOf( b.get( "name" ) ) ) );
+      return Json.ok( out );
+    } catch ( Exception e ) {
+      LOG.error( "models failed", e );
+      return Json.error( 500, e.getMessage() );
+    }
+  }
+
+  private static boolean isHidden( LogicalModel m ) {
+    Object v = m.getProperty( "visible" );
+    return v != null && "false".equalsIgnoreCase( String.valueOf( v ).trim() );
+  }
+
+  @GET
+  @Path( "/model" )
+  @Produces( MediaType.APPLICATION_JSON )
+  public Response model( @QueryParam( "domain" ) String domainId, @QueryParam( "model" ) String modelId ) {
+    try {
+      Resolved rm = resolve( domainId, modelId );
+      String loc = locale();
+      Map<String, Object> out = new LinkedHashMap<>();
+      out.put( "domain", domainId );
+      out.put( "model", modelId );
+      out.put( "name", rm.model.getName( loc ) );
+      List<Map<String, Object>> cats = new ArrayList<>();
+      for ( Category c : rm.model.getCategories() ) {
+        Map<String, Object> cm = new LinkedHashMap<>();
+        cm.put( "id", c.getId() );
+        cm.put( "name", c.getName( loc ) );
+        List<Map<String, Object>> cols = new ArrayList<>();
+        for ( LogicalColumn col : c.getLogicalColumns() ) {
+          Object hidden = col.getProperty( "hidden" );
+          if ( hidden != null && "true".equalsIgnoreCase( String.valueOf( hidden ) ) ) {
+            continue;
+          }
+          Map<String, Object> m = new LinkedHashMap<>();
+          m.put( "id", col.getId() );
+          m.put( "category", c.getId() );
+          m.put( "name", col.getName( loc ) );
+          m.put( "description", col.getDescription( loc ) );
+          m.put( "dataType", col.getDataType() == null ? "STRING" : col.getDataType().name() );
+          m.put( "fieldType", col.getFieldType() == null ? null : col.getFieldType().name() );
+          AggregationType agg = col.getAggregationType();
+          m.put( "defaultAggregation", agg == null ? "NONE" : agg.name() );
+          List<String> aggs = new ArrayList<>();
+          if ( col.getAggregationList() != null ) {
+            col.getAggregationList().forEach( a -> aggs.add( a.name() ) );
+          }
+          m.put( "aggregations", aggs );
+          Object mask = col.getProperty( "mask" );
+          if ( mask != null ) {
+            m.put( "mask", String.valueOf( mask ) );
+          }
+          cols.add( m );
+        }
+        cm.put( "columns", cols );
+        cats.add( cm );
+      }
+      out.put( "categories", cats );
+      return Json.ok( out );
+    } catch ( Json.BadRequest e ) {
+      return Json.error( 400, e.getMessage() );
+    } catch ( SecurityException e ) {
+      return Json.error( 403, e.getMessage() );
+    } catch ( Exception e ) {
+      LOG.error( "model failed", e );
+      return Json.error( 500, e.getMessage() );
+    }
+  }
+
+  /** Distinct values of one column, for filter pickers and prompts. */
+  @GET
+  @Path( "/values" )
+  @Produces( MediaType.APPLICATION_JSON )
+  public Response values( @QueryParam( "domain" ) String domainId, @QueryParam( "model" ) String modelId,
+                          @QueryParam( "column" ) String columnId, @QueryParam( "search" ) String search,
+                          @QueryParam( "limit" ) Integer limit ) {
+    try {
+      Resolved rm = resolve( domainId, modelId );
+      ColumnRef ref = rm.column( columnId );
+      Query q = new Query( rm.domain, rm.model );
+      Selection s = new Selection( ref.category, ref.column, AggregationType.NONE );
+      q.getSelections().add( s );
+      q.getOrders().add( new Order( s, Order.Type.ASC ) );
+      if ( search != null && !search.isBlank() ) {
+        q.getConstraints().add( new Constraint( CombinationType.AND,
+          MqlFormula.build( ref.formulaRef(), "CONTAINS", List.of( search ), MqlFormula.Kind.STRING ) ) );
+      }
+      q.setDisableDistinct( false );
+      int max = limit == null || limit <= 0 ? 500 : Math.min( limit, 5000 );
+      Map<String, Object> res = execute( q, max + 1 );
+      @SuppressWarnings( "unchecked" )
+      List<List<Object>> rows = (List<List<Object>>) res.get( "rows" );
+      List<Object> vals = new ArrayList<>();
+      for ( List<Object> row : rows ) {
+        if ( vals.size() >= max ) {
+          break;
+        }
+        vals.add( row.get( 0 ) );
+      }
+      Map<String, Object> out = new LinkedHashMap<>();
+      out.put( "values", vals );
+      out.put( "truncated", rows.size() > max );
+      return Json.ok( out );
+    } catch ( Json.BadRequest e ) {
+      return Json.error( 400, e.getMessage() );
+    } catch ( SecurityException e ) {
+      return Json.error( 403, e.getMessage() );
+    } catch ( Exception e ) {
+      LOG.error( "values failed", e );
+      return Json.error( 500, e.getMessage() );
+    }
+  }
+
+  /**
+   * Body:
+   * {domain, model, limit, distinct,
+   *  columns:[{column, aggregation}],
+   *  filters:[{column, op, values:[...], combine:"AND"|"OR"}],
+   *  sorts:[{column, aggregation, dir:"ASC"|"DESC"}]}
+   */
+  @POST
+  @Path( "/query" )
+  @Consumes( MediaType.APPLICATION_JSON )
+  @Produces( MediaType.APPLICATION_JSON )
+  public Response query( String body ) {
+    try {
+      return Json.ok( runQuery( Json.parse( body ) ) );
+    } catch ( Json.BadRequest e ) {
+      return Json.error( 400, e.getMessage() );
+    } catch ( SecurityException e ) {
+      return Json.error( 403, e.getMessage() );
+    } catch ( Exception e ) {
+      LOG.warn( "metadata query failed", e );
+      return Json.error( 500, e.getMessage() );
+    }
+  }
+
+  /** Runs a structured query (see {@link #query}); also used by scheduled runs and PDF export. */
+  public Map<String, Object> runQuery( JsonNode req ) {
+    long start = System.currentTimeMillis();
+    Resolved rm = resolve( Json.required( req, "domain" ), Json.required( req, "model" ) );
+    Query q = new Query( rm.domain, rm.model );
+    q.setDisableDistinct( !req.path( "distinct" ).asBoolean( false ) );
+
+    Map<String, Selection> byKey = new LinkedHashMap<>();
+    for ( JsonNode c : req.path( "columns" ) ) {
+      ColumnRef ref = rm.column( Json.required( c, "column" ) );
+      AggregationType agg = aggregation( Json.text( c, "aggregation", "NONE" ) );
+      Selection s = new Selection( ref.category, ref.column, agg );
+      q.getSelections().add( s );
+      byKey.put( ref.column.getId() + "|" + agg.name(), s );
+    }
+    if ( q.getSelections().isEmpty() ) {
+      throw new Json.BadRequest( "Select at least one column" );
+    }
+    for ( JsonNode f : req.path( "filters" ) ) {
+      ColumnRef ref = rm.column( Json.required( f, "column" ) );
+      List<String> vals = new ArrayList<>();
+      f.path( "values" ).forEach( v -> vals.add( v.isNull() ? null : v.asText() ) );
+      String formula = MqlFormula.build( ref.formulaRef(), Json.text( f, "op", "EQUAL" ), vals, kind( ref.column ) );
+      String combine = Json.text( f, "combine", "AND" );
+      q.getConstraints().add( new Constraint( "OR".equalsIgnoreCase( combine ) ? CombinationType.OR : CombinationType.AND,
+        formula ) );
+    }
+    for ( JsonNode s : req.path( "sorts" ) ) {
+      ColumnRef ref = rm.column( Json.required( s, "column" ) );
+      AggregationType agg = aggregation( Json.text( s, "aggregation", "NONE" ) );
+      Selection sel = byKey.get( ref.column.getId() + "|" + agg.name() );
+      if ( sel == null ) {
+        sel = new Selection( ref.category, ref.column, agg );
+      }
+      q.getOrders().add( new Order( sel, "DESC".equalsIgnoreCase( Json.text( s, "dir", "ASC" ) )
+        ? Order.Type.DESC : Order.Type.ASC ) );
+    }
+    int limit = req.path( "limit" ).asInt( 1000 );
+    limit = limit <= 0 ? HARD_ROW_LIMIT : Math.min( limit, HARD_ROW_LIMIT );
+    Map<String, Object> out = execute( q, limit + 1 );
+    @SuppressWarnings( "unchecked" )
+    List<List<Object>> rows = (List<List<Object>>) out.get( "rows" );
+    boolean truncated = rows.size() > limit;
+    if ( truncated ) {
+      rows.remove( rows.size() - 1 );
+    }
+    out.put( "truncated", truncated );
+    List<String> formulas = new ArrayList<>();
+    q.getConstraints().forEach( c -> formulas.add( c.getCombinationType() + " " + c.getFormula() ) );
+    out.put( "constraints", formulas );
+    out.put( "elapsedMs", System.currentTimeMillis() - start );
+    return out;
+  }
+
+  private Map<String, Object> execute( Query q, int maxRows ) {
+    MetadataQueryComponent mqc = new MetadataQueryComponent();
+    mqc.setQueryObject( q );
+    mqc.setMaxRows( maxRows );
+    mqc.setLive( false );
+    if ( !mqc.execute() ) {
+      throw new IllegalStateException( "Query execution failed - see pentaho.log for the SQL error" );
+    }
+    IPentahoResultSet rs = mqc.getResultSet();
+    try {
+      List<String> cols = new ArrayList<>();
+      Object[][] headers = rs.getMetaData().getColumnHeaders();
+      if ( headers != null && headers.length > 0 ) {
+        for ( Object h : headers[0] ) {
+          cols.add( String.valueOf( h ) );
+        }
+      }
+      List<List<Object>> rows = new ArrayList<>();
+      Object[] r;
+      while ( rows.size() < maxRows && ( r = rs.next() ) != null ) {
+        List<Object> row = new ArrayList<>( r.length );
+        for ( Object v : r ) {
+          row.add( jsonValue( v ) );
+        }
+        rows.add( row );
+      }
+      Map<String, Object> out = new LinkedHashMap<>();
+      out.put( "columns", cols );
+      out.put( "rows", rows );
+      return out;
+    } finally {
+      try {
+        rs.close();
+        rs.closeConnection();
+      } catch ( Exception ignore ) {
+        // best effort
+      }
+    }
+  }
+
+  public static Object jsonValue( Object v ) {
+    if ( v == null ) {
+      return null;
+    }
+    if ( v instanceof BigDecimal ) {
+      return ( (BigDecimal) v ).doubleValue();
+    }
+    if ( v instanceof Number || v instanceof Boolean ) {
+      return v;
+    }
+    if ( v instanceof Date ) {
+      return new java.text.SimpleDateFormat( "yyyy-MM-dd'T'HH:mm:ss" ).format( (Date) v );
+    }
+    return String.valueOf( v );
+  }
+
+  static AggregationType aggregation( String name ) {
+    try {
+      return AggregationType.valueOf( name.toUpperCase() );
+    } catch ( Exception e ) {
+      throw new Json.BadRequest( "Unknown aggregation " + name );
+    }
+  }
+
+  static MqlFormula.Kind kind( LogicalColumn c ) {
+    DataType t = c.getDataType();
+    if ( t == null ) {
+      return MqlFormula.Kind.STRING;
+    }
+    switch ( t ) {
+      case NUMERIC:
+        return MqlFormula.Kind.NUMERIC;
+      case DATE:
+        return MqlFormula.Kind.DATE;
+      case BOOLEAN:
+        return MqlFormula.Kind.BOOLEAN;
+      default:
+        return MqlFormula.Kind.STRING;
+    }
+  }
+
+  private Resolved resolve( String domainId, String modelId ) {
+    if ( domainId == null || modelId == null ) {
+      throw new Json.BadRequest( "domain and model are required" );
+    }
+    IMetadataDomainRepository r = repo();
+    Domain d = r.getDomain( domainId );
+    if ( d == null ) {
+      throw new Json.BadRequest( "Unknown domain " + domainId );
+    }
+    LogicalModel m = d.findLogicalModel( modelId );
+    if ( m == null ) {
+      throw new Json.BadRequest( "Unknown model " + modelId );
+    }
+    if ( !r.hasAccess( IMetadataDomainRepository.ACCESS_TYPE_READ, m ) ) {
+      throw new SecurityException( "Access denied to model " + modelId );
+    }
+    return new Resolved( d, m );
+  }
+
+  static final class ColumnRef {
+    final Category category;
+    final LogicalColumn column;
+
+    ColumnRef( Category category, LogicalColumn column ) {
+      this.category = category;
+      this.column = column;
+    }
+
+    String formulaRef() {
+      return MqlFormula.ref( category.getId(), column.getId() );
+    }
+  }
+
+  static final class Resolved {
+    final Domain domain;
+    final LogicalModel model;
+
+    Resolved( Domain domain, LogicalModel model ) {
+      this.domain = domain;
+      this.model = model;
+    }
+
+    ColumnRef column( String columnId ) {
+      for ( Category c : model.getCategories() ) {
+        LogicalColumn col = c.findLogicalColumn( columnId );
+        if ( col != null ) {
+          return new ColumnRef( c, col );
+        }
+      }
+      throw new Json.BadRequest( "Unknown column " + columnId );
+    }
+  }
+}
