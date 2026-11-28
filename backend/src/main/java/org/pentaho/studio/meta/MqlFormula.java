@@ -15,7 +15,12 @@ import java.util.stream.Collectors;
 public final class MqlFormula {
   private static final Pattern NUMBER = Pattern.compile( "-?\\d+(\\.\\d+)?([eE][-+]?\\d+)?" );
   private static final Pattern DATE = Pattern.compile( "\\d{4}-\\d{2}-\\d{2}" );
-  private static final Pattern ID = Pattern.compile( "[A-Za-z0-9_\\-]+" );
+  /**
+   * Category / column ids inside an MQL reference [category.column]. Wizard-made models use the
+   * display name as category id ("UI sales"), so spaces and other characters are allowed; only the
+   * characters that would end or split the reference, quotes and control characters are refused.
+   */
+  private static final Pattern ID = Pattern.compile( "[^\\[\\]\\.\"\\p{Cntrl}]+" );
 
   public enum Kind { STRING, NUMERIC, DATE, BOOLEAN }
 

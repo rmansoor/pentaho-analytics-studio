@@ -376,10 +376,57 @@ public class MetadataResource {
     if ( m == null ) {
       throw new Json.BadRequest( "Unknown model " + modelId );
     }
+    repairInlineSql( d );
     if ( !r.hasAccess( IMetadataDomainRepository.ACCESS_TYPE_READ, m ) ) {
       throw new SecurityException( "Access denied to model " + modelId );
     }
     return new Resolved( d, m );
+  }
+
+  /**
+   * Data sources defined with a SQL query (Data Source Wizard "SQL Query" models) are stored as
+   * INLINE_SQL physical tables, and Pentaho Metadata wraps that SQL in a sub-select:
+   * {@code FROM (<sql>) alias}. A query saved with a trailing semicolon ("select * from customers;")
+   * therefore fails on every database. The trailing semicolons are removed here.
+   *
+   * <p>This deliberately patches the platform's shared, cached Domain (cloning does not help: logical
+   * columns keep references to the original tables). It only touches tables whose SQL ends in ';',
+   * which no consumer can run anyway, so PIR, Mondrian-on-metadata and the wizard are fixed too, never
+   * broken. Nothing is written back to the repository; the cache reloads from the stored XMI.</p>
+   */
+  static void repairInlineSql( Domain d ) {
+    for ( org.pentaho.metadata.model.IPhysicalModel pm : d.getPhysicalModels() ) {
+      for ( org.pentaho.metadata.model.IPhysicalTable t : pm.getPhysicalTables() ) {
+        if ( t instanceof org.pentaho.metadata.model.SqlPhysicalTable ) {
+          org.pentaho.metadata.model.SqlPhysicalTable st = (org.pentaho.metadata.model.SqlPhysicalTable) t;
+          if ( st.getTargetTableType() == org.pentaho.metadata.model.concept.types.TargetTableType.INLINE_SQL ) {
+            synchronized ( st ) {
+              String sql = st.getTargetTable();
+              String fixed = stripTrailingSemicolons( sql );
+              if ( sql != null && !sql.equals( fixed ) ) {
+                st.setTargetTable( fixed );
+                LOG.info( "Analytics Studio: removed trailing ';' from the SQL of table " + st.getId() + " in " + d.getId() );
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /** "select * from t; \n" -> "select * from t". Leaves SQL without trailing semicolons unchanged. */
+  static String stripTrailingSemicolons( String sql ) {
+    if ( sql == null ) {
+      return null;
+    }
+    String t = sql.stripTrailing();
+    if ( !t.endsWith( ";" ) ) {
+      return sql;
+    }
+    while ( t.endsWith( ";" ) ) {
+      t = t.substring( 0, t.length() - 1 ).stripTrailing();
+    }
+    return t;
   }
 
   static final class ColumnRef {
