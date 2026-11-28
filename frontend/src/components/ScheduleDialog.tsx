@@ -79,11 +79,14 @@ export function ScheduleDialog({
   });
   const [values, setValues] = useState<Record<string, ParamValue[]>>({});
   const [alert, setAlert] = useState<AlertForm>({ enabled: false, key: '', op: 'LT', value: '', scope: 'any' });
+  // The empty-threshold message waits until the field has been visited (Create stays disabled meanwhile).
+  const [valueTouched, setValueTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const paramKey = params.map((p) => p.name).join('|');
   useEffect(() => {
     if (!open) return;
     homeFolder().then((h) => setF((x) => ({ ...x, name: title, outputFolder: h })));
+    setValueTouched(false);
     setValues(Object.fromEntries(params.map((p) => [p.name, p.values])));
     setAlert((a) => ({ ...a, key: a.key && alertFields?.some((x) => x.key === a.key) ? a.key : alertFields?.[0]?.key ?? '' }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,6 +95,8 @@ export function ScheduleDialog({
   const problem = !path
     ? 'Save the file first: schedules run the saved version.'
     : scheduleProblem(f) ?? (emptyParam ? `Pick at least one value for ${emptyParam.label}.` : null) ?? (alertFields ? alertProblem(alert) : null);
+  const alertValueUntouched = !valueTouched && alert.enabled && alert.value.trim() === '' && problem === (alertFields ? alertProblem(alert) : null);
+  const shownProblem = alertValueUntouched ? null : problem;
   const set = (p: Partial<ScheduleForm>) => setF((x) => ({ ...x, ...p }));
   const ext = format ?? 'pdf';
 
@@ -125,7 +130,7 @@ export function ScheduleDialog({
       width={600}
       footer={
         <>
-          <span className="mr-auto self-center text-xs text-danger">{problem}</span>
+          <span className="mr-auto self-center text-xs text-danger">{shownProblem}</span>
           <Button onClick={onClose}>Cancel</Button>
           <Button variant="primary" disabled={!!problem || busy} onClick={submit}>{busy ? 'Scheduling…' : alert.enabled && alertFields ? 'Create alert' : 'Create schedule'}</Button>
         </>
@@ -185,7 +190,7 @@ export function ScheduleDialog({
                   <div />
                 )}
                 <Field label="Is"><Select value={alert.op} onChange={(op: AlertOp) => setAlert((a) => ({ ...a, op }))} options={OPS} /></Field>
-                <Field label="Value"><input className={inputCls} inputMode="decimal" value={alert.value} onChange={(e) => setAlert((a) => ({ ...a, value: e.target.value }))} placeholder="0" /></Field>
+                <Field label="Value"><input className={inputCls} inputMode="decimal" value={alert.value} onChange={(e) => setAlert((a) => ({ ...a, value: e.target.value }))} onBlur={() => setValueTouched(true)} placeholder="0" /></Field>
               </div>
               <p className="text-xs text-ink-faint">
                 Each run checks the data first. When the condition is not met, nothing is saved or emailed. When it is, the result is delivered as usual

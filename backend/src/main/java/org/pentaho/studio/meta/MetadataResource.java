@@ -231,6 +231,29 @@ public class MetadataResource {
   /** Runs a structured query (see {@link #query}); also used by scheduled runs and PDF export. */
   public Map<String, Object> runQuery( JsonNode req ) {
     long start = System.currentTimeMillis();
+    Query q = buildQuery( req );
+    int limit = req.path( "limit" ).asInt( 1000 );
+    limit = limit <= 0 ? HARD_ROW_LIMIT : Math.min( limit, HARD_ROW_LIMIT );
+    Map<String, Object> out = execute( q, limit + 1 );
+    @SuppressWarnings( "unchecked" )
+    List<List<Object>> rows = (List<List<Object>>) out.get( "rows" );
+    boolean truncated = rows.size() > limit;
+    if ( truncated ) {
+      rows.remove( rows.size() - 1 );
+    }
+    out.put( "truncated", truncated );
+    List<String> formulas = new ArrayList<>();
+    q.getConstraints().forEach( c -> formulas.add( c.getCombinationType() + " " + c.getFormula() ) );
+    out.put( "constraints", formulas );
+    out.put( "elapsedMs", System.currentTimeMillis() - start );
+    return out;
+  }
+
+  /**
+   * The Metadata {@link Query} for a structured request (columns, filters, sorts). Shared by
+   * {@link #runQuery} and the PRD report compiler, which serializes it to MQL for a PmdDataFactory.
+   */
+  public Query buildQuery( JsonNode req ) {
     Resolved rm = resolve( Json.required( req, "domain" ), Json.required( req, "model" ) );
     Query q = new Query( rm.domain, rm.model );
     q.setDisableDistinct( !req.path( "distinct" ).asBoolean( false ) );
@@ -265,21 +288,7 @@ public class MetadataResource {
       q.getOrders().add( new Order( sel, "DESC".equalsIgnoreCase( Json.text( s, "dir", "ASC" ) )
         ? Order.Type.DESC : Order.Type.ASC ) );
     }
-    int limit = req.path( "limit" ).asInt( 1000 );
-    limit = limit <= 0 ? HARD_ROW_LIMIT : Math.min( limit, HARD_ROW_LIMIT );
-    Map<String, Object> out = execute( q, limit + 1 );
-    @SuppressWarnings( "unchecked" )
-    List<List<Object>> rows = (List<List<Object>>) out.get( "rows" );
-    boolean truncated = rows.size() > limit;
-    if ( truncated ) {
-      rows.remove( rows.size() - 1 );
-    }
-    out.put( "truncated", truncated );
-    List<String> formulas = new ArrayList<>();
-    q.getConstraints().forEach( c -> formulas.add( c.getCombinationType() + " " + c.getFormula() ) );
-    out.put( "constraints", formulas );
-    out.put( "elapsedMs", System.currentTimeMillis() - start );
-    return out;
+    return q;
   }
 
   private Map<String, Object> execute( Query q, int maxRows ) {

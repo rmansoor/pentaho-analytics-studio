@@ -59,6 +59,7 @@
   <bean class="org.pentaho.studio.meta.MetadataResource"/>
   <bean class="org.pentaho.studio.SystemResource"/>
   <bean class="org.pentaho.studio.ExportResource"/>
+  <bean class="org.pentaho.studio.prd.PrdResource"/>
 
   <!-- Scheduler / Run in background: the scheduler looks up "<extension>.backgroundExecution" -->
   <bean id="xview.backgroundExecution" class="org.pentaho.studio.StudioBackgroundAction" scope="prototype"/>
