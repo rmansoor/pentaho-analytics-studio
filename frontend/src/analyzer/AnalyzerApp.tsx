@@ -27,6 +27,7 @@ import { download, downloadDataUrl, pivotToCsv, printHtml, safeName } from '../l
 import { pivotToXlsx } from '../lib/xlsx';
 import { serverExport } from '../lib/schedule';
 import { ScheduleDialog } from '../components/ScheduleDialog';
+import { analysisExec } from './exec';
 import { measureName, buildMdx, drillThroughMdx } from '../lib/mdx';
 import type { PivotHeaderCell } from '../lib/pivot';
 import { studioUrl } from '../lib/route';
@@ -124,17 +125,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
   const [scheduleOpen, setScheduleOpen] = useState(false);
 
   /** Execution snapshot saved with the file so the server can run it (schedules, server PDF). */
-  const withExec = useCallback(
-    (s: AnalysisSpec): AnalysisSpec => {
-      const depth = (l: string) => idx.get(l)?.level.depth ?? 0;
-      const mdx = buildMdx(s, meta.cube, depth).mdx;
-      const totalsMdx = s.options.grandTotalRows && s.rows.length ? buildMdx({ ...s, rows: [], measures: s.measures.map((m) => ({ ...m, sort: null })) }, meta.cube, depth).mdx : null;
-      const measureCaptions = Object.fromEntries(s.measures.map((m) => [measureName(m), m.caption]));
-      const filterText = s.filters.map((f) => describeFilter(f, (u) => meta.measures.find((m) => m.uniqueName === u)?.caption ?? u)).join('; ');
-      return { ...s, exec: { mdx, totalsMdx, measureCaptions, filterText } };
-    },
-    [meta, idx],
-  );
+  const withExec = useCallback((s: AnalysisSpec): AnalysisSpec => ({ ...s, exec: analysisExec(s, meta) }), [meta]);
   const { setPrepare } = file;
   useEffect(() => {
     setPrepare(withExec);
@@ -491,7 +482,18 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
       <TrendDialog open={!!trendDlg} onClose={() => setTrendDlg(null)} base={trendDlg} spec={spec} meta={meta} onSave={(m) => set((s) => addMeasure(s, m))} />
       <OptionsDialog open={optionsDlg} onClose={() => setOptionsDlg(false)} spec={spec} onSave={(o) => set((s) => ({ ...s, options: o }))} />
       <DrillThroughDialog open={!!drill} onClose={() => setDrill(null)} title={drill?.title ?? ''} catalog={spec.catalog} mdx={drill?.mdx ?? null} note={drill?.note} />
-      <ScheduleDialog open={scheduleOpen} onClose={() => setScheduleOpen(false)} path={file.dirty ? null : file.path} title={spec.title} format={spec.options.scheduleFormat ?? 'pdf'} onFormat={(fmt) => set((s) => ({ ...s, options: { ...s.options, scheduleFormat: fmt } }))} />
+      <ScheduleDialog
+        open={scheduleOpen}
+        onClose={() => setScheduleOpen(false)}
+        path={file.dirty ? null : file.path}
+        title={spec.title}
+        format={spec.options.scheduleFormat ?? 'pdf'}
+        onFormat={(fmt) => set((s) => ({ ...s, options: { ...s.options, scheduleFormat: fmt } }))}
+        params={spec.filters.flatMap((f) =>
+          f.kind === 'members' ? [{ name: f.id, label: f.caption, values: f.members, mode: f.mode, source: { type: 'olap' as const, catalog: spec.catalog, cube: spec.cube, level: f.level } }] : [],
+        )}
+        alertFields={spec.measures.map((m) => ({ key: measureName(m), label: m.caption }))}
+      />
       <MdxDialog open={mdxDlg} onClose={() => setMdxDlg(false)} mdx={result.mdx ?? ''} cube={meta.cube} />
       <FileDialog open={openDlg} onOpenChange={setOpenDlg} mode="open" extensions={['xview', 'xtable', 'xboard']} title="Open" initialPath={file.path ?? undefined} onChoose={(p) => window.location.assign(studioUrl(null, p, 'edit'))} />
       <FileDialog open={file.saveAsOpen} onOpenChange={file.setSaveAsOpen} mode="save" extensions={['xview']} title="Save analysis as" initialPath={file.path ?? undefined} defaultName={file.path ? file.path.split('/').pop() : safeName(spec.title)} onChoose={(p) => { file.setSaveAsOpen(false); file.saveTo(p); }} />

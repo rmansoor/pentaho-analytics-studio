@@ -128,7 +128,13 @@ interface FilterBase {
   caption: string; // level caption
 }
 export type OlapFilter =
-  | (FilterBase & { kind: 'members'; mode: 'include' | 'exclude'; members: ParamValue[] })
+  | (FilterBase & {
+      kind: 'members';
+      mode: 'include' | 'exclude';
+      members: ParamValue[];
+      /** Server-run snapshots only: wrap the member set in a parameter marker (see paramSet in mdx.ts). */
+      param?: string;
+    })
   | (FilterBase & { kind: 'captions'; mode: 'include' | 'exclude'; captions: string[] })
   | (FilterBase & { kind: 'topN'; mode: 'top' | 'bottom'; count: number; measure: string })
   | (FilterBase & {
@@ -196,7 +202,14 @@ export interface AnalysisSpec {
   view: ChartType;
   options: AnalysisOptions;
   /** Written on save so the server can run the file without a browser (scheduling, PDF export). */
-  exec?: { mdx: string; totalsMdx?: string | null; measureCaptions: Record<string, string>; filterText?: string };
+  exec?: {
+    mdx: string;
+    totalsMdx?: string | null;
+    measureCaptions: Record<string, string>;
+    filterText?: string;
+    filterParts?: { param?: string; text: string }[];
+    params?: { name: string; label: string; level: string; hierarchy: string; values: ParamValue[]; allowAll?: boolean }[];
+  };
 }
 
 // ---------- Metadata (Interactive-Reporting-like) ----------
@@ -317,7 +330,7 @@ export interface ReportSpec {
   filters: ReportFilter[];
   options: ReportOptions;
   /** Written on save so the server can run the file without a browser (scheduling, PDF export). */
-  exec?: { query: unknown };
+  exec?: { query: unknown; params?: { name: string; label: string; op: string; column: string; values: ParamValue[] }[] };
 }
 
 // ---------- Dashboard ----------
@@ -372,6 +385,8 @@ export interface DashboardSpec {
   rowHeight: number;
   widgets: DashboardWidget[];
   parameters: DashboardParameter[];
+  /** Written on save: query snapshots for parameter-bound widgets (server rendering / schedules). */
+  exec?: { widgets: Record<string, unknown> };
 }
 
 export type AnySpec = AnalysisSpec | ReportSpec | DashboardSpec;

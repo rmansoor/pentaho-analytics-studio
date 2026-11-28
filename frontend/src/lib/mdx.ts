@@ -1,4 +1,4 @@
-import type { AnalysisSpec, LevelField, MeasureField, OlapFilter } from './types';
+import type { AnalysisSpec, LevelField, MeasureField, OlapFilter, ParamValue } from './types';
 
 /**
  * Turns an AnalysisSpec into one MDX statement.
@@ -69,13 +69,36 @@ function memberSet(members: { u: string }[]) {
   return '{' + members.map((m) => m.u).join(', ') + '}';
 }
 
+const UNIQUE_NAME = /^\[(?:[^\]]|\]\])*\](?:\.\[(?:[^\]]|\]\])*\])+$/;
+
+/**
+ * Set expression for parameter values on a level. Mirrors StudioParams.memberSet on the server:
+ * the members themselves when every value is a unique name in the hierarchy, else the level's
+ * members whose caption matches, and all members of the level when there are no values.
+ */
+export function paramSet(level: string, hierarchy: string, values: ParamValue[]): string {
+  if (!values.length) return `{${level}.Members}`;
+  if (values.every((v) => UNIQUE_NAME.test(v.u) && v.u.startsWith(hierarchy + '.'))) return memberSet(values);
+  return `Filter(${level}.Members, ${values.map((v) => `${hierarchy}.CurrentMember.Caption = ${mdxString(v.c)}`).join(' OR ')})`;
+}
+
+/**
+ * Member set of a 'members' filter. In server snapshots (filter.param set) the set is wrapped in
+ * a marker the server replaces with per-schedule values: /*@p:NAME*\/<set>/*@/p*\/
+ */
+function filterMemberSet(f: Extract<OlapFilter, { kind: 'members' }>): string {
+  if (!f.param) return memberSet(f.members);
+  if (!/^[\w-]+$/.test(f.param)) throw new Error(`Invalid parameter name ${f.param}`);
+  return `/*@p:${f.param}*/${paramSet(f.level, f.hierarchy, f.members)}/*@/p*/`;
+}
+
 /** Set of members of `level` that satisfy the filter (used for slicer & for top-N on ancestor levels). */
 function filteredLevelSet(f: OlapFilter): string {
   const all = `${f.level}.Members`;
   const cur = `${f.hierarchy}.CurrentMember`;
   switch (f.kind) {
     case 'members':
-      return f.mode === 'include' ? memberSet(f.members) : `Except(${all}, ${memberSet(f.members)})`;
+      return f.mode === 'include' ? filterMemberSet(f) : `Except(${all}, ${filterMemberSet(f)})`;
     case 'captions': {
       const cond = f.captions.map((c) => `${cur}.Caption = ${mdxString(c)}`).join(' OR ') || 'false';
       return f.mode === 'include' ? `Filter(${all}, ${cond})` : `Filter(${all}, NOT (${cond}))`;
@@ -175,8 +198,8 @@ function hierarchySet(g: AxisHierarchy, filters: OlapFilter[], depthOf: (l: stri
       case 'members':
         set =
           f.mode === 'include'
-            ? `Intersect(${set}, Descendants(${memberSet(f.members)}, ${D}))`
-            : `Except(${set}, Descendants(${memberSet(f.members)}, ${D}))`;
+            ? `Intersect(${set}, Descendants(${filterMemberSet(f)}, ${D}))`
+            : `Except(${set}, Descendants(${filterMemberSet(f)}, ${D}))`;
         break;
       case 'captions': {
         const cond = f.captions.map((c) => `${anc}.Caption = ${mdxString(c)}`).join(' OR ') || 'false';

@@ -1,4 +1,4 @@
-import type { MetaColumn, MetaQueryResult, ReportColumn, ReportFilter, ReportGroup, ReportSpec, SummaryType } from '../lib/types';
+import type { MetaColumn, MetaQueryResult, ParamValue, ReportColumn, ReportFilter, ReportGroup, ReportSpec, SummaryType } from '../lib/types';
 
 export function newReport(domain: string, model: string, modelName: string): ReportSpec {
   return {
@@ -36,6 +36,39 @@ export function queryBody(spec: ReportSpec, promptValues?: Record<string, string
     ...spec.columns.filter((c) => c.sort).map((c) => ({ column: c.column, aggregation: c.aggregation, dir: c.sort })),
   ];
   return { domain: spec.domain, model: spec.model, distinct: spec.options.distinct, limit: spec.options.rowLimit, columns: cols, filters, sorts };
+}
+
+/** A dashboard parameter bound to a column of this report. */
+export interface ColumnBinding {
+  param: string;
+  label: string;
+  column: string;
+  category: string;
+  caption: string;
+  dataType: string;
+  values: ParamValue[];
+}
+
+const NULL_OPS = new Set(['IS_NULL', 'NOT_NULL']);
+
+/**
+ * Execution snapshot for server runs. Unlike queryBody, filters keep their id as `param` and stay
+ * in the query even without values, so a schedule (or a dashboard parameter) can supply them; the
+ * server drops filters that end up empty.
+ */
+export function reportExec(spec: ReportSpec, bindings: ColumnBinding[] = []) {
+  const base = queryBody({ ...spec, filters: [] });
+  const bound = new Set(bindings.map((b) => b.column));
+  const own = spec.filters.filter((f) => !bound.has(f.column));
+  const filters = [
+    ...own.map((f) => ({ column: f.column, op: f.op, values: f.values, combine: f.combine ?? 'AND', ...(NULL_OPS.has(f.op) ? {} : { param: f.id }) })),
+    ...bindings.map((b) => ({ column: b.column, op: 'IN', values: b.values.map((v) => v.c), combine: 'AND', param: b.param })),
+  ];
+  const params = [
+    ...own.filter((f) => !NULL_OPS.has(f.op)).map((f) => ({ name: f.id, label: f.prompt?.label || f.caption, op: f.op, column: f.column, values: f.values.map((v) => ({ u: v, c: v })) })),
+    ...bindings.map((b) => ({ name: b.param, label: b.label, op: 'IN', column: b.column, values: b.values })),
+  ];
+  return { query: { ...base, filters }, params };
 }
 
 export type Cell = string | number | boolean | null;

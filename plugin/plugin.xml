@@ -68,6 +68,9 @@
         <operation><id>RUN</id><perspective>xboard.view</perspective></operation>
         <operation><id>NEWWINDOW</id><perspective>xboard.view</perspective></operation>
         <operation><id>EDIT</id><perspective>xboard.edit</perspective></operation>
+        <operation><id>SCHEDULE_NEW</id><perspective>xboard.view</perspective></operation>
+        <operation><id>SCHEDULE_EDIT</id><perspective>xboard.view</perspective></operation>
+        <operation><id>BACKGROUND</id></operation>
       </operations>
     </content-type>
   </content-types>

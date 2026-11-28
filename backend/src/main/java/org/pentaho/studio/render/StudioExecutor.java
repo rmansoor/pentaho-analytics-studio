@@ -32,20 +32,25 @@ import java.util.Map;
 public class StudioExecutor {
 
   public TableData toTable( JsonNode file ) throws Exception {
+    return toTable( file, StudioParams.none() );
+  }
+
+  /** Runs the file with parameter overrides (per-schedule values, dashboard parameters). */
+  public TableData toTable( JsonNode file, StudioParams params ) throws Exception {
     String kind = Json.text( file, "kind", "" );
     if ( "analysis".equals( kind ) ) {
-      return analysis( file );
+      return analysis( file, params );
     }
     if ( "report".equals( kind ) ) {
-      return report( file );
+      return report( file, params );
     }
     throw new Json.BadRequest( "Only analyses and reports can be exported or scheduled (got '" + kind + "')" );
   }
 
   // ------------------------------------------------------------------ analysis
-  private TableData analysis( JsonNode f ) throws Exception {
+  private TableData analysis( JsonNode f, StudioParams params ) throws Exception {
     JsonNode exec = f.path( "exec" );
-    String mdx = Json.text( exec, "mdx", null );
+    String mdx = params.applyMdx( Json.text( exec, "mdx", null ), exec.path( "params" ) );
     if ( mdx == null || !mdx.trim().toUpperCase( Locale.ROOT ).matches( "^(WITH|SELECT)[\\s\\S]*" ) ) {
       throw new Json.BadRequest( "This analysis has no saved query yet. Open it in Analytics Studio and save it once." );
     }
@@ -57,7 +62,9 @@ public class StudioExecutor {
 
     TableData t = new TableData();
     t.title = Json.text( f, "title", "Analysis" );
-    t.subtitle = Json.text( f.path( "exec" ), "filterText", "" );
+    t.subtitle = filterText( exec, params );
+    t.view = Json.text( f, "view", "table" );
+    t.labelColumns = rowLevels.size();
     String catalog = Json.required( f, "catalog" );
     IOlapService olap = PentahoSystem.get( IOlapService.class, "IOlapService", PentahoSessionHolder.getSession() );
     if ( olap == null ) {
@@ -72,13 +79,16 @@ public class StudioExecutor {
       for ( String[] rl : rowLevels ) {
         t.headers.add( rl[ 2 ] );
         t.numeric.add( false );
+        t.keys.add( null );
       }
       for ( Position p : cols.getPositions() ) {
         List<String> parts = new ArrayList<>();
         StringBuilder key = new StringBuilder();
+        String measure = null;
         for ( Member m : p.getMembers() ) {
           key.append( m.getUniqueName() ).append( '|' );
           if ( m.getMemberType() == Member.Type.MEASURE || m.getHierarchy().getUniqueName().equals( "[Measures]" ) ) {
+            measure = m.getUniqueName();
             parts.add( measureCaptions.getOrDefault( m.getUniqueName(), m.getCaption() ) );
           } else {
             parts.add( m.getCaption() );
@@ -87,6 +97,7 @@ public class StudioExecutor {
         colKeys.add( key.toString() );
         t.headers.add( String.join( " / ", parts ) );
         t.numeric.add( true );
+        t.keys.add( measure );
       }
       int nr = rows == null ? 1 : rows.getPositionCount();
       for ( int r = 0; r < nr; r++ ) {
@@ -117,7 +128,7 @@ public class StudioExecutor {
         }
         t.addRow( TableData.RowKind.DATA, cells, raw );
       }
-      String totalsMdx = Json.text( exec, "totalsMdx", null );
+      String totalsMdx = params.applyMdx( Json.text( exec, "totalsMdx", null ), exec.path( "params" ) );
       if ( totalsMdx != null && rows != null && !rowLevels.isEmpty() ) {
         try ( OlapStatement st2 = con.createStatement() ) {
           CellSet ts = st2.executeOlapQuery( totalsMdx );
@@ -150,12 +161,12 @@ public class StudioExecutor {
   }
 
   // ------------------------------------------------------------------ report
-  private TableData report( JsonNode f ) {
+  private TableData report( JsonNode f, StudioParams params ) {
     JsonNode query = f.path( "exec" ).path( "query" );
     if ( query.isMissingNode() || query.isNull() ) {
       throw new Json.BadRequest( "This report has no saved query yet. Open it in Analytics Studio and save it once." );
     }
-    Map<String, Object> res = new MetadataResource().runQuery( query );
+    Map<String, Object> res = new MetadataResource().runQuery( params.applyReport( query ) );
     @SuppressWarnings( "unchecked" )
     List<List<Object>> rows = (List<List<Object>>) res.get( "rows" );
     List<JsonNode> groups = new ArrayList<>();
@@ -165,11 +176,14 @@ public class StudioExecutor {
 
     TableData t = new TableData();
     t.title = Json.text( f, "title", "Report" );
-    t.subtitle = Json.text( f.path( "options" ), "subtitle", "" );
+    String sub = Json.text( f.path( "options" ), "subtitle", "" );
+    List<String> overridden = params.describe( f.path( "exec" ).path( "params" ) );
+    t.subtitle = overridden.isEmpty() ? sub : ( sub.isEmpty() ? "" : sub + "  ·  " ) + String.join( "; ", overridden );
     t.truncated = Boolean.TRUE.equals( res.get( "truncated" ) );
     for ( JsonNode c : cols ) {
       t.headers.add( Json.text( c, "caption", "" ) );
       t.numeric.add( "NUMERIC".equals( Json.text( c, "dataType", "" ) ) );
+      t.keys.add( Json.text( c, "column", null ) );
     }
     int g = groups.size();
     String prevKey = null;
@@ -225,6 +239,36 @@ public class StudioExecutor {
       t.addRow( TableData.RowKind.TOTAL, total, totalRaw );
     }
     return t;
+  }
+
+  /**
+   * Filter description for the subtitle. {@code exec.filterParts} ([{param, text}]) lets overridden
+   * parameters show their run-time values; older files only have {@code filterText}.
+   */
+  static String filterText( JsonNode exec, StudioParams params ) {
+    JsonNode parts = exec.path( "filterParts" );
+    if ( !parts.isArray() ) {
+      return Json.text( exec, "filterText", "" );
+    }
+    Map<String, JsonNode> defs = new HashMap<>();
+    exec.path( "params" ).forEach( p -> defs.put( Json.text( p, "name", "" ), p ) );
+    List<String> out = new ArrayList<>();
+    for ( JsonNode part : parts ) {
+      String name = Json.text( part, "param", null );
+      JsonNode def = name == null ? null : defs.get( name );
+      if ( def != null && params.has( name ) ) {
+        List<String> caps = new ArrayList<>();
+        params.effective( def ).forEach( v -> caps.add( v.c ) );
+        out.add( Json.text( def, "label", name ) + ( Json.text( def, "mode", "include" ).equals( "exclude" ) ? " excludes " : ": " )
+          + ( caps.isEmpty() ? "All" : String.join( ", ", caps ) ) );
+      } else {
+        String text = Json.text( part, "text", "" );
+        if ( !text.isEmpty() ) {
+          out.add( text );
+        }
+      }
+    }
+    return String.join( "; ", out );
   }
 
   /** Number formatting that mirrors the editor's NumberFormat (category, decimals, currency, scale). */

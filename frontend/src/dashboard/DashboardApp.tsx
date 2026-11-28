@@ -32,6 +32,9 @@ import { ensureParam, initialParams, newDashboard, placeWidget, type ParamState 
 import { WidgetBody } from './widgets';
 import { WidgetSettings } from './WidgetSettings';
 import { safeName } from '../lib/export';
+import { ScheduleDialog } from '../components/ScheduleDialog';
+import type { ParamSource, ScheduleParamDef } from '../lib/schedule';
+import { dashboardExec } from './exec';
 
 export function DashboardApp({ path, mode }: { path: string | null; mode: 'edit' | 'view' }) {
   const file = useFileDocument<DashboardSpec>('dashboard', path);
@@ -66,6 +69,29 @@ function Board({ file, spec, initialMode }: { file: FileDoc; spec: DashboardSpec
   const [refreshKey, setRefreshKey] = useState(0);
   const qc = useQueryClient();
   const { width, containerRef, mounted } = useContainerWidth();
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  // Saved with the dashboard: query snapshots for parameter-bound widgets, so the server can render it.
+  const { setPrepare } = file;
+  useEffect(() => {
+    setPrepare(async (s: DashboardSpec) => ({ ...s, exec: await dashboardExec(s, qc) }));
+    return () => setPrepare(null);
+  }, [setPrepare, qc]);
+  const scheduleParams = useMemo<ScheduleParamDef[]>(
+    () =>
+      spec.parameters.map((p) => {
+        const prompt = spec.widgets.find((w) => w.type === 'prompt' && w.prompt?.parameter === p.name)?.prompt?.source;
+        const source: ParamSource | undefined =
+          prompt?.type === 'olap'
+            ? { type: 'olap', catalog: prompt.catalog, cube: prompt.cube, level: prompt.level }
+            : prompt?.type === 'meta'
+              ? { type: 'meta', domain: prompt.domain, model: prompt.model, column: prompt.column }
+              : prompt?.type === 'static'
+                ? { type: 'static', values: prompt.values }
+                : undefined;
+        return { name: p.name, label: p.label || p.name, values: p.defaults ?? [], allowAll: true, source };
+      }),
+    [spec.parameters, spec.widgets],
+  );
 
   const setParam = (name: string, v: ParamValue[]) => setParams((p) => ({ ...p, [name]: v }));
   const refreshAll = () => {
@@ -116,6 +142,7 @@ function Board({ file, spec, initialMode }: { file: FileDoc; spec: DashboardSpec
   return (
     <div className={cx('flex h-full flex-col', spec.theme !== 'light' && `theme-${spec.theme}`)} style={{ background: 'var(--color-canvas)' }}>
       <AppHeader kind="dashboard" title={spec.title} onTitle={(t) => set((s) => ({ ...s, title: t }))} path={file.path} dirty={file.dirty} mode={mode} onMode={setMode} onOpen={() => setOpenDlg(true)} onSave={file.save} onSaveAs={() => file.setSaveAsOpen(true)}
+        onSchedule={() => setScheduleOpen(true)}
         right={<IconButton label="Refresh all" onClick={refreshAll}><RefreshCw size={16} /></IconButton>}
       >
         {edit && (
@@ -178,6 +205,7 @@ function Board({ file, spec, initialMode }: { file: FileDoc; spec: DashboardSpec
 
       <WidgetSettings open={!!settings} onClose={() => setSettings(null)} widget={settings} dashboard={spec} onSave={saveWidget} />
       <FileDialog open={openDlg} onOpenChange={setOpenDlg} mode="open" extensions={['xview', 'xtable', 'xboard']} title="Open" initialPath={file.path ?? undefined} onChoose={(p) => window.location.assign(studioUrl(null, p, 'edit'))} />
+      <ScheduleDialog open={scheduleOpen} onClose={() => setScheduleOpen(false)} path={file.dirty ? null : file.path} title={spec.title} params={scheduleParams} />
       <FileDialog open={file.saveAsOpen} onOpenChange={file.setSaveAsOpen} mode="save" extensions={['xboard']} title="Save dashboard as" initialPath={file.path ?? undefined} defaultName={file.path ? file.path.split('/').pop() : safeName(spec.title)} onChoose={(p) => { file.setSaveAsOpen(false); file.saveTo(p); }} />
     </div>
   );

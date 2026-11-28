@@ -1,4 +1,5 @@
 import { CONTEXT, send } from './api';
+import type { ParamValue } from './types';
 
 /**
  * Scheduler plugin REST (v1): POST {ctx}/plugin/scheduler-plugin/api/scheduler/job.
@@ -23,6 +24,60 @@ export interface ScheduleForm {
 
 const param = (name: string, value: string) => ({ name, type: 'string', stringValue: [value] });
 
+/** Where a schedule parameter's choices come from. */
+export type ParamSource =
+  | { type: 'olap'; catalog: string; cube: string; level: string }
+  | { type: 'meta'; domain: string; model: string; column: string }
+  | { type: 'static'; values: string[] };
+
+/** A value the schedule may set differently from the saved document (filter or dashboard parameter). */
+export interface ScheduleParamDef {
+  name: string;
+  label: string;
+  values: ParamValue[]; // saved defaults
+  source?: ParamSource;
+  /** Report filter operator: list operators pick values, the others take typed values. */
+  op?: string;
+  mode?: 'include' | 'exclude';
+  /** Dashboard parameters: no values means All. */
+  allowAll?: boolean;
+}
+
+export type AlertOp = 'GT' | 'GTE' | 'LT' | 'LTE' | 'EQ' | 'NEQ';
+export type AlertScope = 'any' | 'all' | 'total' | 'rows';
+export interface AlertForm {
+  enabled: boolean;
+  key: string;
+  op: AlertOp;
+  value: string;
+  scope: AlertScope;
+}
+export interface AlertField {
+  key: string;
+  label: string;
+}
+
+const sameValues = (a: ParamValue[], b: ParamValue[]) => a.length === b.length && a.every((v, i) => v.u === b[i].u && v.c === b[i].c);
+
+/** Job parameters for per-schedule values (only those that differ from the saved defaults) and an alert. */
+export function studioJobParams(defs: ScheduleParamDef[], values: Record<string, ParamValue[]>, alert: AlertForm | null, fields: AlertField[]) {
+  const changed = Object.fromEntries(defs.filter((d) => values[d.name] && !sameValues(values[d.name], d.values)).map((d) => [d.name, values[d.name]]));
+  const out = [];
+  if (Object.keys(changed).length) out.push(param('studioParams', JSON.stringify(changed)));
+  if (alert?.enabled) {
+    const label = alert.scope === 'rows' ? 'Rows' : fields.find((f) => f.key === alert.key)?.label ?? alert.key;
+    out.push(param('studioAlert', JSON.stringify({ key: alert.scope === 'rows' ? null : alert.key, label, op: alert.op, value: Number(alert.value), scope: alert.scope })));
+  }
+  return out;
+}
+
+export function alertProblem(a: AlertForm): string | null {
+  if (!a.enabled) return null;
+  if (a.scope !== 'rows' && !a.key) return 'Choose what the alert checks.';
+  if (a.value.trim() === '' || !Number.isFinite(Number(a.value))) return 'The alert threshold must be a number.';
+  return null;
+}
+
 /**
  * Seven-field Quartz cron (sec min hour day-of-month month day-of-week YEAR). The year field is
  * optional for Quartz, but the 11.1 scheduler's ComplexJobTrigger parser rejects six-field
@@ -34,7 +89,7 @@ export function cronFor(f: ScheduleForm): string {
   return `0 ${m} ${h} ${f.dayOfMonth} * ? *`;
 }
 
-export function buildScheduleRequest(f: ScheduleForm, inputFile: string, owner: string, attachmentName: string) {
+export function buildScheduleRequest(f: ScheduleForm, inputFile: string, owner: string, attachmentName: string, extra: ReturnType<typeof param>[] = []) {
   const [year, month, day] = f.startDate.split('-').map(Number);
   const [hour, minute] = f.time.split(':').map(Number);
   const start = { startHour: hour, startMin: minute, startYear: year - 1900, startMonth: month - 1, startDay: day };
@@ -66,7 +121,7 @@ export function buildScheduleRequest(f: ScheduleForm, inputFile: string, owner: 
     outputFile: f.outputFolder,
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     ...trigger,
-    jobParameters: [...email, param('ActionAdapterQuartzJob-ActionUser', owner)],
+    jobParameters: [...email, ...extra, param('ActionAdapterQuartzJob-ActionUser', owner)],
   };
 }
 

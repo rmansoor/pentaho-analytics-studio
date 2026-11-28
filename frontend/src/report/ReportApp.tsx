@@ -34,7 +34,7 @@ import { useFileDocument } from '../lib/useFile';
 import type { MetaColumn, MetaModel, ModelRef, NumberFormat, ReportColumn, ReportFilter, ReportSpec, SummaryType } from '../lib/types';
 import { ReportFilterDialog } from './ReportFilterDialog';
 import { ReportTable, useReportResult } from './ReportView';
-import { AGG_LABEL, SUMMARY_LABEL, defaultSummary, describeReportFilter, isNumeric, newReport, paginate, queryBody } from './reportModel';
+import { AGG_LABEL, SUMMARY_LABEL, defaultSummary, describeReportFilter, isNumeric, newReport, paginate, reportExec } from './reportModel';
 
 export function ReportApp({ path, mode }: { path: string | null; mode: 'edit' | 'view' }) {
   const file = useFileDocument<ReportSpec>('report', path);
@@ -128,7 +128,7 @@ function Workspace({ file, spec, model, initialMode }: { file: FileDoc; spec: Re
   const [queryDlg, setQueryDlg] = useState(false);
   const [dragLabel, setDragLabel] = useState<string | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
-  const withExec = useCallback((s: ReportSpec): ReportSpec => ({ ...s, exec: { query: queryBody(s) } }), []);
+  const withExec = useCallback((s: ReportSpec): ReportSpec => ({ ...s, exec: reportExec(s) }), []);
   const { setPrepare } = file;
   useEffect(() => {
     setPrepare(withExec);
@@ -369,7 +369,25 @@ function Workspace({ file, spec, model, initialMode }: { file: FileDoc; spec: Re
         <pre className="overflow-auto rounded-md bg-sunken p-3 font-mono text-xs">{JSON.stringify(result.body, null, 2)}</pre>
         {result.data?.constraints?.length ? <pre className="mt-2 overflow-auto rounded-md bg-sunken p-3 font-mono text-xs">{result.data.constraints.join('\n')}</pre> : null}
       </Modal>
-      <ScheduleDialog open={scheduleOpen} onClose={() => setScheduleOpen(false)} path={file.dirty ? null : file.path} title={spec.title} format={spec.options.scheduleFormat ?? 'pdf'} onFormat={(fmt) => set((s) => ({ ...s, options: { ...s.options, scheduleFormat: fmt } }))} />
+      <ScheduleDialog
+        open={scheduleOpen}
+        onClose={() => setScheduleOpen(false)}
+        path={file.dirty ? null : file.path}
+        title={spec.title}
+        format={spec.options.scheduleFormat ?? 'pdf'}
+        onFormat={(fmt) => set((s) => ({ ...s, options: { ...s.options, scheduleFormat: fmt } }))}
+        params={spec.filters
+          .filter((f) => f.op !== 'IS_NULL' && f.op !== 'NOT_NULL')
+          .map((f) => ({
+            name: f.id,
+            label: f.prompt?.label || f.caption,
+            values: f.values.map((v) => ({ u: v, c: v })),
+            op: f.op,
+            allowAll: true,
+            source: { type: 'meta' as const, domain: spec.domain, model: spec.model, column: f.column },
+          }))}
+        alertFields={spec.columns.filter((c) => c.dataType === 'NUMERIC').map((c) => ({ key: c.column, label: c.caption }))}
+      />
       <FileDialog open={openDlg} onOpenChange={setOpenDlg} mode="open" extensions={['xview', 'xtable', 'xboard']} title="Open" initialPath={file.path ?? undefined} onChoose={(p) => window.location.assign(studioUrl(null, p, 'edit'))} />
       <FileDialog open={file.saveAsOpen} onOpenChange={file.setSaveAsOpen} mode="save" extensions={['xtable']} title="Save report as" initialPath={file.path ?? undefined} defaultName={file.path ? file.path.split('/').pop() : safeName(spec.title)} onChoose={(p) => { file.setSaveAsOpen(false); file.saveTo(p); }} />
     </div>

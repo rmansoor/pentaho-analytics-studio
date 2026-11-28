@@ -63,6 +63,7 @@
   <!-- Scheduler / Run in background: the scheduler looks up "<extension>.backgroundExecution" -->
   <bean id="xview.backgroundExecution" class="org.pentaho.studio.StudioBackgroundAction" scope="prototype"/>
   <bean id="xtable.backgroundExecution" class="org.pentaho.studio.StudioBackgroundAction" scope="prototype"/>
+  <bean id="xboard.backgroundExecution" class="org.pentaho.studio.StudioBackgroundAction" scope="prototype"/>
 
   <!-- Make the file types importable / exportable through the repository -->
   <bean class="org.pentaho.platform.engine.core.solution.ContentInfo">

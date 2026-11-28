@@ -24,6 +24,15 @@ public class TableData {
   public final List<String> headers = new ArrayList<>();
   /** true for numeric columns (right-aligned). */
   public final List<Boolean> numeric = new ArrayList<>();
+  /**
+   * Per column: what it measures, for alerts and charts. Analyses: the measure's unique name
+   * (null for row-label columns); reports: the metadata column id.
+   */
+  public final List<String> keys = new ArrayList<>();
+  /** Analyses: how many leading columns are row labels. */
+  public int labelColumns;
+  /** The source document's chart type (analyses), used by dashboard PDFs. */
+  public String view;
   public final List<Row> rows = new ArrayList<>();
   public boolean truncated;
   public byte[] chartPng;

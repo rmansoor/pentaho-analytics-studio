@@ -26,9 +26,9 @@ public final class TableRenderer {
   private static final Color HEAD_BG = new Color( 0xE8, 0xEC, 0xFF );
   private static final Color GROUP_BG = new Color( 0xF2, 0xF4, 0xFA );
   private static final Color TOTAL_BG = new Color( 0xE1, 0xE4, 0xEF );
-  private static final Color LINE = new Color( 0xDD, 0xE2, 0xEA );
-  private static final Color INK = new Color( 0x1A, 0x1D, 0x3A );
-  private static final Color SOFT = new Color( 0x5B, 0x60, 0x79 );
+  static final Color LINE = new Color( 0xDD, 0xE2, 0xEA );
+  static final Color INK = new Color( 0x1A, 0x1D, 0x3A );
+  static final Color SOFT = new Color( 0x5B, 0x60, 0x79 );
 
   private TableRenderer() {
   }
@@ -43,10 +43,6 @@ public final class TableRenderer {
 
     Font title = FontFactory.getFont( FontFactory.HELVETICA_BOLD, 16, Font.NORMAL, INK );
     Font sub = FontFactory.getFont( FontFactory.HELVETICA, 9, Font.NORMAL, SOFT );
-    Font head = FontFactory.getFont( FontFactory.HELVETICA_BOLD, 8, Font.NORMAL, INK );
-    Font body = FontFactory.getFont( FontFactory.HELVETICA, 8, Font.NORMAL, INK );
-    Font bold = FontFactory.getFont( FontFactory.HELVETICA_BOLD, 8, Font.NORMAL, INK );
-
     doc.add( new Paragraph( t.title, title ) );
     String stamp = new SimpleDateFormat( "yyyy-MM-dd HH:mm" ).format( new Date() );
     doc.add( new Paragraph( ( t.subtitle == null || t.subtitle.isBlank() ? "" : t.subtitle + "  ·  " ) + "Generated " + stamp
@@ -61,6 +57,18 @@ public final class TableRenderer {
       doc.add( new Paragraph( " ", sub ) );
     }
 
+    PdfPTable table = table( t, Integer.MAX_VALUE, 8 );
+    doc.add( table );
+    doc.close();
+  }
+
+  /** The data table as a PDF element; rows past {@code maxRows} are summarized in a final line. */
+  static PdfPTable table( TableData t, int maxRows, float size ) {
+    int n = Math.max( 1, t.headers.size() );
+    Font head = FontFactory.getFont( FontFactory.HELVETICA_BOLD, size, Font.NORMAL, INK );
+    Font body = FontFactory.getFont( FontFactory.HELVETICA, size, Font.NORMAL, INK );
+    Font bold = FontFactory.getFont( FontFactory.HELVETICA_BOLD, size, Font.NORMAL, INK );
+    Font soft = FontFactory.getFont( FontFactory.HELVETICA_OBLIQUE, size, Font.NORMAL, SOFT );
     PdfPTable table = new PdfPTable( n );
     table.setWidthPercentage( 100 );
     table.setHeaderRows( 1 );
@@ -69,14 +77,27 @@ public final class TableRenderer {
       c.setHorizontalAlignment( isNum( t, i ) ? Element.ALIGN_RIGHT : Element.ALIGN_LEFT );
       table.addCell( c );
     }
+    int shown = 0;
+    int hidden = 0;
     for ( TableData.Row r : t.rows ) {
+      boolean total = r.kind == TableData.RowKind.TOTAL;
+      if ( !total && shown >= maxRows ) {
+        hidden += r.kind == TableData.RowKind.DATA ? 1 : 0;
+        continue;
+      }
       if ( r.kind == TableData.RowKind.GROUP ) {
         PdfPCell c = cell( r.cells.isEmpty() ? "" : r.cells.get( 0 ), bold, GROUP_BG );
         c.setColspan( n );
         table.addCell( c );
         continue;
       }
-      boolean total = r.kind == TableData.RowKind.TOTAL;
+      if ( total && hidden > 0 ) {
+        PdfPCell more = cell( "… " + hidden + " more row" + ( hidden == 1 ? "" : "s" ), soft, null );
+        more.setColspan( n );
+        table.addCell( more );
+        hidden = 0;
+      }
+      shown += total ? 0 : 1;
       for ( int i = 0; i < n; i++ ) {
         String v = i < r.cells.size() && r.cells.get( i ) != null ? r.cells.get( i ) : "";
         PdfPCell c = cell( v, total ? bold : body, total ? TOTAL_BG : null );
@@ -84,15 +105,19 @@ public final class TableRenderer {
         table.addCell( c );
       }
     }
-    doc.add( table );
-    doc.close();
+    if ( hidden > 0 ) {
+      PdfPCell more = cell( "… " + hidden + " more row" + ( hidden == 1 ? "" : "s" ), soft, null );
+      more.setColspan( n );
+      table.addCell( more );
+    }
+    return table;
   }
 
   private static boolean isNum( TableData t, int i ) {
     return i < t.numeric.size() && Boolean.TRUE.equals( t.numeric.get( i ) );
   }
 
-  private static PdfPCell cell( String text, Font f, Color bg ) {
+  static PdfPCell cell( String text, Font f, Color bg ) {
     PdfPCell c = new PdfPCell( new Phrase( text, f ) );
     c.setPadding( 3.5f );
     c.setBorder( Rectangle.BOTTOM );

@@ -18,8 +18,8 @@ export function useFileDocument<T extends AnySpec>(kind: FileKind, initialPath: 
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const dirty = doc.dirtyCount !== savedAt;
   /** Editors register a function that adds derived data (e.g. the exec snapshot) to what is saved. */
-  const prepareRef = useRef<((s: T) => T) | null>(null);
-  const setPrepare = useCallback((fn: ((s: T) => T) | null) => {
+  const prepareRef = useRef<((s: T) => T | Promise<T>) | null>(null);
+  const setPrepare = useCallback((fn: ((s: T) => T | Promise<T>) | null) => {
     prepareRef.current = fn;
   }, []);
 
@@ -55,7 +55,7 @@ export function useFileDocument<T extends AnySpec>(kind: FileKind, initialPath: 
       try {
         let toWrite = value;
         try {
-          toWrite = prepareRef.current ? prepareRef.current(value) : value;
+          toWrite = prepareRef.current ? await prepareRef.current(value) : value;
         } catch {
           /* save without the snapshot rather than not at all */
         }
