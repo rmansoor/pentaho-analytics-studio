@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Field, Modal, Select, Spinner, Toggle, cx, inputCls } from '../components/ui';
-import { olapApi } from '../lib/api';
-import { COND_LABELS } from '../lib/format';
-import { uid } from '../lib/history';
-import { bracket, measureName } from '../lib/mdx';
-import type { AnalysisSpec, CondFormat, CubeMeta, LevelField, MeasureField, NumberFormat, OlapFilter, ParamValue, TotalType, TrendType } from '../lib/types';
+import { Button, Field, Modal, Select, Spinner, Toggle, cx, inputCls } from '@studio/common/components/ui';
+import { olapApi } from '@studio/common/lib/api';
+import { COND_LABELS } from '@studio/common/lib/format';
+import { uid } from '@studio/common/lib/history';
+import { bracket, measureName } from '@studio/common/lib/mdx';
+import type { AnalysisSpec, CondFormat, CubeMeta, LevelField, MeasureField, NumberFormat, OlapFilter, ParamValue, TotalType, TrendType } from '@studio/common/lib/types';
 
 // ---------------- Filter ----------------
 type FilterTab = 'list' | 'contains' | 'measure' | 'topN' | 'lastN' | 'relativeDate';
@@ -211,28 +211,8 @@ export function FilterDialog({
   );
 }
 
-export function describeFilter(f: OlapFilter, measureCaption: (u: string) => string): string {
-  switch (f.kind) {
-    case 'members':
-      return `${f.caption} ${f.mode === 'include' ? 'is' : 'is not'} ${f.members.map((m) => m.c).slice(0, 3).join(', ')}${f.members.length > 3 ? ` +${f.members.length - 3}` : ''}`;
-    case 'captions':
-      return `${f.caption} ${f.mode === 'include' ? 'is' : 'is not'} ${f.captions.slice(0, 3).join(', ')}${f.captions.length > 3 ? ` +${f.captions.length - 3}` : ''}`;
-    case 'contains':
-      return `${f.caption} ${f.negate ? 'excludes' : 'contains'} “${f.text}”`;
-    case 'topN':
-      return `${f.mode === 'top' ? 'Top' : 'Bottom'} ${f.count} ${f.caption} by ${measureCaption(f.measure)}`;
-    case 'lastN':
-      return `${f.from === 'last' ? 'Last' : 'First'} ${f.count} ${f.caption}`;
-    case 'relativeDate':
-      return `${f.caption}: last ${f.count}${f.includeCurrent ? '' : ' before current'}${f.asOf ? ` as of ${f.asOf}` : ''}`;
-    case 'measure': {
-      const sym: Record<string, string> = { GT: '>', GTE: '≥', LT: '<', LTE: '≤', EQ: '=', NEQ: '≠' };
-      return f.op === 'BETWEEN'
-        ? `${f.caption} where ${measureCaption(f.measure)} between ${f.values[0]} and ${f.values[1]}`
-        : `${f.caption} where ${measureCaption(f.measure)} ${sym[f.op]} ${f.values[0]}`;
-    }
-  }
-}
+// describeFilter lives in @studio/common (dashboards and schedules use it too).
+export { describeFilter } from '@studio/common/analyzer/describe';
 
 // ---------------- Measure format / conditional / totals ----------------
 export function MeasureFormatDialog({ open, onClose, measure, onSave }: { open: boolean; onClose: () => void; measure: MeasureField | null; onSave: (patch: Partial<MeasureField>) => void }) {

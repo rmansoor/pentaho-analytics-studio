@@ -1,9 +1,9 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { ChevronDown, ChevronRight, Filter, Layers, MoreHorizontal, Ruler, Search, X } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Menu, cx, inputCls, type MenuItem } from '../components/ui';
-import type { AnalysisSpec, CubeMeta, LevelMeta, MeasureMeta } from '../lib/types';
-import type { DragItem, Zone } from './fields';
+import { Menu, cx, inputCls, type MenuItem } from '@studio/common/components/ui';
+import type { AnalysisSpec, CubeMeta, LevelMeta, MeasureMeta } from '@studio/common/lib/types';
+import type { DragItem, Zone } from '@studio/common/analyzer/fields';
 
 // ---------------- field list ----------------
 function DraggableField({

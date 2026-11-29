@@ -297,7 +297,7 @@ public class OlapResource {
             }
             List<Object> row = new ArrayList<>( cols.size() );
             for ( int i = 1; i <= cols.size(); i++ ) {
-              row.add( org.pentaho.studio.meta.MetadataResource.jsonValue( rs.getObject( i ) ) );
+              row.add( Json.value( rs.getObject( i ) ) );
             }
             rows.add( row );
           }
