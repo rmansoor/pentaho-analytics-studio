@@ -58,6 +58,21 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.2.5</version>
+        <configuration>
+          <!-- The rest of the reporting engine, so tests can boot it (ReportCompilerTest). -->
+          <additionalClasspathElements>
+            <additionalClasspathElement>${pentaho.lib}/libserializer-${pentaho.version}.jar</additionalClasspathElement>
+            <additionalClasspathElement>${pentaho.lib}/libformula-${pentaho.version}.jar</additionalClasspathElement>
+            <additionalClasspathElement>${pentaho.lib}/libfonts-${pentaho.version}.jar</additionalClasspathElement>
+            <additionalClasspathElement>${pentaho.lib}/libxml-${pentaho.version}.jar</additionalClasspathElement>
+            <additionalClasspathElement>${pentaho.lib}/libpixie-${pentaho.version}.jar</additionalClasspathElement>
+            <additionalClasspathElement>${pentaho.lib}/libcss-${pentaho.version}.jar</additionalClasspathElement>
+            <additionalClasspathElement>${pentaho.lib}/libswing-${pentaho.version}.jar</additionalClasspathElement>
+            <additionalClasspathElement>${pentaho.lib}/libformat-${pentaho.version}.jar</additionalClasspathElement>
+            <additionalClasspathElement>${pentaho.lib}/commons-vfs2-2.10.0.jar</additionalClasspathElement>
+            <additionalClasspathElement>${pentaho.lib}/commons-lang3-3.18.0.jar</additionalClasspathElement>
+          </additionalClasspathElements>
+        </configuration>
       </plugin>
     </plugins>
   </build>

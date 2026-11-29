@@ -57,6 +57,44 @@ public final class MqlFormula {
     }
   }
 
+  private static final Pattern PARAM = Pattern.compile( "[A-Za-z_][A-Za-z0-9_\\-]{0,63}" );
+
+  /**
+   * Formula that reads its values from an MQL parameter ({@code [param:name]}) instead of literals, so a
+   * compiled PRD report can prompt for them. Returns null for operators that can't take a parameter
+   * (BETWEEN, text matching, null checks); callers then fall back to {@link #build}.
+   */
+  public static String buildParam( String ref, String op, String param ) {
+    if ( param == null || !PARAM.matcher( param ).matches() ) {
+      return null;
+    }
+    String p = "[param:" + param + "]";
+    switch ( op == null ? "EQUAL" : op.toUpperCase( Locale.ROOT ) ) {
+      case "EQUAL":
+      case "IN":
+        return "IN(" + ref + ";" + p + ")";
+      case "NOT_EQUAL":
+      case "NOT_IN":
+        return "NOT(IN(" + ref + ";" + p + "))";
+      case "GT":
+        return ref + " > " + p;
+      case "GTE":
+        return ref + " >= " + p;
+      case "LT":
+        return ref + " < " + p;
+      case "LTE":
+        return ref + " <= " + p;
+      default:
+        return null;
+    }
+  }
+
+  /** True for operators whose parameter takes several values. */
+  public static boolean multiValued( String op ) {
+    String o = op == null ? "" : op.toUpperCase( Locale.ROOT );
+    return o.equals( "IN" ) || o.equals( "NOT_IN" ) || o.equals( "EQUAL" ) || o.equals( "NOT_EQUAL" );
+  }
+
   /** @return formula, e.g. IN([BC_ORDERS.STATUS];"Shipped";"On Hold") */
   public static String build( String ref, String op, List<String> values, Kind kind ) {
     String o = op == null ? "EQUAL" : op.toUpperCase( Locale.ROOT );

@@ -21,6 +21,7 @@ import org.pentaho.metadata.model.concept.types.DataType;
 import org.pentaho.metadata.query.model.CombinationType;
 import org.pentaho.metadata.query.model.Constraint;
 import org.pentaho.metadata.query.model.Order;
+import org.pentaho.metadata.query.model.Parameter;
 import org.pentaho.metadata.query.model.Query;
 import org.pentaho.metadata.query.model.Selection;
 import org.pentaho.metadata.repository.IMetadataDomainRepository;
@@ -254,6 +255,32 @@ public class MetadataResource {
    * {@link #runQuery} and the PRD report compiler, which serializes it to MQL for a PmdDataFactory.
    */
   public Query buildQuery( JsonNode req ) {
+    return buildQuery( req, null );
+  }
+
+  /** A filter compiled to an MQL parameter instead of literal values (see {@link #buildQuery(JsonNode, Map)}). */
+  public static final class Prompt {
+    public final String name;
+    public final MqlFormula.Kind kind;
+    public final boolean multi;
+    public final List<String> defaults;
+
+    Prompt( String name, MqlFormula.Kind kind, boolean multi, List<String> defaults ) {
+      this.name = name;
+      this.kind = kind;
+      this.multi = multi;
+      this.defaults = defaults;
+    }
+  }
+
+  /**
+   * Like {@link #buildQuery(JsonNode)}, but when {@code prompts} is non-null, filters that carry a
+   * {@code param} name become MQL parameters ({@code [param:name]}) with their saved values as defaults,
+   * and are reported in {@code prompts}. Only string and numeric filters with =, IN, NOT IN and
+   * comparison operators are parameterized; the rest keep literal values. Filters with no values are
+   * dropped, as on a scheduled run.
+   */
+  public Query buildQuery( JsonNode req, Map<String, Prompt> prompts ) {
     Resolved rm = resolve( Json.required( req, "domain" ), Json.required( req, "model" ) );
     Query q = new Query( rm.domain, rm.model );
     q.setDisableDistinct( !req.path( "distinct" ).asBoolean( false ) );
@@ -273,7 +300,28 @@ public class MetadataResource {
       ColumnRef ref = rm.column( Json.required( f, "column" ) );
       List<String> vals = new ArrayList<>();
       f.path( "values" ).forEach( v -> vals.add( v.isNull() ? null : v.asText() ) );
-      String formula = MqlFormula.build( ref.formulaRef(), Json.text( f, "op", "EQUAL" ), vals, kind( ref.column ) );
+      String op = Json.text( f, "op", "EQUAL" );
+      MqlFormula.Kind kind = kind( ref.column );
+      String formula = null;
+      if ( prompts != null ) {
+        if ( vals.isEmpty() && !"IS_NULL".equals( op ) && !"NOT_NULL".equals( op ) ) {
+          continue;
+        }
+        String param = Json.text( f, "param", null );
+        if ( param != null && ( kind == MqlFormula.Kind.STRING || kind == MqlFormula.Kind.NUMERIC ) ) {
+          formula = MqlFormula.buildParam( ref.formulaRef(), op, param );
+          if ( formula != null ) {
+            boolean multi = MqlFormula.multiValued( op );
+            vals.forEach( v -> MqlFormula.literal( v, kind ) ); // validates numbers
+            q.getParameters().add( new Parameter( param,
+              kind == MqlFormula.Kind.NUMERIC ? DataType.NUMERIC : DataType.STRING, csv( vals ) ) );
+            prompts.put( param, new Prompt( param, kind, multi, vals ) );
+          }
+        }
+      }
+      if ( formula == null ) {
+        formula = MqlFormula.build( ref.formulaRef(), op, vals, kind );
+      }
       String combine = Json.text( f, "combine", "AND" );
       q.getConstraints().add( new Constraint( "OR".equalsIgnoreCase( combine ) ? CombinationType.OR : CombinationType.AND,
         formula ) );
@@ -353,6 +401,18 @@ public class MetadataResource {
     } catch ( Exception e ) {
       throw new Json.BadRequest( "Unknown aggregation " + name );
     }
+  }
+
+  /** MQL parameter default: values joined with '|', quoted (QueryXmlHelper parses it with a CSV tokenizer). */
+  static String csv( List<String> vals ) {
+    StringBuilder b = new StringBuilder();
+    for ( String v : vals ) {
+      if ( b.length() > 0 ) {
+        b.append( '|' );
+      }
+      b.append( '"' ).append( v.replace( "\"", "\"\"" ) ).append( '"' );
+    }
+    return b.toString();
   }
 
   static MqlFormula.Kind kind( LogicalColumn c ) {

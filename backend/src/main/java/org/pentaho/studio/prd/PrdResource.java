@@ -21,10 +21,14 @@ import org.pentaho.studio.util.Json;
 import java.io.ByteArrayOutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * CWBA-84 spike: POST /pentaho/plugin/analytics-studio/api/prd/{pdf|xlsx|rtf|html|prpt}
- * Body: {"file": <.xtable document incl. exec snapshot>}. Compiles with {@link ReportCompiler} and renders
+ * Body: {"file": <.xtable document incl. exec snapshot>, "params": {"<filter id>": ["value", ...]}}. Compiles with {@link ReportCompiler} and renders
  * through the Pentaho Reporting classic engine; "prpt" returns the compiled report bundle.
  */
 @Path( "/analytics-studio/api/prd" )
@@ -36,8 +40,9 @@ public class PrdResource {
   @Consumes( MediaType.APPLICATION_JSON )
   public Response render( @PathParam( "format" ) String format, String body ) {
     try {
-      JsonNode file = Json.parse( body ).path( "file" );
-      MasterReport report = new ReportCompiler().compile( file );
+      JsonNode req = Json.parse( body );
+      JsonNode file = req.path( "file" );
+      MasterReport report = new ReportCompiler().compile( file, params( req.path( "params" ) ) );
       ByteArrayOutputStream buf = new ByteArrayOutputStream();
       String type;
       switch ( format ) {
@@ -78,5 +83,24 @@ public class PrdResource {
       LOG.warn( "PRD render failed", e );
       return Json.error( 500, e.getClass().getSimpleName() + ": " + e.getMessage() );
     }
+  }
+
+  /** Prompt values for this run: {"name": ["v1", "v2"]} (a single string is accepted too). */
+  static Map<String, List<String>> params( JsonNode p ) {
+    Map<String, List<String>> out = new LinkedHashMap<>();
+    p.fields().forEachRemaining( e -> {
+      List<String> vs = new ArrayList<>();
+      if ( e.getValue().isArray() ) {
+        e.getValue().forEach( v -> {
+          if ( !v.isNull() ) {
+            vs.add( v.asText() );
+          }
+        } );
+      } else if ( !e.getValue().isNull() ) {
+        vs.add( e.getValue().asText() );
+      }
+      out.put( e.getKey(), vs );
+    } );
+    return out;
   }
 }
