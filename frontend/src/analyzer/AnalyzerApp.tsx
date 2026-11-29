@@ -16,23 +16,23 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppHeader } from '../components/AppHeader';
-import type { ChartHandle } from '../components/Chart';
-import { FileDialog } from '../components/FileDialog';
-import { Button, Divider, Empty, ErrorBox, IconButton, Menu, PointMenu, Spinner, toast, type MenuItem } from '../components/ui';
-import { olapApi } from '../lib/api';
-import { CHART_TYPES } from '../lib/chart';
-import { COND_LABELS } from '../lib/format';
-import { download, downloadDataUrl, pivotToCsv, printHtml, safeName } from '../lib/export';
-import { pivotToXlsx } from '../lib/xlsx';
-import { serverExport } from '../lib/schedule';
-import { ScheduleDialog } from '../components/ScheduleDialog';
-import { analysisExec } from './exec';
-import { measureName, buildMdx, drillThroughMdx } from '../lib/mdx';
-import type { PivotHeaderCell } from '../lib/pivot';
-import { studioUrl } from '../lib/route';
-import type { AnalysisSpec, CondFormat, CubeMeta, CubeRef, LevelField, MeasureField, OlapFilter } from '../lib/types';
-import { AnalysisView } from './AnalysisView';
+import { AppHeader } from '@studio/common/components/AppHeader';
+import type { ChartHandle } from '@studio/common/components/Chart';
+import { FileDialog } from '@studio/common/components/FileDialog';
+import { Button, Divider, Empty, ErrorBox, IconButton, Menu, PointMenu, Spinner, toast, type MenuItem } from '@studio/common/components/ui';
+import { olapApi } from '@studio/common/lib/api';
+import { CHART_TYPES } from '@studio/common/lib/chart';
+import { COND_LABELS } from '@studio/common/lib/format';
+import { download, downloadDataUrl, pivotToCsv, printHtml, safeName } from '@studio/common/lib/export';
+import { pivotToXlsx } from '@studio/common/lib/xlsx';
+import { serverExport } from '@studio/common/lib/schedule';
+import { ScheduleDialog } from '@studio/common/components/ScheduleDialog';
+import { analysisExec } from '@studio/common/analyzer/exec';
+import { measureName, buildMdx, drillThroughMdx } from '@studio/common/lib/mdx';
+import type { PivotHeaderCell } from '@studio/common/lib/pivot';
+import { studioUrl } from '@studio/common/lib/route';
+import type { AnalysisSpec, CondFormat, CubeMeta, CubeRef, LevelField, MeasureField, OlapFilter } from '@studio/common/lib/types';
+import { AnalysisView } from '@studio/common/analyzer/AnalysisView';
 import { CalcMeasureDialog, DerivedMeasureDialog, DrillThroughDialog, FilterDialog, MdxDialog, MeasureFormatDialog, OptionsDialog, TrendDialog, describeFilter } from './dialogs';
 import { FieldList, LayoutPanel } from './FieldPanels';
 import {
@@ -50,10 +50,10 @@ import {
   updateMeasure,
   type DragItem,
   type Zone,
-} from './fields';
-import { useAnalysisResult, useCubeMeta } from './useAnalysis';
-import { useFileDocument } from '../lib/useFile';
-import { uid } from '../lib/history';
+} from '@studio/common/analyzer/fields';
+import { useAnalysisResult, useCubeMeta } from '@studio/common/analyzer/useAnalysis';
+import { useFileDocument } from '@studio/common/lib/useFile';
+import { uid } from '@studio/common/lib/history';
 
 export function AnalyzerApp({ path, mode: initialMode }: { path: string | null; mode: 'edit' | 'view' }) {
   const file = useFileDocument<AnalysisSpec>('analysis', path);
