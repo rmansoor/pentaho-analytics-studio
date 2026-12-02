@@ -24,6 +24,7 @@ import org.olap4j.metadata.Hierarchy;
 import org.olap4j.metadata.Level;
 import org.olap4j.metadata.Measure;
 import org.olap4j.metadata.Member;
+import org.olap4j.metadata.Property;
 import org.pentaho.platform.api.engine.IPentahoSession;
 import org.pentaho.platform.engine.core.system.PentahoSessionHolder;
 import org.pentaho.platform.engine.core.system.PentahoSystem;
@@ -380,7 +381,37 @@ public class OlapResource {
     } catch ( Exception ignore ) {
       mm.put( "k", false );
     }
+    String key = key( m );
+    if ( key != null ) {
+      mm.put( "key", key );
+    }
     return mm;
+  }
+
+  /**
+   * The member's key as text (CWBA-141): what a dashboard matches against a report column bound "by key", e.g.
+   * 2004 for [Time].[2004]. None for measures, the All member, or calculated members.
+   */
+  static String key( Member m ) {
+    try {
+      if ( m.getMemberType() == Member.Type.MEASURE || m.getMemberType() == Member.Type.ALL
+        || m.getMemberType() == Member.Type.FORMULA || m.isCalculated() ) {
+        return null;
+      }
+      Object k = m.getPropertyValue( Property.StandardMemberProperty.MEMBER_KEY );
+      if ( k == null ) {
+        return null;
+      }
+      if ( k instanceof Number ) {
+        double d = ( (Number) k ).doubleValue();
+        if ( d == Math.rint( d ) && Math.abs( d ) < 1e15 ) {
+          return Long.toString( (long) d ); // 2004, not 2004.0
+        }
+      }
+      return String.valueOf( k );
+    } catch ( Exception e ) {
+      return null;
+    }
   }
 
   private static Object safeProp( Member m, String name ) {
