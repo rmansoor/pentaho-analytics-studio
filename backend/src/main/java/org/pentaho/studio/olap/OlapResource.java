@@ -256,16 +256,11 @@ public class OlapResource {
     if ( !( trimmed.startsWith( "SELECT" ) || trimmed.startsWith( "WITH" ) ) ) {
       throw new Json.BadRequest( "Only SELECT / WITH ... SELECT statements are allowed" );
     }
-    try {
-      return execute( catalog, mdx, start );
-    } catch ( Exception e ) {
-      if ( !isTransient( e ) ) {
-        throw e;
-      }
-      LOG.info( "Retrying MDX after a transient Mondrian failure: " + rootMessage( e ) );
-      return execute( catalog, mdx, start );
-    }
+    return RETRY.run( catalog, () -> execute( catalog, mdx, start ) );
   }
+
+  /** Retries Mondrian's cold-cube failures with a backoff (CWBA-188); shared, so retries per catalog take turns. */
+  private static final ColdCubeRetry RETRY = new ColdCubeRetry( ColdCubeRetry.DELAYS_MS, Thread::sleep, OlapResource::isTransient );
 
   private Map<String, Object> execute( String catalog, String mdx, long start ) throws Exception {
     try ( OlapConnection con = olap().getConnection( catalog, session() );
@@ -279,8 +274,8 @@ public class OlapResource {
 
   /**
    * Mondrian's "Query required more than N iterations": seen on :8090 when several dashboard widgets query a cube
-   * at once right after a server start, while the same query alone succeeds. A second try finds the cache loaded.
-   * Queries are read-only, so retrying once is safe.
+   * at once right after a server start, while the same query alone succeeds. {@link ColdCubeRetry} tries again once
+   * the other loads have finished.
    */
   static boolean isTransient( Throwable e ) {
     String m = rootMessage( e );
