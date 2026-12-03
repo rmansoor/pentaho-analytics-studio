@@ -44,6 +44,8 @@
 
   <!-- Cross-plugin table contract (studio-common PluginTables): dashboards run analyses through this. -->
   <bean id="xview.tableData" class="org.pentaho.studio.analysis.AnalysisTableProvider" scope="singleton"/>
+  <!-- Cross-plugin query contract (CWBA-140): one MDX query as POST olap/query runs it; studio-dashboards batches with it -->
+  <bean id="xview.query" class="org.pentaho.studio.olap.OlapQueryProvider" scope="singleton"/>
 
   <!-- Make .xview importable / exportable through the repository -->
   <bean class="org.pentaho.platform.engine.core.solution.ContentInfo">

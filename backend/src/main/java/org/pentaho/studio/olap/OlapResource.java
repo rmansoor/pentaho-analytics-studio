@@ -233,28 +233,57 @@ public class OlapResource {
   @Consumes( MediaType.APPLICATION_JSON )
   @Produces( MediaType.APPLICATION_JSON )
   public Response query( String body ) {
-    long start = System.currentTimeMillis();
     try {
-      JsonNode req = Json.parse( body );
-      String catalog = Json.required( req, "catalog" );
-      String mdx = Json.required( req, "mdx" );
-      String trimmed = mdx.trim().toUpperCase();
-      if ( !( trimmed.startsWith( "SELECT" ) || trimmed.startsWith( "WITH" ) ) ) {
-        return Json.error( 400, "Only SELECT / WITH ... SELECT statements are allowed" );
-      }
-      try ( OlapConnection con = olap().getConnection( catalog, session() );
-            OlapStatement st = con.createStatement() ) {
-        CellSet cs = st.executeOlapQuery( mdx );
-        Map<String, Object> out = cellSetToJson( cs );
-        out.put( "elapsedMs", System.currentTimeMillis() - start );
-        return Json.ok( out );
-      }
+      return Json.ok( runQuery( Json.parse( body ) ) );
     } catch ( Json.BadRequest e ) {
       return Json.error( 400, e.getMessage() );
     } catch ( Exception e ) {
       LOG.warn( "MDX query failed: " + e.getMessage() );
       return Json.error( 500, rootMessage( e ) );
     }
+  }
+
+  /**
+   * One MDX query for this endpoint and for the {@code xview.query} bean (OlapQueryProvider), which Studio
+   * Dashboards uses to batch a dashboard's widget queries (CWBA-140): same checks, same session, same result.
+   */
+  public Map<String, Object> runQuery( JsonNode req ) throws Exception {
+    long start = System.currentTimeMillis();
+    String catalog = Json.required( req, "catalog" );
+    String mdx = Json.required( req, "mdx" );
+    String trimmed = mdx.trim().toUpperCase();
+    if ( !( trimmed.startsWith( "SELECT" ) || trimmed.startsWith( "WITH" ) ) ) {
+      throw new Json.BadRequest( "Only SELECT / WITH ... SELECT statements are allowed" );
+    }
+    try {
+      return execute( catalog, mdx, start );
+    } catch ( Exception e ) {
+      if ( !isTransient( e ) ) {
+        throw e;
+      }
+      LOG.info( "Retrying MDX after a transient Mondrian failure: " + rootMessage( e ) );
+      return execute( catalog, mdx, start );
+    }
+  }
+
+  private Map<String, Object> execute( String catalog, String mdx, long start ) throws Exception {
+    try ( OlapConnection con = olap().getConnection( catalog, session() );
+          OlapStatement st = con.createStatement() ) {
+      CellSet cs = st.executeOlapQuery( mdx );
+      Map<String, Object> out = cellSetToJson( cs );
+      out.put( "elapsedMs", System.currentTimeMillis() - start );
+      return out;
+    }
+  }
+
+  /**
+   * Mondrian's "Query required more than N iterations": seen on :8090 when several dashboard widgets query a cube
+   * at once right after a server start, while the same query alone succeeds. A second try finds the cache loaded.
+   * Queries are read-only, so retrying once is safe.
+   */
+  static boolean isTransient( Throwable e ) {
+    String m = rootMessage( e );
+    return m != null && m.contains( "Query required more than" ) && m.contains( "iterations" );
   }
 
   /**
