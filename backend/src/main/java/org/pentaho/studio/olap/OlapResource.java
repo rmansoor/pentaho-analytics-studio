@@ -289,8 +289,11 @@ public class OlapResource {
 
   /**
    * Drill-through: the fact rows behind one cell.
-   * Body: {"catalog": "...", "mdx": "SELECT {[Measures].[Sales]} ON 0 FROM [Cube] WHERE (...)", "limit": 500}
-   * The query must address exactly one cell; the browser builds it from the clicked cell's tuple.
+   * Body: {"catalog": "...", "mdx": "SELECT {[Measures].[Sales]} ON 0 FROM [Cube] WHERE (...)", "limit": 500,
+   * "fields": ["[Markets].[Country]", "[Measures].[Quantity]"]}
+   * The query must address exactly one cell; the browser builds it from the clicked cell's tuple. Without fields,
+   * Mondrian returns only the levels the cell is sliced by and the measure; with them (levels and stored measures,
+   * CWBA-146) it runs DRILLTHROUGH ... RETURN, so the rows show what each fact is (customer, product, order...).
    */
   @POST
   @Path( "/drillthrough" )
@@ -305,37 +308,28 @@ public class OlapResource {
       if ( !mdx.trim().toUpperCase().startsWith( "SELECT" ) ) {
         return Json.error( 400, "Only a single-cell SELECT is allowed" );
       }
+      List<String> fields = new ArrayList<>();
+      for ( JsonNode f : req.path( "fields" ) ) {
+        String name = f.asText( "" );
+        if ( !isFieldName( name ) ) {
+          return Json.error( 400, "Not a level or measure name: " + name );
+        }
+        fields.add( name );
+      }
       try ( OlapConnection con = olap().getConnection( catalog, session() );
             OlapStatement st = con.createStatement() ) {
+        if ( !fields.isEmpty() ) {
+          try ( java.sql.ResultSet rs = st.executeQuery( drillThroughStatement( mdx, limit, fields ) ) ) {
+            return Json.ok( rows( rs, limit ) );
+          }
+        }
         CellSet cs = st.executeOlapQuery( mdx );
         Cell cell = cs.getCell( 0 );
         try ( java.sql.ResultSet rs = cell.drillThrough() ) {
           if ( rs == null ) {
             return Json.error( 400, "Drill-through is not available for this value" );
           }
-          java.sql.ResultSetMetaData md = rs.getMetaData();
-          List<String> cols = new ArrayList<>();
-          for ( int i = 1; i <= md.getColumnCount(); i++ ) {
-            cols.add( md.getColumnLabel( i ) );
-          }
-          List<List<Object>> rows = new ArrayList<>();
-          boolean truncated = false;
-          while ( rs.next() ) {
-            if ( rows.size() >= limit ) {
-              truncated = true;
-              break;
-            }
-            List<Object> row = new ArrayList<>( cols.size() );
-            for ( int i = 1; i <= cols.size(); i++ ) {
-              row.add( Json.value( rs.getObject( i ) ) );
-            }
-            rows.add( row );
-          }
-          Map<String, Object> out = new LinkedHashMap<>();
-          out.put( "columns", cols );
-          out.put( "rows", rows );
-          out.put( "truncated", truncated );
-          return Json.ok( out );
+          return Json.ok( rows( rs, limit ) );
         }
       }
     } catch ( Json.BadRequest e ) {
@@ -344,6 +338,45 @@ public class OlapResource {
       LOG.warn( "drill-through failed: " + e.getMessage() );
       return Json.error( 500, rootMessage( e ) );
     }
+  }
+
+  /** A bracketed level or measure name, e.g. [Markets].[Country] (no quotes, functions or nested brackets). */
+  private static final java.util.regex.Pattern FIELD = java.util.regex.Pattern.compile( "\\[[^\\[\\]]{1,200}\\](\\.\\[[^\\[\\]]{1,200}\\]){1,4}" );
+
+  static boolean isFieldName( String name ) {
+    return name != null && FIELD.matcher( name ).matches();
+  }
+
+  /** DRILLTHROUGH for a single-cell SELECT, one row more than shown so a cut-off can be told apart. */
+  static String drillThroughStatement( String mdx, int limit, List<String> fields ) {
+    return "DRILLTHROUGH MAXROWS " + ( limit + 1 ) + " " + mdx.trim() + " RETURN " + String.join( ", ", fields );
+  }
+
+  /** The first {@code limit} rows of a drill-through, with its column labels and whether there were more. */
+  static Map<String, Object> rows( java.sql.ResultSet rs, int limit ) throws java.sql.SQLException {
+    java.sql.ResultSetMetaData md = rs.getMetaData();
+    List<String> cols = new ArrayList<>();
+    for ( int i = 1; i <= md.getColumnCount(); i++ ) {
+      cols.add( md.getColumnLabel( i ) );
+    }
+    List<List<Object>> rows = new ArrayList<>();
+    boolean truncated = false;
+    while ( rs.next() ) {
+      if ( rows.size() >= limit ) {
+        truncated = true;
+        break;
+      }
+      List<Object> row = new ArrayList<>( cols.size() );
+      for ( int i = 1; i <= cols.size(); i++ ) {
+        row.add( Json.value( rs.getObject( i ) ) );
+      }
+      rows.add( row );
+    }
+    Map<String, Object> out = new LinkedHashMap<>();
+    out.put( "columns", cols );
+    out.put( "rows", rows );
+    out.put( "truncated", truncated );
+    return out;
   }
 
   static Map<String, Object> cellSetToJson( CellSet cs ) {
