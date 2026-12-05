@@ -95,10 +95,24 @@ public class OlapResource {
     if ( catalog == null || cubeName == null ) {
       return Json.error( 400, "catalog and cube are required" );
     }
+    try {
+      Map<String, Object> out = describeCube( catalog, cubeName );
+      return out == null ? Json.error( 404, "Cube not found: " + cubeName ) : Json.ok( out );
+    } catch ( Exception e ) {
+      LOG.error( "cube metadata failed", e );
+      return Json.error( 500, e.getMessage() );
+    }
+  }
+
+  /**
+   * The cube's tree as {@code GET cube} answers it, in the current user's session (only what they may see), or null
+   * when there's no such cube. Also answers {@code xview.query}'s describe requests (CWBA-151).
+   */
+  Map<String, Object> describeCube( String catalog, String cubeName ) throws Exception {
     try ( OlapConnection con = olap().getConnection( catalog, session() ) ) {
       Cube cube = findCube( con, cubeName );
       if ( cube == null ) {
-        return Json.error( 404, "Cube not found: " + cubeName );
+        return null;
       }
       Map<String, Object> out = new LinkedHashMap<>();
       out.put( "catalog", catalog );
@@ -174,10 +188,7 @@ public class OlapResource {
         dims.add( dm );
       }
       out.put( "dimensions", dims );
-      return Json.ok( out );
-    } catch ( Exception e ) {
-      LOG.error( "cube metadata failed", e );
-      return Json.error( 500, e.getMessage() );
+      return out;
     }
   }
 
