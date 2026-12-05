@@ -56,13 +56,17 @@ export function readPromptValues(hash: string, spec: AnalysisSpec): { values: Pr
     if (!k.startsWith(PREFIX)) continue;
     const f = byName.get(k.slice(PREFIX.length));
     if (!f) continue;
-    const list = values[f.id] ?? (values[f.id] = []);
-    if (raw === '') continue; // All
+    if (raw === '') {
+      values[f.id] = values[f.id] ?? []; // All
+      continue;
+    }
     const [u, c] = raw.split('||');
+    // a value that isn't one of the prompt's members is ignored: it neither sets the prompt nor turns it to All
     if (!isMemberName(u) || !u.startsWith(`${f.hierarchy}.`)) {
       ignored++;
       continue;
     }
+    const list = values[f.id] ?? (values[f.id] = []);
     if (!list.some((x) => x.u === u)) list.push({ u, c: c || lastSegment(u) });
   }
   for (const f of promptFilters(spec)) if (values[f.id] && !f.prompt.multi) values[f.id] = values[f.id].slice(0, 1);

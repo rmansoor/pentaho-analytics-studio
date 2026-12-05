@@ -27,9 +27,12 @@ describe('analysis prompts (CWBA-202)', () => {
     const { values, ignored } = readPromptValues('#f.f1=[Markets].[APAC]&f.product-line=[Product].[Planes]&f.product-line=[Product].[Ships]||Ships!&f.f3=[Time].[2005]', spec);
     expect(values).toEqual({ f1: [APAC], f2: [{ u: '[Product].[Planes]', c: 'Planes' }, { u: '[Product].[Ships]', c: 'Ships!' }] });
     expect(ignored).toBe(0); // f3 isn't a prompt: not read
-    const bad = readPromptValues('#f.f1=[Time].[2005]&f.f1=[Markets].[EMEA]%5D;DROP&f.territory=', spec);
+    // ignored values leave the prompt at its default; an empty value means All
+    const bad = readPromptValues('#f.f1=[Time].[2005]&f.f1=[Markets].[EMEA]%5D;DROP', spec);
     expect(bad.ignored).toBe(2);
-    expect(bad.values).toEqual({ f1: [] });
+    expect(bad.values).toEqual({});
+    expect(readPromptValues('#f.territory=', spec).values).toEqual({ f1: [] });
+    expect(readPromptValues('#f.f1=[Time].[2005]&f.f1=[Markets].[APAC]', spec)).toEqual({ values: { f1: [APAC] }, ignored: 1 });
     expect(isMemberName('[Markets].[EMEA]')).toBe(true);
     expect(isMemberName('[Time].[Years].&[2004]')).toBe(true);
     expect(isMemberName('[a]]b].[c]')).toBe(true);
