@@ -87,6 +87,23 @@ Drop a level on **Filters**, or use **Filter…** on any field, to choose how to
 - **Measure condition**: rows where a measure is above, below or between values.
 - **Relative to today**: for date levels, a period counted back from today or from an **As of** date.
 
+### Prompts: letting viewers choose
+
+A filter can let viewers choose its members. Open the filter's menu in **Edit** and choose **Ask viewers…**. Give it a
+label, and choose whether viewers can pick several. The members you saved are where it starts.
+
+In view mode, each prompt appears above the analysis as a searchable list.
+
+![A Territory prompt in view mode](images/analysis-prompts.png)
+
+- **All** shows every member. For a filter that leaves members out, viewers choose what to leave out.
+- **Reset** goes back to the saved members.
+- The address keeps the choices, and the link button copies it. A link such as `…/xview.view#f.territory=[Markets].[EMEA]`
+  opens the analysis on EMEA.
+- A Studio Dashboard can open the analysis this way when someone clicks a member (see "Linked dashboards" in the
+  dashboard guide).
+- A value in a link that isn't one of the prompt's members is ignored with a note.
+
 ### Measures
 
 Beyond the cube's own measures, you can add:
