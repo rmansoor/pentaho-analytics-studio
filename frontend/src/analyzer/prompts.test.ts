@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import type { AnalysisSpec } from '@studio/common/lib/types';
+import { applyPrompts, changedValues, currentMembers, isMemberName, labelName, promptFilters, readPromptValues, writePromptValues } from './prompts';
+
+const EMEA = { u: '[Markets].[EMEA]', c: 'EMEA' };
+const APAC = { u: '[Markets].[APAC]', c: 'APAC' };
+const spec = {
+  catalog: 'SteelWheels', cube: 'SteelWheelsSales', rows: [], columns: [], measures: [],
+  filters: [
+    { id: 'f1', kind: 'members', mode: 'include', level: '[Markets].[Territory]', hierarchy: '[Markets]', caption: 'Territory', members: [EMEA], prompt: { label: 'Territory', multi: false } },
+    { id: 'f2', kind: 'members', mode: 'include', level: '[Product].[Line]', hierarchy: '[Product]', caption: 'Line', members: [{ u: '[Product].[Classic Cars]', c: 'Classic Cars' }], prompt: { label: 'Product Line', multi: true } },
+    { id: 'f3', kind: 'members', mode: 'include', level: '[Time].[Years]', hierarchy: '[Time]', caption: 'Years', members: [{ u: '[Time].[2004]', c: '2004' }] },
+  ],
+} as unknown as AnalysisSpec;
+
+describe('analysis prompts (CWBA-202)', () => {
+  it('finds the filters viewers choose, and applies their choices', () => {
+    expect(promptFilters(spec).map((f) => f.id)).toEqual(['f1', 'f2']);
+    const out = applyPrompts(spec, { f1: [APAC, EMEA], f2: [] });
+    expect(out.filters.map((f) => f.id)).toEqual(['f1', 'f3']); // All removes the filter
+    expect((out.filters[0] as { members: unknown[] }).members).toEqual([APAC]); // single choice keeps one
+    expect(applyPrompts(spec, {})).toBe(spec);
+    expect(currentMembers(promptFilters(spec)[0], {})).toEqual([EMEA]);
+  });
+
+  it('reads choices from a link by id or label, checking every member name', () => {
+    const { values, ignored } = readPromptValues('#f.f1=[Markets].[APAC]&f.product-line=[Product].[Planes]&f.product-line=[Product].[Ships]||Ships!&f.f3=[Time].[2005]', spec);
+    expect(values).toEqual({ f1: [APAC], f2: [{ u: '[Product].[Planes]', c: 'Planes' }, { u: '[Product].[Ships]', c: 'Ships!' }] });
+    expect(ignored).toBe(0); // f3 isn't a prompt: not read
+    const bad = readPromptValues('#f.f1=[Time].[2005]&f.f1=[Markets].[EMEA]%5D;DROP&f.territory=', spec);
+    expect(bad.ignored).toBe(2);
+    expect(bad.values).toEqual({ f1: [] });
+    expect(isMemberName('[Markets].[EMEA]')).toBe(true);
+    expect(isMemberName('[Time].[Years].&[2004]')).toBe(true);
+    expect(isMemberName('[a]]b].[c]')).toBe(true);
+    expect(isMemberName('[a] OR 1=1')).toBe(false);
+    expect(labelName('Product Line')).toBe('product-line');
+  });
+
+  it('writes only the choices that differ from the saved members, keeping other hash keys', () => {
+    expect(changedValues(spec, { f1: [EMEA], f2: [] })).toEqual({ f2: [] });
+    expect(writePromptValues('#mode=view&f.old=x', { f1: [APAC], f2: [] })).toBe('#mode=view&f.f1=[Markets].[APAC]&f.f2=');
+    expect(writePromptValues('#f.f1=x', {})).toBe('');
+    expect(writePromptValues('', { f1: [{ u: '[Markets].[EMEA]', c: 'Europe' }] })).toBe('#f.f1=[Markets].[EMEA]||Europe');
+  });
+});

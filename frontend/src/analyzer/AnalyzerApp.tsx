@@ -35,6 +35,8 @@ import type { AnalysisSpec, CondFormat, CubeMeta, CubeRef, LevelField, MeasureFi
 import { AnalysisView } from '@studio/common/analyzer/AnalysisView';
 import { CalcMeasureDialog, DerivedMeasureDialog, DrillThroughDialog, FilterDialog, MdxDialog, MeasureFormatDialog, OptionsDialog, TrendDialog, describeFilter } from './dialogs';
 import { FieldList, LayoutPanel } from './FieldPanels';
+import { PromptBar, PromptDialog } from './PromptBar';
+import { applyPrompts, changedValues, isPrompt, promptFilters, readPromptValues, writePromptValues, type MemberFilter, type PromptValues } from './prompts';
 import {
   addMeasure,
   levelIndex,
@@ -105,7 +107,21 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
   const [panels, setPanels] = useState(true);
   const [committed, setCommitted] = useState(spec);
   const live = spec.options.autoRefresh ? spec : committed;
-  const result = useAnalysisResult(live, meta);
+  // prompts (CWBA-202): in view mode the viewer's choices replace the saved members of "Ask viewers" filters
+  const [promptValues, setPromptValues] = useState<PromptValues>(() => readPromptValues(window.location.hash, spec).values);
+  useEffect(() => {
+    const { ignored } = readPromptValues(window.location.hash, spec);
+    if (ignored) toast(`${ignored === 1 ? 'A value' : `${ignored} values`} in the link didn't match this analysis and ${ignored === 1 ? 'was' : 'were'} ignored`, 'error');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const prompts = promptFilters(spec);
+  const viewed = useMemo(() => (mode === 'view' ? applyPrompts(live, promptValues) : live), [mode, live, promptValues]);
+  useEffect(() => {
+    const hash = writePromptValues(window.location.hash, changedValues(spec, promptValues));
+    if (hash !== window.location.hash && !(hash === '' && window.location.hash === '#')) window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${hash}`);
+  }, [spec, promptValues]);
+  const [promptDlg, setPromptDlg] = useState<MemberFilter | null>(null);
+  const result = useAnalysisResult(viewed, meta);
   const set = file.doc.set;
   const idx = useMemo(() => levelIndex(meta), [meta]);
   const chartRef = useRef<ChartHandle | null>(null);
@@ -241,6 +257,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
     const f = spec.filters.find((x) => x.id === id)!;
     return [
       { label: 'Edit…', onSelect: () => setFilterDlg({ level: levelField(f.level)!, existing: f }) },
+      ...(f.kind === 'members' ? [{ label: f.prompt ? 'Ask viewers (on)…' : 'Ask viewers…', checked: !!f.prompt, onSelect: () => setPromptDlg(f) }] : []),
       { label: 'Remove', danger: true, onSelect: () => set((s) => ({ ...s, filters: s.filters.filter((x) => x.id !== id) })) },
     ];
   };
@@ -415,12 +432,24 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
             </>
           )}
           <main className="flex min-w-0 flex-1 flex-col bg-surface">
-            {spec.filters.length > 0 && (
+            {!edit && prompts.length > 0 && (
+              <PromptBar
+                prompts={prompts}
+                values={promptValues}
+                catalog={spec.catalog}
+                cube={spec.cube}
+                onChange={(id, v) => setPromptValues((p) => ({ ...p, [id]: v }))}
+                onReset={() => setPromptValues({})}
+                changed={Object.keys(changedValues(spec, promptValues)).length > 0}
+              />
+            )}
+            {spec.filters.filter((f) => edit || !isPrompt(f)).length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 border-b border-line px-3 py-2">
                 <FilterIcon size={14} className="text-ink-soft" />
-                {spec.filters.map((f) => (
+                {spec.filters.filter((f) => edit || !isPrompt(f)).map((f) => (
                   <span key={f.id} className="inline-flex items-center gap-1 rounded-full border border-line bg-sunken px-2.5 py-0.5 text-xs text-ink">
                     <button className="hover:text-accent" onClick={() => setFilterDlg({ level: levelField(f.level)!, existing: f })}>{describeFilter(f, measureCaption)}</button>
+                    {edit && isPrompt(f) && <button className="text-[10px] font-medium uppercase tracking-wide text-accent" title={`Viewers choose: “${f.prompt.label}”`} onClick={() => setPromptDlg(f)}>asks viewers</button>}
                     {edit && <button aria-label="Remove filter" className="text-ink-faint hover:text-danger" onClick={() => set((s) => ({ ...s, filters: s.filters.filter((x) => x.id !== f.id) }))}><X size={12} /></button>}
                   </span>
                 ))}
@@ -493,6 +522,15 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
           f.kind === 'members' ? [{ name: f.id, label: f.caption, values: f.members, mode: f.mode, source: { type: 'olap' as const, catalog: spec.catalog, cube: spec.cube, level: f.level } }] : [],
         )}
         alertFields={spec.measures.map((m) => ({ key: measureName(m), label: m.caption }))}
+      />
+      <PromptDialog
+        filter={promptDlg}
+        onClose={() => setPromptDlg(null)}
+        onSave={(prompt) => {
+          const id = promptDlg!.id;
+          set((s) => ({ ...s, filters: s.filters.map((x) => (x.id !== id || x.kind !== 'members' ? x : prompt ? { ...x, prompt } : (({ prompt: _, ...rest }) => rest)(x))) }));
+          setPromptDlg(null);
+        }}
       />
       <MdxDialog open={mdxDlg} onClose={() => setMdxDlg(false)} mdx={result.mdx ?? ''} cube={meta.cube} />
       <FileDialog open={openDlg} onOpenChange={setOpenDlg} mode="open" extensions={['xview', 'xtable', 'xboard']} title="Open" initialPath={file.path ?? undefined} onChoose={(p) => window.location.assign(studioUrl(null, p, 'edit'))} />
