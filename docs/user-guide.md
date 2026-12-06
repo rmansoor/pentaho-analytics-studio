@@ -104,6 +104,9 @@ In view mode, each prompt appears above the analysis as a searchable list.
   dashboard guide).
 - A value in a link that isn't one of the prompt's members is ignored with a note.
 
+Prompts are for convenience, not security. A viewer who chooses **All** sees everything the saved filter left out.
+To keep data from some people, use roles in the cube (Mondrian security), which apply whatever the filters say.
+
 ### Measures
 
 Beyond the cube's own measures, you can add:
