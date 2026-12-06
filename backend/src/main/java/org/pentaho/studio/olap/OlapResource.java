@@ -95,10 +95,24 @@ public class OlapResource {
     if ( catalog == null || cubeName == null ) {
       return Json.error( 400, "catalog and cube are required" );
     }
+    try {
+      Map<String, Object> out = describeCube( catalog, cubeName );
+      return out == null ? Json.error( 404, "Cube not found: " + cubeName ) : Json.ok( out );
+    } catch ( Exception e ) {
+      LOG.error( "cube metadata failed", e );
+      return Json.error( 500, e.getMessage() );
+    }
+  }
+
+  /**
+   * The cube's tree as {@code GET cube} answers it, in the current user's session (only what they may see), or null
+   * when there's no such cube. Also answers {@code xview.query}'s describe requests (CWBA-151).
+   */
+  Map<String, Object> describeCube( String catalog, String cubeName ) throws Exception {
     try ( OlapConnection con = olap().getConnection( catalog, session() ) ) {
       Cube cube = findCube( con, cubeName );
       if ( cube == null ) {
-        return Json.error( 404, "Cube not found: " + cubeName );
+        return null;
       }
       Map<String, Object> out = new LinkedHashMap<>();
       out.put( "catalog", catalog );
@@ -174,10 +188,7 @@ public class OlapResource {
         dims.add( dm );
       }
       out.put( "dimensions", dims );
-      return Json.ok( out );
-    } catch ( Exception e ) {
-      LOG.error( "cube metadata failed", e );
-      return Json.error( 500, e.getMessage() );
+      return out;
     }
   }
 
@@ -256,16 +267,11 @@ public class OlapResource {
     if ( !( trimmed.startsWith( "SELECT" ) || trimmed.startsWith( "WITH" ) ) ) {
       throw new Json.BadRequest( "Only SELECT / WITH ... SELECT statements are allowed" );
     }
-    try {
-      return execute( catalog, mdx, start );
-    } catch ( Exception e ) {
-      if ( !isTransient( e ) ) {
-        throw e;
-      }
-      LOG.info( "Retrying MDX after a transient Mondrian failure: " + rootMessage( e ) );
-      return execute( catalog, mdx, start );
-    }
+    return RETRY.run( catalog, () -> execute( catalog, mdx, start ) );
   }
+
+  /** Retries Mondrian's cold-cube failures with a backoff (CWBA-188); shared, so retries per catalog take turns. */
+  private static final ColdCubeRetry RETRY = new ColdCubeRetry( ColdCubeRetry.DELAYS_MS, Thread::sleep, OlapResource::isTransient );
 
   private Map<String, Object> execute( String catalog, String mdx, long start ) throws Exception {
     try ( OlapConnection con = olap().getConnection( catalog, session() );
@@ -279,8 +285,8 @@ public class OlapResource {
 
   /**
    * Mondrian's "Query required more than N iterations": seen on :8090 when several dashboard widgets query a cube
-   * at once right after a server start, while the same query alone succeeds. A second try finds the cache loaded.
-   * Queries are read-only, so retrying once is safe.
+   * at once right after a server start, while the same query alone succeeds. {@link ColdCubeRetry} tries again once
+   * the other loads have finished.
    */
   static boolean isTransient( Throwable e ) {
     String m = rootMessage( e );
