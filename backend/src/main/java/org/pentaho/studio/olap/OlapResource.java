@@ -295,8 +295,11 @@ public class OlapResource {
 
   /**
    * Drill-through: the fact rows behind one cell.
-   * Body: {"catalog": "...", "mdx": "SELECT {[Measures].[Sales]} ON 0 FROM [Cube] WHERE (...)", "limit": 500}
-   * The query must address exactly one cell; the browser builds it from the clicked cell's tuple.
+   * Body: {"catalog": "...", "mdx": "SELECT {[Measures].[Sales]} ON 0 FROM [Cube] WHERE (...)", "limit": 500,
+   * "fields": ["[Markets].[Country]", "[Measures].[Quantity]"]}
+   * The query must address exactly one cell; the browser builds it from the clicked cell's tuple. Without fields,
+   * Mondrian returns only the levels the cell is sliced by and the measure; with them (levels and stored measures,
+   * CWBA-146) it runs DRILLTHROUGH ... RETURN, so the rows show what each fact is (customer, product, order...).
    */
   @POST
   @Path( "/drillthrough" )
@@ -311,37 +314,41 @@ public class OlapResource {
       if ( !mdx.trim().toUpperCase().startsWith( "SELECT" ) ) {
         return Json.error( 400, "Only a single-cell SELECT is allowed" );
       }
+      List<String> fields = new ArrayList<>();
+      for ( JsonNode f : req.path( "fields" ) ) {
+        String name = f.asText( "" );
+        if ( !isFieldName( name ) ) {
+          return Json.error( 400, "Not a level or measure name: " + name );
+        }
+        fields.add( name );
+      }
       try ( OlapConnection con = olap().getConnection( catalog, session() );
             OlapStatement st = con.createStatement() ) {
+        if ( !fields.isEmpty() ) {
+          // RETURN lets the caller choose columns: only those the user's role sees in full (CWBA-146 review)
+          String cubeName = cubeOf( mdx );
+          Cube cube = cubeName == null ? null : findCube( con, cubeName );
+          FieldCheck check = cube == null ? new FieldCheck( List.of(), fields ) : checkFields( fields, fieldHierarchies( cube ), roleSeesAll( con, cube ) );
+          if ( !check.omitted.isEmpty() ) {
+            LOG.warn( "drill-through: left out fields the role can't see in full: " + check.omitted );
+          }
+          if ( !check.allowed.isEmpty() ) {
+            try ( java.sql.ResultSet rs = st.executeQuery( drillThroughStatement( mdx, limit, check.allowed ) ) ) {
+              Map<String, Object> out = rows( rs, limit );
+              if ( !check.omitted.isEmpty() ) {
+                out.put( "omitted", check.omitted );
+              }
+              return Json.ok( out );
+            }
+          }
+        }
         CellSet cs = st.executeOlapQuery( mdx );
         Cell cell = cs.getCell( 0 );
         try ( java.sql.ResultSet rs = cell.drillThrough() ) {
           if ( rs == null ) {
             return Json.error( 400, "Drill-through is not available for this value" );
           }
-          java.sql.ResultSetMetaData md = rs.getMetaData();
-          List<String> cols = new ArrayList<>();
-          for ( int i = 1; i <= md.getColumnCount(); i++ ) {
-            cols.add( md.getColumnLabel( i ) );
-          }
-          List<List<Object>> rows = new ArrayList<>();
-          boolean truncated = false;
-          while ( rs.next() ) {
-            if ( rows.size() >= limit ) {
-              truncated = true;
-              break;
-            }
-            List<Object> row = new ArrayList<>( cols.size() );
-            for ( int i = 1; i <= cols.size(); i++ ) {
-              row.add( Json.value( rs.getObject( i ) ) );
-            }
-            rows.add( row );
-          }
-          Map<String, Object> out = new LinkedHashMap<>();
-          out.put( "columns", cols );
-          out.put( "rows", rows );
-          out.put( "truncated", truncated );
-          return Json.ok( out );
+          return Json.ok( rows( rs, limit ) );
         }
       }
     } catch ( Json.BadRequest e ) {
@@ -350,6 +357,137 @@ public class OlapResource {
       LOG.warn( "drill-through failed: " + e.getMessage() );
       return Json.error( 500, rootMessage( e ) );
     }
+  }
+
+  /** A bracketed level or measure name, e.g. [Markets].[Country] (no quotes, functions or nested brackets). */
+  private static final java.util.regex.Pattern FIELD = java.util.regex.Pattern.compile( "\\[[^\\[\\]]{1,200}\\](\\.\\[[^\\[\\]]{1,200}\\]){1,4}" );
+
+  static boolean isFieldName( String name ) {
+    return name != null && FIELD.matcher( name ).matches();
+  }
+
+  /** Requested drill-through fields, split into those the role may have and those left out. */
+  static final class FieldCheck {
+    final List<String> allowed;
+    final List<String> omitted;
+
+    FieldCheck( List<String> allowed, List<String> omitted ) {
+      this.allowed = allowed;
+      this.omitted = omitted;
+    }
+  }
+
+  /**
+   * The fields a role may get back through DRILLTHROUGH ... RETURN (CWBA-146 review): a level or measure of the cube
+   * as the user's connection describes it (a hierarchy the role can't see isn't described at all), whose hierarchy
+   * the role sees in full. A hierarchy with only some members granted is left out too: its fact rows could name
+   * members outside the grant.
+   */
+  static FieldCheck checkFields( List<String> fields, Map<String, String> fieldHierarchy, java.util.function.Predicate<String> seesAll ) {
+    List<String> allowed = new ArrayList<>();
+    List<String> omitted = new ArrayList<>();
+    for ( String f : fields ) {
+      String h = fieldHierarchy.get( f );
+      if ( h != null && seesAll.test( h ) ) {
+        allowed.add( f );
+      } else {
+        omitted.add( f );
+      }
+    }
+    return new FieldCheck( allowed, omitted );
+  }
+
+  /** Each level and measure of the cube, as the user's connection describes it, with its hierarchy. */
+  static Map<String, String> fieldHierarchies( Cube cube ) {
+    Map<String, String> out = new java.util.HashMap<>();
+    for ( Dimension d : cube.getDimensions() ) {
+      for ( Hierarchy h : d.getHierarchies() ) {
+        for ( Level l : h.getLevels() ) {
+          out.put( l.getUniqueName(), h.getUniqueName() );
+        }
+      }
+    }
+    for ( org.olap4j.metadata.Measure m : cube.getMeasures() ) {
+      out.put( m.getUniqueName(), m.getHierarchy().getUniqueName() );
+    }
+    return out;
+  }
+
+  /**
+   * Whether the connection's role sees a hierarchy in full (Mondrian's Access.ALL), through Mondrian's own Role by
+   * reflection (its olap4j classes are package-private). Anything that can't be read counts as no: drill-through
+   * then falls back to Mondrian's default columns.
+   */
+  static java.util.function.Predicate<String> roleSeesAll( OlapConnection con, Cube cube ) {
+    try {
+      ClassLoader cl = con.getClass().getClassLoader();
+      Class<?> mConnection = Class.forName( "mondrian.olap.Connection", false, cl );
+      Class<?> mHierarchy = Class.forName( "mondrian.olap.Hierarchy", false, cl );
+      Class<?> mRole = Class.forName( "mondrian.olap.Role", false, cl );
+      Object role = mConnection.getMethod( "getRole" ).invoke( con.unwrap( mConnection ) );
+      java.lang.reflect.Method access = mRole.getMethod( "getAccess", mHierarchy );
+      Map<String, Hierarchy> byName = new java.util.HashMap<>();
+      for ( Dimension d : cube.getDimensions() ) {
+        for ( Hierarchy h : d.getHierarchies() ) {
+          byName.put( h.getUniqueName(), h );
+        }
+      }
+      return name -> {
+        Hierarchy h = byName.get( name );
+        if ( h == null ) {
+          return false;
+        }
+        try {
+          return "ALL".equals( String.valueOf( access.invoke( role, ( (org.olap4j.OlapWrapper) h ).unwrap( mHierarchy ) ) ) );
+        } catch ( Throwable t ) {
+          LOG.warn( "drill-through: couldn't read the role's access to " + name + ": " + t );
+          return false;
+        }
+      };
+    } catch ( Throwable t ) {
+      LOG.warn( "drill-through: couldn't read the connection's role, so no fields are returned: " + t );
+      return name -> false;
+    }
+  }
+
+  private static final java.util.regex.Pattern FROM_CUBE = java.util.regex.Pattern.compile( "(?is)\\bFROM\\s+\\[((?:[^\\]]|\\]\\])+)\\]" );
+
+  /** The cube a single-cell SELECT reads, from its FROM clause; null when there is none. */
+  static String cubeOf( String mdx ) {
+    java.util.regex.Matcher m = FROM_CUBE.matcher( mdx == null ? "" : mdx );
+    return m.find() ? m.group( 1 ).replace( "]]", "]" ) : null;
+  }
+
+  /** DRILLTHROUGH for a single-cell SELECT, one row more than shown so a cut-off can be told apart. */
+  static String drillThroughStatement( String mdx, int limit, List<String> fields ) {
+    return "DRILLTHROUGH MAXROWS " + ( limit + 1 ) + " " + mdx.trim() + " RETURN " + String.join( ", ", fields );
+  }
+
+  /** The first {@code limit} rows of a drill-through, with its column labels and whether there were more. */
+  static Map<String, Object> rows( java.sql.ResultSet rs, int limit ) throws java.sql.SQLException {
+    java.sql.ResultSetMetaData md = rs.getMetaData();
+    List<String> cols = new ArrayList<>();
+    for ( int i = 1; i <= md.getColumnCount(); i++ ) {
+      cols.add( md.getColumnLabel( i ) );
+    }
+    List<List<Object>> rows = new ArrayList<>();
+    boolean truncated = false;
+    while ( rs.next() ) {
+      if ( rows.size() >= limit ) {
+        truncated = true;
+        break;
+      }
+      List<Object> row = new ArrayList<>( cols.size() );
+      for ( int i = 1; i <= cols.size(); i++ ) {
+        row.add( Json.value( rs.getObject( i ) ) );
+      }
+      rows.add( row );
+    }
+    Map<String, Object> out = new LinkedHashMap<>();
+    out.put( "columns", cols );
+    out.put( "rows", rows );
+    out.put( "truncated", truncated );
+    return out;
   }
 
   static Map<String, Object> cellSetToJson( CellSet cs ) {
