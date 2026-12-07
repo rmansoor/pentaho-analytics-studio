@@ -34,7 +34,7 @@ import { studioUrl } from '@studio/common/lib/route';
 import type { AnalysisSpec, CondFormat, CubeMeta, CubeRef, LevelField, MeasureField, OlapFilter } from '@studio/common/lib/types';
 import { AnalysisView } from '@studio/common/analyzer/AnalysisView';
 import { CalcMeasureDialog, DerivedMeasureDialog, DrillThroughDialog, FilterDialog, MdxDialog, MeasureFormatDialog, OptionsDialog, TrendDialog, describeFilter } from './dialogs';
-import { FieldList, LayoutPanel } from './FieldPanels';
+import { FieldList, LayoutPanel } from '@studio/common/analyzer/FieldPanels';
 import { PromptBar, PromptDialog } from './PromptBar';
 import { applyPrompts, changedValues, isPrompt, promptFilters, readPromptValues, writePromptValues, type MemberFilter, type PromptValues } from './prompts';
 import {
