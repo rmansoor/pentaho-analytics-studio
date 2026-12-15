@@ -1,0 +1,174 @@
+package org.pentaho.studio.olap;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
+import org.olap4j.OlapConnection;
+import org.pentaho.platform.api.engine.IPentahoSession;
+import org.pentaho.platform.plugin.action.olap.IOlapService;
+
+import java.io.File;
+import java.lang.reflect.Proxy;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.Driver;
+import java.sql.DriverManager;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * CWBA-406: subtotals, grand totals and column totals are the cube's own values. totals-golden.json holds reports, the
+ * queries the browser builds for them, Mondrian's answers, and the truth: each total's members, named by hand, read
+ * with a plain WHERE. This test runs all of it on the server's Mondrian over an in-memory database, through
+ * {@link OlapResource}; totalsGolden.test.ts checks that the browser builds those queries and that the pivot it lays out
+ * shows the truth. {@code -Dupdate.golden=true} writes the answers instead.
+ */
+class TotalsGoldenTest {
+  private static final ObjectMapper JSON = new ObjectMapper().enable( SerializationFeature.INDENT_OUTPUT );
+  private static final Path GOLDEN = Path.of( "src/test/resources/totals-golden.json" );
+  private static final boolean UPDATE = Boolean.getBoolean( "update.golden" );
+  private static final String DB = "jdbc:hsqldb:mem:totals";
+  private static final List<String> TRUTH = List.of( "Amount", "Average", "Buyers", "Margin" );
+
+  private static Connection db;
+  private static URLClassLoader mondrian;
+  private static ClassLoader before;
+  private static Driver driver;
+
+  @BeforeAll
+  static void start() throws Exception {
+    db = DriverManager.getConnection( DB, "sa", "" );
+    try ( Statement s = db.createStatement() ) {
+      for ( String sql : new String[] { "create table M (MID int, T varchar(20), C varchar(20))", "create table P (PID int, L varchar(20))", "create table Y (Y int)",
+        "create table F (MID int, PID int, Y int, CUST int, AMT double, COST double)",
+        "insert into M values (1,'EMEA','France'),(2,'EMEA','Spain'),(3,'EMEA','Italy'),(4,'NA','USA'),(5,'NA','Canada')",
+        "insert into P values (1,'Cars'),(2,'Planes'),(3,'Ships')", "insert into Y values (2003),(2004)",
+        // buyers repeat across countries, lines and years, so their counts never add up
+        "insert into F values (1,1,2003,1,100,60),(1,1,2003,2,50,40),(1,2,2004,1,300,150),(2,1,2003,1,80,70),(2,3,2004,3,20,10),(3,1,2004,2,500,100),"
+          + "(4,1,2003,9,700,600),(4,2,2004,9,10,5),(4,3,2004,8,90,30),(5,1,2003,8,40,39),(5,1,2004,7,60,30)" } ) {
+        s.execute( sql );
+      }
+    }
+    // the server's own Mondrian and its libraries; the olap4j API stays the test's
+    File[] jars = new File( System.getProperty( "pentaho.lib" ) ).listFiles( f -> f.getName().endsWith( ".jar" ) );
+    assertTrue( jars != null && jars.length > 0, "no jars in pentaho.lib" );
+    List<URL> urls = new ArrayList<>();
+    for ( File j : jars ) {
+      urls.add( j.toURI().toURL() );
+    }
+    before = Thread.currentThread().getContextClassLoader();
+    mondrian = new URLClassLoader( urls.toArray( new URL[0] ), TotalsGoldenTest.class.getClassLoader() );
+    Thread.currentThread().setContextClassLoader( mondrian );
+    driver = (Driver) Class.forName( "mondrian.olap4j.MondrianOlap4jDriver", true, mondrian ).getDeclaredConstructor().newInstance();
+  }
+
+  @AfterAll
+  static void stop() throws Exception {
+    Thread.currentThread().setContextClassLoader( before );
+    if ( db != null ) {
+      db.close();
+    }
+    if ( mondrian != null ) {
+      mondrian.close();
+    }
+  }
+
+  /** The endpoint, with its platform service replaced by this cube. */
+  private static OlapResource resource( String role ) {
+    IOlapService service = (IOlapService) Proxy.newProxyInstance( TotalsGoldenTest.class.getClassLoader(), new Class<?>[] { IOlapService.class }, ( p, m, a ) -> {
+      if ( !"getConnection".equals( m.getName() ) ) {
+        throw new UnsupportedOperationException( m.getName() );
+      }
+      String url = "jdbc:mondrian:Jdbc=" + DB + ";JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/totals-cube.xml" ).toURI() + ";"
+        + ( role == null ? "" : "Role=" + role + ";" );
+      return driver.connect( url, new Properties() ).unwrap( OlapConnection.class );
+    } );
+    return new OlapResource() {
+      @Override
+      protected IOlapService olap() {
+        return service;
+      }
+
+      @Override
+      protected IPentahoSession session() {
+        return null;
+      }
+    };
+  }
+
+  @TestFactory
+  List<DynamicTest> everyTotalIsTheCubesOwn() throws Exception {
+    ObjectNode golden = (ObjectNode) JSON.readTree( Files.readString( GOLDEN ) );
+    List<DynamicTest> tests = new ArrayList<>();
+    for ( String cube : List.of( "Sales", "Calendar sales" ) ) {
+      JsonNode meta = JSON.valueToTree( resource( null ).describeCube( "Totals", cube ) );
+      if ( UPDATE ) {
+        ( (ObjectNode) golden.path( "meta" ) ).set( cube, meta );
+      }
+      tests.add( DynamicTest.dynamicTest( cube + " is described as the browser was told", () -> assertEquals( golden.path( "meta" ).path( cube ), meta ) ) );
+    }
+    for ( JsonNode c : golden.path( "cases" ) ) {
+      OlapResource olap = resource( c.path( "role" ).isTextual() ? c.path( "role" ).asText() : null );
+      ArrayNode results = JSON.createArrayNode();
+      for ( JsonNode q : c.path( "queries" ) ) {
+        results.add( run( olap, q.asText() ) );
+      }
+      ObjectNode truth = truth( olap, c );
+      if ( UPDATE ) {
+        ( (ObjectNode) c ).set( "results", results );
+        ( (ObjectNode) c ).set( "truth", truth );
+      }
+      tests.add( DynamicTest.dynamicTest( c.path( "name" ).asText(), () -> {
+        assertFalse( c.path( "queries" ).isEmpty(), "run the frontend test with UPDATE_GOLDEN=1 first" );
+        assertEquals( c.path( "truth" ), truth );
+        assertEquals( c.path( "results" ), results );
+      } ) );
+    }
+    if ( UPDATE ) {
+      Files.writeString( GOLDEN, JSON.writeValueAsString( golden ) + "\n" );
+    }
+    return tests;
+  }
+
+  private static JsonNode run( OlapResource olap, String mdx ) throws Exception {
+    Map<String, Object> out = olap.runQuery( JSON.createObjectNode().put( "catalog", "Totals" ).put( "mdx", mdx ) );
+    out.remove( "elapsedMs" );
+    return JSON.readTree( JSON.writeValueAsString( out ) );
+  }
+
+  /** "row|column|measure" to the cube's value for the members the case names. */
+  private static ObjectNode truth( OlapResource olap, JsonNode c ) throws Exception {
+    ObjectNode out = JSON.createObjectNode();
+    StringBuilder measures = new StringBuilder();
+    TRUTH.forEach( m -> measures.append( measures.length() == 0 ? "" : ", " ).append( "[Measures].[" ).append( m ).append( ']' ) );
+    for ( Iterator<Map.Entry<String, JsonNode>> rows = c.path( "rows" ).fields(); rows.hasNext(); ) {
+      Map.Entry<String, JsonNode> row = rows.next();
+      for ( Iterator<Map.Entry<String, JsonNode>> cols = c.path( "cols" ).fields(); cols.hasNext(); ) {
+        Map.Entry<String, JsonNode> col = cols.next();
+        String where = col.getValue().asText().isEmpty() ? row.getValue().asText() : "CrossJoin(" + row.getValue().asText() + ", " + col.getValue().asText() + ")";
+        JsonNode cells = run( olap, "SELECT {" + measures + "} ON COLUMNS FROM [" + c.path( "spec" ).path( "cube" ).asText() + "] WHERE " + where ).path( "cells" ).path( 0 );
+        for ( int i = 0; i < TRUTH.size(); i++ ) {
+          out.set( row.getKey() + "|" + col.getKey() + "|" + TRUTH.get( i ), cells.path( i ).path( 0 ) );
+        }
+      }
+    }
+    return out;
+  }
+}

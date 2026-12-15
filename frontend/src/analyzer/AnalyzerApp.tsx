@@ -456,7 +456,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
               </div>
             )}
             <div className="flex items-center justify-between px-3 py-1.5 text-xs text-ink-soft">
-              <span>{result.model ? `${result.model.rowCount.toLocaleString()} rows × ${result.model.colCount.toLocaleString()} columns` : ''}</span>
+              <span>{result.model ? `${result.model.rowCount.toLocaleString()} rows × ${result.model.colCount.toLocaleString()} columns` : ''}{result.totalsProblem && <span className="ml-2 text-danger" role="status">{result.totalsProblem}</span>}</span>
               <span className="flex items-center gap-2">
                 {result.loading && <Spinner />}
                 {result.elapsedMs !== undefined && !result.loading && `${result.elapsedMs} ms`}

@@ -121,6 +121,19 @@ such as thousands (K), millions (M) or billions (B). **Conditional formatting** 
 
 **View MDX** shows the query being run, for people who know MDX.
 
+### Totals
+
+Subtotals (**Show subtotals** on a row level) and grand totals come from the cube, so averages, distinct counts and
+ratios are right as well as sums. They cover the members the analysis shows: filter to France and Spain, and the EMEA
+subtotal is for those two.
+
+Some totals are blank because there is no right answer:
+- ranks and running totals;
+- a **% of** measure based on an average, a distinct count or a ratio;
+- a trend measure, where the total covers the periods it compares.
+
+A message above the table says when totals are blank because they couldn't be loaded or worked out.
+
 ### Exporting and printing
 
 **Export** offers four outputs:
