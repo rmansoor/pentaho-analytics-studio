@@ -1,0 +1,25 @@
+<Schema name="Totals">
+  <!-- Small cubes for TotalsGoldenTest (CWBA-406): a sum, an average, a distinct count, a maximum and a ratio. -->
+  <Dimension name="Markets"><Hierarchy hasAll="true" primaryKey="MID"><Table name="M"/>
+    <Level name="Territory" column="T" uniqueMembers="true"/><Level name="Country" column="C" uniqueMembers="false"/></Hierarchy></Dimension>
+  <Dimension name="Product"><Hierarchy hasAll="true" primaryKey="PID"><Table name="P"/><Level name="Line" column="L" uniqueMembers="true"/></Hierarchy></Dimension>
+  <Dimension name="Time" type="TimeDimension"><Hierarchy hasAll="true" primaryKey="Y"><Table name="Y"/>
+    <Level name="Years" column="Y" type="Numeric" uniqueMembers="true" levelType="TimeYears"/></Hierarchy></Dimension>
+  <!-- no All member: leaving it out of a query reads its first year, not every year -->
+  <Dimension name="Calendar"><Hierarchy hasAll="false" primaryKey="Y"><Table name="Y"/><Level name="Year" column="Y" type="Numeric" uniqueMembers="true"/></Hierarchy></Dimension>
+  <Cube name="Sales"><Table name="F"/>
+    <DimensionUsage name="Markets" source="Markets" foreignKey="MID"/><DimensionUsage name="Product" source="Product" foreignKey="PID"/><DimensionUsage name="Time" source="Time" foreignKey="Y"/>
+    <Measure name="Amount" column="AMT" aggregator="sum" formatString="#,##0"/><Measure name="Cost" column="COST" aggregator="sum" formatString="#,##0"/>
+    <Measure name="Average" column="AMT" aggregator="avg" formatString="#,##0.00"/><Measure name="Buyers" column="CUST" aggregator="distinct-count" formatString="#,##0"/>
+    <CalculatedMember name="Margin" dimension="Measures"><Formula>([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]</Formula><CalculatedMemberProperty name="FORMAT_STRING" value="0.0%"/></CalculatedMember>
+  </Cube>
+  <Cube name="Calendar sales"><Table name="F"/>
+    <DimensionUsage name="Markets" source="Markets" foreignKey="MID"/><DimensionUsage name="Calendar" source="Calendar" foreignKey="Y"/>
+    <Measure name="Amount" column="AMT" aggregator="sum" formatString="#,##0"/><Measure name="Cost" column="COST" aggregator="sum" formatString="#,##0"/>
+    <Measure name="Average" column="AMT" aggregator="avg" formatString="#,##0.00"/><Measure name="Buyers" column="CUST" aggregator="distinct-count" formatString="#,##0"/>
+    <CalculatedMember name="Margin" dimension="Measures"><Formula>([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]</Formula><CalculatedMemberProperty name="FORMAT_STRING" value="0.0%"/></CalculatedMember>
+  </Cube>
+  <!-- sees EMEA and the USA, and not the All member -->
+  <Role name="Limited"><SchemaGrant access="all"><CubeGrant cube="Sales" access="all"><HierarchyGrant hierarchy="[Markets]" access="custom" topLevel="[Markets].[Territory]" rollupPolicy="partial">
+    <MemberGrant member="[Markets].[EMEA]" access="all"/><MemberGrant member="[Markets].[NA].[USA]" access="all"/></HierarchyGrant></CubeGrant></SchemaGrant></Role>
+</Schema>
