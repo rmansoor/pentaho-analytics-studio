@@ -25,6 +25,12 @@ change above.
 - You don't need to save scheduled analyses again. A schedule now builds its query from the saved analysis at each run,
   so it shows the same rows as the screen. See below for the exceptions.
 
+### Show details and PDFs follow the viewer's choices
+
+**Show details** used the saved prompt choices and skipped filters with several values, exclusions and rankings. It now
+lists the rows behind the number on screen, for subtotals and totals as well. **PDF (server)** also uses the viewer's
+choices. Scheduled runs have no viewer and keep the saved choices.
+
 ### Grand totals in PDFs and schedules
 
 Ranks, running totals, and changes between the periods down the rows have no grand total, so those cells are now empty.

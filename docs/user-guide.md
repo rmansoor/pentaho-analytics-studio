@@ -147,10 +147,19 @@ Some totals are blank because there is no right answer:
 
 A message above the table says when totals are blank because they couldn't be loaded or worked out.
 
+### Showing the rows behind a number
+
+Open a number's menu and choose **Show details** to list the rows it is made of, up to 500. Subtotals and totals work too.
+The rows follow every filter and the choices made in the prompts. The dialog says so first when:
+- a filter keeps too many members to apply to the rows. It names the filter and asks before listing them;
+- the rows make a different number than the one you chose.
+
+Averages, distinct counts and ratios aren't sums, so their rows don't add up to them.
+
 ### Exporting and printing
 
 **Export** offers four outputs:
-- **PDF (server)**, which is laid out on the server;
+- **PDF (server)**, which is laid out on the server and uses the choices made in the prompts;
 - **Excel (.xlsx)**;
 - **Chart image (PNG)**;
 - **Print (browser)**.

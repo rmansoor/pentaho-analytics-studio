@@ -43,6 +43,15 @@ public class AnalysisExecutor {
     return toTable( file, StudioParams.none() );
   }
 
+  /** The analysis with a viewer's own prompt choices (CWBA-408), checked against what it asks and the user may see. */
+  public TableData toTable( JsonNode file, JsonNode choices ) throws Exception {
+    StudioParams checked;
+    try ( OlapConnection con = connect( Json.required( file, "catalog" ) ) ) {
+      checked = ViewerChoices.check( file, choices, con );
+    }
+    return toTable( file, checked );
+  }
+
   // ------------------------------------------------------------------ analysis
   /**
    * A saved file as a schedule runs it: with the query built from its definition now (CWBA-427), so a file saved by an

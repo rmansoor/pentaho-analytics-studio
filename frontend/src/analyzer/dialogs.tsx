@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Field, Modal, Select, Spinner, Toggle, cx, inputCls } from '@studio/common/components/ui';
+import { describeFilter } from '@studio/common/analyzer/describe';
 import { olapApi } from '@studio/common/lib/api';
+import { detailsQuery, sameNumber, type DetailsPlan } from '@studio/common/lib/details';
 import { COND_LABELS } from '@studio/common/lib/format';
 import { uid } from '@studio/common/lib/history';
 import { bracket, measureName } from '@studio/common/lib/mdx';
@@ -413,7 +415,33 @@ export function MdxDialog({ open, onClose, mdx, cube }: { open: boolean; onClose
 }
 
 // ---------------- Drill-through ----------------
-export function DrillThroughDialog({ open, onClose, title, catalog, mdx, note }: { open: boolean; onClose: () => void; title: string; catalog: string; mdx: string | null; note?: string }) {
+export interface Drill {
+  plan: DetailsPlan;
+  /** The clicked number. */
+  value: number | null;
+  title: string;
+  note?: string;
+}
+
+export function DrillThroughDialog({ open, onClose, catalog, drill, measureCaption }: { open: boolean; onClose: () => void; catalog: string; drill: Drill | null; measureCaption: (u: string) => string }) {
+  const { title = '', note } = drill ?? {};
+  // "show them anyway" holds for the cell it was said about
+  const [agreed, setAgreed] = useState<Drill | null>(null);
+  const prepared = useQuery({
+    queryKey: ['details', catalog, drill?.plan],
+    queryFn: async () => {
+      const found = await detailsQuery(drill!.plan, (mdx) => olapApi.query(catalog, mdx));
+      const cell = found.mdx ? (await olapApi.query(catalog, found.mdx)).cells[0]?.[0] : undefined;
+      return { ...found, value: cell?.[0] ?? null };
+    },
+    enabled: open && !!drill,
+    retry: false,
+  });
+  const p = prepared.data;
+  const leftOut = p?.leftOut.map((f) => describeFilter(f, measureCaption)).join('; ');
+  const number = (v: unknown) => (typeof v === 'number' ? v.toLocaleString() : 'an empty value');
+  const differs = !!p?.mdx && !leftOut && !sameNumber(p.value, drill?.value);
+  const mdx = p?.mdx && (!leftOut || agreed === drill) ? p.mdx : null;
   const q = useQuery({ queryKey: ['drill', catalog, mdx], queryFn: () => olapApi.drillThrough(catalog, mdx!, 500), enabled: open && !!mdx, retry: false });
   const csv = () => {
     if (!q.data) return;
@@ -426,8 +454,20 @@ export function DrillThroughDialog({ open, onClose, title, catalog, mdx, note }:
   };
   return (
     <Modal open={open} onOpenChange={(o) => !o && onClose()} title="Details" description={title} width={980} footer={<><Button onClick={csv} disabled={!q.data}>Download CSV</Button><Button variant="primary" onClick={onClose}>Close</Button></>}>
-      {q.isLoading && <Spinner label="Fetching rows…" />}
-      {q.error && <div className="rounded-md border border-danger/30 bg-danger/5 p-3 text-sm text-danger">{(q.error as Error).message}</div>}
+      {(prepared.isLoading || q.isLoading) && <Spinner label="Fetching rows…" />}
+      {(prepared.error || q.error) && <div className="rounded-md border border-danger/30 bg-danger/5 p-3 text-sm text-danger">{((prepared.error ?? q.error) as Error).message}</div>}
+      {p && !p.mdx && <div className="text-sm text-ink-soft">The filters leave no rows behind this number.</div>}
+      {leftOut && (
+        <div role="alert" className="mb-2 rounded-md border border-line bg-sunken p-3 text-sm text-ink">
+          <p>This filter keeps too many members to apply to the rows: {leftOut}. Without it the list includes rows that aren’t part of this number.</p>
+          {!mdx && <Button className="mt-2" onClick={() => setAgreed(drill)}>Show rows without this filter</Button>}
+        </div>
+      )}
+      {differs && (
+        <div role="alert" className="mb-2 rounded-md border border-line bg-sunken p-3 text-sm text-ink">
+          These rows make {number(p?.value)}, not the {number(drill?.value)} you clicked, so they may not be the ones behind it. Refresh the analysis and try again.
+        </div>
+      )}
       {q.data && (
         <>
           <div className="mb-2 text-xs text-ink-soft">{q.data.rows.length.toLocaleString()} rows{q.data.truncated ? ' (first 500 shown)' : ''}{note ? ` · ${note}` : ''}</div>
