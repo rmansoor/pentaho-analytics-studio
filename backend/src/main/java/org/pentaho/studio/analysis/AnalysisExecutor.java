@@ -36,6 +36,24 @@ public class AnalysisExecutor {
     return toTable( file, StudioParams.none() );
   }
 
+  /** The analysis with a viewer's own prompt choices (CWBA-408), checked against what it asks and the user may see. */
+  public TableData toTable( JsonNode file, JsonNode choices ) throws Exception {
+    StudioParams checked;
+    try ( OlapConnection con = connect( Json.required( file, "catalog" ) ) ) {
+      checked = ViewerChoices.check( file, choices, con );
+    }
+    return toTable( file, checked );
+  }
+
+  /** A connection with the current user's roles. */
+  protected OlapConnection connect( String catalog ) throws Exception {
+    IOlapService olap = PentahoSystem.get( IOlapService.class, "IOlapService", PentahoSessionHolder.getSession() );
+    if ( olap == null ) {
+      olap = PentahoSystem.get( IOlapService.class );
+    }
+    return olap.getConnection( catalog, PentahoSessionHolder.getSession() );
+  }
+
   // ------------------------------------------------------------------ analysis
   public TableData toTable( JsonNode f, StudioParams params ) throws Exception {
     JsonNode exec = f.path( "exec" );
@@ -55,11 +73,7 @@ public class AnalysisExecutor {
     t.view = Json.text( f, "view", "table" );
     t.labelColumns = rowLevels.size();
     String catalog = Json.required( f, "catalog" );
-    IOlapService olap = PentahoSystem.get( IOlapService.class, "IOlapService", PentahoSessionHolder.getSession() );
-    if ( olap == null ) {
-      olap = PentahoSystem.get( IOlapService.class );
-    }
-    try ( OlapConnection con = olap.getConnection( catalog, PentahoSessionHolder.getSession() );
+    try ( OlapConnection con = connect( catalog );
           OlapStatement st = con.createStatement() ) {
       CellSet cs = st.executeOlapQuery( mdx );
       CellSetAxis cols = cs.getAxes().get( 0 );

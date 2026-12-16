@@ -26,6 +26,12 @@ change above.
   old rows until then. The same goes for dashboards that show saved analyses. Charts built inside a dashboard change
   by themselves.
 
+### Show details and PDFs follow the viewer's choices
+
+**Show details** used the saved prompt choices and skipped filters with several values, exclusions and rankings. It now
+lists the rows behind the number on screen, for subtotals and totals as well. **PDF (server)** also uses the viewer's
+choices. Scheduled runs have no viewer and keep the saved choices.
+
 ### Grand totals in PDFs and schedules
 
 Ranks, running totals, and changes between the periods down the rows have no grand total, so those cells are now empty.
