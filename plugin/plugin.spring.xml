@@ -37,6 +37,7 @@
   <bean id="api" class="org.pentaho.platform.web.servlet.JAXRSPluginServlet"/>
   <bean class="org.pentaho.studio.olap.OlapResource"/>
   <bean class="org.pentaho.studio.analysis.SystemResource"/>
+  <bean class="org.pentaho.studio.analysis.FileResource"/>
   <bean class="org.pentaho.studio.analysis.ExportResource"/>
 
   <!-- Scheduler / Run in background: the scheduler looks up "<extension>.backgroundExecution" -->
