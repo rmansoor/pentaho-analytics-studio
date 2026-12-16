@@ -15,12 +15,14 @@ import org.pentaho.platform.engine.core.system.PentahoSystem;
 import org.pentaho.platform.plugin.action.olap.IOlapService;
 import org.pentaho.studio.util.Json;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.pentaho.studio.render.Formats;
+import org.pentaho.studio.render.RelativeDates;
 import org.pentaho.studio.render.StudioParams;
 import org.pentaho.studio.render.TableData;
 
@@ -55,8 +57,15 @@ public class AnalysisExecutor {
   }
 
   // ------------------------------------------------------------------ analysis
+  /** With the dates as saved: an export from the screen shows what its viewer sees. */
   public TableData toTable( JsonNode f, StudioParams params ) throws Exception {
-    JsonNode exec = f.path( "exec" );
+    return toTable( f, params, null );
+  }
+
+  /** Filters relative to today count back from {@code today} (CWBA-407); null keeps the dates as saved. */
+  public TableData toTable( JsonNode f, StudioParams params, LocalDate today ) throws Exception {
+    RelativeDates.Run run = RelativeDates.run( f, today );
+    JsonNode exec = run.exec;
     String mdx = params.applyMdx( Json.text( exec, "mdx", null ), exec.path( "params" ) );
     if ( mdx == null || !mdx.trim().toUpperCase( Locale.ROOT ).matches( "^(WITH|SELECT)[\\s\\S]*" ) ) {
       throw new Json.BadRequest( "This analysis has no saved query yet. Open it in Analytics Studio and save it once." );
@@ -76,6 +85,7 @@ public class AnalysisExecutor {
     try ( OlapConnection con = connect( catalog );
           OlapStatement st = con.createStatement() ) {
       CellSet cs = st.executeOlapQuery( mdx );
+      t.subtitle = withPeriods( t.subtitle, run.periods, con, Json.text( f, "cube", "" ) );
       CellSetAxis cols = cs.getAxes().get( 0 );
       CellSetAxis rows = cs.getAxes().size() > 1 ? cs.getAxes().get( 1 ) : null;
       List<String> colKeys = new ArrayList<>();
@@ -154,6 +164,62 @@ public class AnalysisExecutor {
       }
     }
     return t;
+  }
+
+  /** The cube, as the current user may see it; replaceable in tests. */
+  protected OlapConnection connect( String catalog ) throws Exception {
+    IOlapService olap = PentahoSystem.get( IOlapService.class, "IOlapService", PentahoSessionHolder.getSession() );
+    if ( olap == null ) {
+      olap = PentahoSystem.get( IOlapService.class );
+    }
+    return olap.getConnection( catalog, PentahoSessionHolder.getSession() );
+  }
+
+  /** The filter text with the periods each date filter covers: "Month: last 3 (2026 Oct to 2026 Dec)". */
+  private static String withPeriods( String text, List<RelativeDates.Period> periods, OlapConnection con, String cube ) {
+    String out = text == null ? "" : text;
+    int from = 0;
+    for ( RelativeDates.Period p : periods ) {
+      String names = " (" + names( p, con, cube ) + ")";
+      int at = out.indexOf( p.text, from );
+      if ( at < 0 ) {
+        out += ( out.isBlank() ? "" : "; " ) + p.text;
+        at = out.length() - p.text.length();
+      }
+      from = at + p.text.length() + names.length();
+      out = out.substring( 0, at + p.text.length() ) + names + out.substring( at + p.text.length() );
+    }
+    return out;
+  }
+
+  /** The first and last period, as the cube names them. A cube without them gives an empty report, so that is said. */
+  private static String names( RelativeDates.Period p, OlapConnection con, String cube ) {
+    if ( p.set == null ) {
+      return "dates from when it was saved: save it again to update them";
+    }
+    try ( OlapStatement st = con.createStatement() ) {
+      List<Position> found = st.executeOlapQuery( "SELECT {} ON COLUMNS, " + p.set + " ON ROWS FROM [" + cube.replace( "]", "]]" ) + "]" ).getAxes().get( 1 ).getPositions();
+      if ( !found.isEmpty() ) {
+        String first = name( found.get( 0 ).getMembers().get( 0 ) );
+        String last = name( found.get( found.size() - 1 ).getMembers().get( 0 ) );
+        return first.equals( last ) ? first : first + " to " + last;
+      }
+    } catch ( Exception e ) {
+      LOG.warn( "Couldn't read the names of the periods " + p.set, e );
+      return "counted back from " + p.end;
+    }
+    return "the cube doesn't have these periods; counted back from " + p.end;
+  }
+
+  /** "2026 QTR4 Dec": a month's own name rarely says its year. */
+  private static String name( Member m ) {
+    String out = m.getCaption();
+    for ( Member a = m.getParentMember(); a != null && !a.isAll(); a = a.getParentMember() ) {
+      if ( !out.contains( a.getCaption() ) ) {
+        out = a.getCaption() + " " + out;
+      }
+    }
+    return out;
   }
 
   /**

@@ -169,6 +169,9 @@ Averages, distinct counts and ratios aren't sums, so their rows don't add up to 
 The schedule button runs the analysis on a timetable and saves the output (PDF or CSV) to a folder. Scheduled runs appear in
 the console under **Schedules**.
 
+Filters relative to today count back from the day of each run, in the schedule's time zone, or the server's if it has
+none. The output names the periods it used.
+
 ## What to expect
 
 - You only see cubes, and members within them, that your permissions and the cube's security allow.
