@@ -9,7 +9,7 @@ import org.pentaho.studio.render.TableData;
 public class AnalysisBackgroundAction extends TableBackgroundAction {
   @Override
   protected TableData table( JsonNode file, StudioParams params ) throws Exception {
-    return new AnalysisExecutor().toTable( file, params );
+    return new AnalysisExecutor().toTable( file, params, today() );
   }
 
   @Override

@@ -30,3 +30,16 @@ change above.
 
 Ranks, running totals, and changes between the periods down the rows have no grand total, so those cells are now empty.
 If the cube can't work out a total, the PDF says so and still has its rows.
+
+### Dates relative to today move in schedules
+
+A filter such as "last 3 months" now counts back from the day a schedule runs. Before, it kept the months of the day the
+analysis was saved. This applies to scheduled analyses, alerts, and saved analyses in dashboard PDFs.
+
+- **You don't need to save anything again.** Analyses saved earlier move too. In the rare case that the dates can't be
+  found in an older file, the output says so and asks you to save it again.
+- "Today" is the date in the schedule's time zone, or in the server's if the schedule has none.
+- A filter with a fixed "As of" date stays on that date.
+- The filter text names the periods used, for example "Month: last 3 (2026 Oct to 2026 Dec)". If the cube doesn't have
+  them yet, it says that instead of only showing an empty report.
+- Alerts now check the current periods, so an alert that was always or never sent may behave differently.
