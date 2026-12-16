@@ -47,15 +47,6 @@ public class AnalysisExecutor {
     return toTable( file, checked );
   }
 
-  /** A connection with the current user's roles. */
-  protected OlapConnection connect( String catalog ) throws Exception {
-    IOlapService olap = PentahoSystem.get( IOlapService.class, "IOlapService", PentahoSessionHolder.getSession() );
-    if ( olap == null ) {
-      olap = PentahoSystem.get( IOlapService.class );
-    }
-    return olap.getConnection( catalog, PentahoSessionHolder.getSession() );
-  }
-
   // ------------------------------------------------------------------ analysis
   /** With the dates as saved: an export from the screen shows what its viewer sees. */
   public TableData toTable( JsonNode f, StudioParams params ) throws Exception {
