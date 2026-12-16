@@ -1628,6 +1628,7 @@
             "autoRefresh": true
           },
           "exec": {
+            "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
             "measureCaptions": {
@@ -1862,6 +1863,7 @@
             "autoRefresh": true
           },
           "exec": {
+            "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
             "measureCaptions": {
@@ -2101,6 +2103,7 @@
             "autoRefresh": true
           },
           "exec": {
+            "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
             "measureCaptions": {
@@ -2316,6 +2319,7 @@
             "autoRefresh": true
           },
           "exec": {
+            "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}",
             "measureCaptions": {
@@ -2540,6 +2544,7 @@
             "autoRefresh": true
           },
           "exec": {
+            "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
             "measureCaptions": {

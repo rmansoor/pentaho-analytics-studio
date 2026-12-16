@@ -45,8 +45,10 @@ above reach them without a new save.
 - Analyses on a dashboard are used as they are saved now, as on screen. Before, a filtered one kept the form it had when
   the dashboard was last saved.
 - If the query can't be built, the stored one runs as before, and the server log says why. That happens when the
-  schedule's owner can't see one of its fields, or when it's over a limit: 10 levels on an axis, 20 measures, 30 filters
-  or 1,000 members in a filter.
+  schedule's owner can't see one of its fields, or when the analysis is extremely large: over 100 levels on an axis, 200
+  measures, 200 filters or 50,000 members in a filter.
+- If the rows of that stored query can differ from the screen, the PDF and the email say so, and the owner sees a note on
+  the console's **Schedules** page. To fix it, open the analysis and save it again.
 
 ### Dates relative to today move in schedules
 
