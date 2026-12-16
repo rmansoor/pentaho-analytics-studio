@@ -22,9 +22,8 @@ change above.
 **What to do**
 - Open saved analyses that combine a top or bottom N, first or last N, or a measure condition with another filter, and
   check that they show what you expect.
-- **Save scheduled analyses again.** A schedule runs the query stored when the analysis was last saved, so it keeps the
-  old rows until then. The same goes for dashboards that show saved analyses. Charts built inside a dashboard change
-  by themselves.
+- You don't need to save scheduled analyses again. A schedule now builds its query from the saved analysis at each run,
+  so it shows the same rows as the screen. See below for the exceptions.
 
 ### Show details and PDFs follow the viewer's choices
 
@@ -37,13 +36,25 @@ choices. Scheduled runs have no viewer and keep the saved choices.
 Ranks, running totals, and changes between the periods down the rows have no grand total, so those cells are now empty.
 If the cube can't work out a total, the PDF says so and still has its rows.
 
+### Schedules build their query when they run
+
+An analysis file holds its definition (rows, columns, measures and filters) and the query made from it at the last save.
+Schedules, alerts and dashboard PDFs ran that stored query. Now they build it from the definition, so fixes like the ones
+above reach them without a new save.
+
+- Analyses on a dashboard are used as they are saved now, as on screen. Before, a filtered one kept the form it had when
+  the dashboard was last saved.
+- If the query can't be built, the stored one runs as before, and the server log says why. That happens when the
+  schedule's owner can't see one of its fields, or when it's over a limit: 10 levels on an axis, 20 measures, 30 filters
+  or 1,000 members in a filter.
+
 ### Dates relative to today move in schedules
 
 A filter such as "last 3 months" now counts back from the day a schedule runs. Before, it kept the months of the day the
 analysis was saved. This applies to scheduled analyses, alerts, and saved analyses in dashboard PDFs.
 
-- **You don't need to save anything again.** Analyses saved earlier move too. In the rare case that the dates can't be
-  found in an older file, the output says so and asks you to save it again.
+- **You don't need to save anything again.** Analyses saved earlier move too. If an older file's query
+  can't be built again and its dates can't be found either, the output asks you to save it again.
 - "Today" is the date in the schedule's time zone, or in the server's if the schedule has none.
 - A filter with a fixed "As of" date stays on that date.
 - The filter text names the periods used, for example "Month: last 3 (2026 Oct to 2026 Dec)". If the cube doesn't have

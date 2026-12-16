@@ -98,7 +98,7 @@ class TotalsGoldenTest {
   }
 
   /** The endpoint, with its platform service replaced by this cube. */
-  private static OlapResource resource( String role ) {
+  static OlapResource resource( String role ) {
     IOlapService service = (IOlapService) Proxy.newProxyInstance( TotalsGoldenTest.class.getClassLoader(), new Class<?>[] { IOlapService.class }, ( p, m, a ) -> {
       if ( !"getConnection".equals( m.getName() ) ) {
         throw new UnsupportedOperationException( m.getName() );

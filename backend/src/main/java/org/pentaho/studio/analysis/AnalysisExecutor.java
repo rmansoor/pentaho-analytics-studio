@@ -1,6 +1,7 @@
 package org.pentaho.studio.analysis;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.olap4j.Cell;
@@ -13,6 +14,10 @@ import org.olap4j.metadata.Member;
 import org.pentaho.platform.engine.core.system.PentahoSessionHolder;
 import org.pentaho.platform.engine.core.system.PentahoSystem;
 import org.pentaho.platform.plugin.action.olap.IOlapService;
+import org.pentaho.studio.mdx.CubeModel;
+import org.pentaho.studio.mdx.InvalidSpec;
+import org.pentaho.studio.mdx.SavedAnalysis;
+import org.pentaho.studio.olap.OlapResource;
 import org.pentaho.studio.util.Json;
 
 import java.time.LocalDate;
@@ -48,6 +53,32 @@ public class AnalysisExecutor {
   }
 
   // ------------------------------------------------------------------ analysis
+  /**
+   * A saved file as a schedule runs it: with the query built from its definition now (CWBA-427), so a file saved by an
+   * older version needs no new save. When it can't be built, the query in the file runs, with its dates moved.
+   */
+  public TableData runSaved( JsonNode file, StudioParams params, LocalDate today ) throws Exception {
+    return toTable( rebuilt( file, today ), params, today );
+  }
+
+  private JsonNode rebuilt( JsonNode file, LocalDate today ) {
+    String title = Json.text( file, "title", "Analysis" );
+    try {
+      JsonNode cube = describe( Json.text( file, "catalog", "" ), Json.text( file, "cube", "" ) );
+      if ( cube == null ) {
+        throw new InvalidSpec( "Its cube wasn't found." );
+      }
+      ObjectNode out = file.deepCopy();
+      out.set( "exec", SavedAnalysis.exec( file, new CubeModel( cube ), today ) );
+      return out;
+    } catch ( InvalidSpec e ) {
+      LOG.info( "'" + title + "' runs the query saved in its file, because it couldn't be built again: " + e.getMessage() );
+    } catch ( Exception | LinkageError e ) {
+      LOG.warn( "'" + title + "' runs the query saved in its file, because it couldn't be built again", e );
+    }
+    return file;
+  }
+
   /** With the dates as saved: an export from the screen shows what its viewer sees. */
   public TableData toTable( JsonNode f, StudioParams params ) throws Exception {
     return toTable( f, params, null );
@@ -155,6 +186,11 @@ public class AnalysisExecutor {
       }
     }
     return t;
+  }
+
+  /** The cube's description, as the current user may see it, or null; replaceable in tests. */
+  protected JsonNode describe( String catalog, String cube ) throws Exception {
+    return OlapResource.describe( catalog, cube );
   }
 
   /** The cube, as the current user may see it; replaceable in tests. */

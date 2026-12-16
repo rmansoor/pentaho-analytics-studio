@@ -73,7 +73,7 @@ Security:
 ## Scheduling
 
 `.xview` declares SCHEDULE_NEW/EDIT and BACKGROUND and registers `xview.backgroundExecution` (`AnalysisBackgroundAction`, on studio-common `TableBackgroundAction`).
-- **Execution snapshot:** on save, the editor stores the generated MDX in the file's `exec` block, so the server can run it without a browser.
+- **Execution snapshot:** on save, the editor stores the generated MDX in the file's `exec` block, so the server can run it without a browser. A schedule builds the query again from the file's definition (`SavedAnalysis` in studio-common) and runs the stored one only when it can't.
 - **Output:** PDF by default, or CSV via `options.scheduleFormat`. It goes to the chosen folder and can also be emailed (`_SCH_EMAIL_*` parameters).
 - **Where to schedule from:** the Studio header (calendar icon), PUC's Schedule…, or the Helix Schedules page.
 
