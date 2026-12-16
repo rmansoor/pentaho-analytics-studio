@@ -65,6 +65,10 @@ The chart picker has 26 views in six groups:
 | Relationship | Scatter, bubble, heat grid, box plot |
 | Other | Geo map (countries), geo map (US states), gauge, KPI tiles |
 
+Some charts add a measure's values up: the 100% stacked charts and the waterfall. They need a plain sum or count, so
+for an average, a distinct count or a ratio the chart list marks them **needs a sum or count**. An analysis saved with
+one of them keeps its chart type and says why it can't be drawn.
+
 Report options set the following:
 - **Chart colors**, from palettes such as Studio, Ocean, Warm and Monochrome;
 - the legend position;

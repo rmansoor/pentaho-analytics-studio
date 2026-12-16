@@ -21,7 +21,7 @@ import type { ChartHandle } from '@studio/common/components/Chart';
 import { FileDialog } from '@studio/common/components/FileDialog';
 import { Button, Divider, Empty, ErrorBox, IconButton, Menu, PointMenu, Spinner, toast, type MenuItem } from '@studio/common/components/ui';
 import { olapApi } from '@studio/common/lib/api';
-import { CHART_TYPES } from '@studio/common/lib/chart';
+import { CHART_TYPES, NEEDS_SUMS_HINT, chartChoices, chartMeasures } from '@studio/common/lib/chart';
 import { COND_LABELS } from '@studio/common/lib/format';
 import { download, downloadDataUrl, pivotToCsv, printHtml, safeName } from '@studio/common/lib/export';
 import { pivotToXlsx } from '@studio/common/lib/xlsx';
@@ -354,6 +354,8 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
   const edit = mode === 'edit';
   const chartMode = spec.view !== 'table';
   const ready = spec.measures.length > 0;
+  // a type that can't show the chosen measures says so in the menu (CWBA-417)
+  const choices = chartChoices(chartMeasures(spec, meta));
   const groups = [...new Set(CHART_TYPES.map((c) => c.group))];
 
   return (
@@ -387,7 +389,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
         <Divider vertical />
         <IconButton label="Table" active={spec.view === 'table'} onClick={() => set((s) => ({ ...s, view: 'table' }))}><Table2 size={17} /></IconButton>
         <Menu
-          items={groups.filter((g) => g !== 'Table').map((g) => ({ label: g, children: CHART_TYPES.filter((c) => c.group === g).map((c) => ({ label: c.label, checked: spec.view === c.id, onSelect: () => set((s) => ({ ...s, view: c.id })) })) }))}
+          items={groups.filter((g) => g !== 'Table').map((g) => ({ label: g, children: choices.filter((c) => c.group === g).map((c) => ({ label: c.label, hint: c.blocked ? NEEDS_SUMS_HINT : undefined, disabled: c.blocked && spec.view !== c.id, checked: spec.view === c.id, onSelect: () => set((s) => ({ ...s, view: c.id })) })) }))}
           trigger={<Button size="sm" variant="ghost" active={chartMode}><BarChart3 size={16} /> {chartMode ? CHART_TYPES.find((c) => c.id === spec.view)?.label : 'Chart'}</Button>}
         />
         {edit && (
