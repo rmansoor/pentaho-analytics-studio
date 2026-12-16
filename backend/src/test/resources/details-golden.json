@@ -1377,6 +1377,79 @@
           "cells": []
         }
       ]
+    },
+    {
+      "name": "a date filter, not shown",
+      "spec": {
+        "version": 1,
+        "kind": "analysis",
+        "title": "t",
+        "catalog": "Totals",
+        "cube": "Sales",
+        "rows": [
+          {
+            "level": "[Markets].[Territory]",
+            "hierarchy": "[Markets]",
+            "caption": "Territory",
+            "showSubtotals": true
+          },
+          {
+            "level": "[Markets].[Country]",
+            "hierarchy": "[Markets]",
+            "caption": "Country"
+          }
+        ],
+        "columns": [],
+        "measures": [
+          {
+            "id": "Amount",
+            "kind": "base",
+            "base": "[Measures].[Amount]",
+            "caption": "Amount"
+          }
+        ],
+        "filters": [
+          {
+            "id": "d",
+            "level": "[Time].[Years]",
+            "hierarchy": "[Time]",
+            "caption": "Years",
+            "kind": "relativeDate",
+            "count": 1,
+            "includeCurrent": true,
+            "dateFormat": "[yyyy]",
+            "asOf": "2004-06-01"
+          }
+        ],
+        "view": "table",
+        "options": {
+          "showEmpty": false,
+          "grandTotalRows": true,
+          "grandTotalCols": true,
+          "legend": "top",
+          "dataLabels": false,
+          "palette": "default",
+          "emptyCellText": "",
+          "autoRefresh": true
+        }
+      },
+      "at": [
+        {
+          "u": "[Markets].[EMEA]",
+          "c": "EMEA",
+          "l": "[Markets].[Territory]",
+          "h": "[Markets]",
+          "d": 1
+        }
+      ],
+      "rows": [
+        20,
+        300,
+        500
+      ],
+      "lookups": [],
+      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA]}, {{[Time].[2004].Lag(0) : [Time].[2004]}})",
+      "found": []
     }
   ],
   "exports": [
