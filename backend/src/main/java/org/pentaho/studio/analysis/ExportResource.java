@@ -14,7 +14,8 @@ import org.pentaho.studio.util.Json;
 
 /**
  * Server-rendered exports: POST /pentaho/plugin/analytics-studio/api/export/{pdf|csv}
- * Body: {"file": <.xview document incl. exec snapshot>, "chartPng": "<base64, optional>"}
+ * Body: {"file": <.xview document incl. exec snapshot>, "chartPng": "<base64, optional>",
+ *  "choices": {"<filter id>": [{"u": "<member>"}]} (optional: the viewer's prompt choices, see {@link ViewerChoices})}
  */
 @Path( "/analytics-studio/api/export" )
 public class ExportResource {
@@ -26,7 +27,7 @@ public class ExportResource {
   public Response export( @PathParam( "format" ) String format, String body ) {
     try {
       JsonNode req = Json.parse( body );
-      return ExportSupport.respond( new AnalysisExecutor().toTable( req.path( "file" ) ), format,
+      return ExportSupport.respond( new AnalysisExecutor().toTable( req.path( "file" ), req.path( "choices" ) ), format,
         Json.text( req, "chartPng", null ) );
     } catch ( Json.BadRequest e ) {
       return Json.error( 400, e.getMessage() );

@@ -38,6 +38,15 @@ public class AnalysisExecutor {
     return toTable( file, StudioParams.none() );
   }
 
+  /** The analysis with a viewer's own prompt choices (CWBA-408), checked against what it asks and the user may see. */
+  public TableData toTable( JsonNode file, JsonNode choices ) throws Exception {
+    StudioParams checked;
+    try ( OlapConnection con = connect( Json.required( file, "catalog" ) ) ) {
+      checked = ViewerChoices.check( file, choices, con );
+    }
+    return toTable( file, checked );
+  }
+
   // ------------------------------------------------------------------ analysis
   /** With the dates as saved: an export from the screen shows what its viewer sees. */
   public TableData toTable( JsonNode f, StudioParams params ) throws Exception {

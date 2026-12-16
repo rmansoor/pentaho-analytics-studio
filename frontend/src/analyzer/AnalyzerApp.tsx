@@ -28,15 +28,17 @@ import { pivotToXlsx } from '@studio/common/lib/xlsx';
 import { serverExport } from '@studio/common/lib/schedule';
 import { ScheduleDialog } from '@studio/common/components/ScheduleDialog';
 import { analysisExec } from '@studio/common/analyzer/exec';
-import { measureName, buildMdx, drillThroughMdx } from '@studio/common/lib/mdx';
+import { cellMembers, detailsPlan } from '@studio/common/lib/details';
+import { measureName, buildMdx } from '@studio/common/lib/mdx';
+import { isAdditive } from '@studio/common/lib/totals';
 import type { PivotHeaderCell } from '@studio/common/lib/pivot';
 import { studioUrl } from '@studio/common/lib/route';
 import type { AnalysisSpec, CondFormat, CubeMeta, CubeRef, LevelField, MeasureField, OlapFilter } from '@studio/common/lib/types';
 import { AnalysisView } from '@studio/common/analyzer/AnalysisView';
-import { CalcMeasureDialog, DerivedMeasureDialog, DrillThroughDialog, FilterDialog, MdxDialog, MeasureFormatDialog, OptionsDialog, TrendDialog, describeFilter } from './dialogs';
+import { CalcMeasureDialog, DerivedMeasureDialog, DrillThroughDialog, type Drill, FilterDialog, MdxDialog, MeasureFormatDialog, OptionsDialog, TrendDialog, describeFilter } from './dialogs';
 import { FieldList, LayoutPanel } from '@studio/common/analyzer/FieldPanels';
 import { PromptBar, PromptDialog } from './PromptBar';
-import { applyPrompts, changedValues, isPrompt, promptFilters, readPromptValues, writePromptValues, type MemberFilter, type PromptValues } from './prompts';
+import { applyPrompts, changedValues, exportRequest, isPrompt, promptFilters, readPromptValues, writePromptValues, type MemberFilter, type PromptValues } from './prompts';
 import {
   addMeasure,
   levelIndex,
@@ -53,7 +55,7 @@ import {
   type DragItem,
   type Zone,
 } from '@studio/common/analyzer/fields';
-import { useAnalysisResult, useCubeMeta } from '@studio/common/analyzer/useAnalysis';
+import { depthLookup, useAnalysisResult, useCubeMeta } from '@studio/common/analyzer/useAnalysis';
 import { useFileDocument } from '@studio/common/lib/useFile';
 import { uid } from '@studio/common/lib/history';
 
@@ -137,7 +139,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
   const [trendDlg, setTrendDlg] = useState<MeasureField | null>(null);
   const [optionsDlg, setOptionsDlg] = useState(false);
   const [mdxDlg, setMdxDlg] = useState(false);
-  const [drill, setDrill] = useState<{ mdx: string; title: string; note?: string } | null>(null);
+  const [drill, setDrill] = useState<Drill | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
 
   /** Execution snapshot saved with the file so the server can run it (schedules, server PDF). */
@@ -281,35 +283,25 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
   };
   const openMenu = (items: MenuItem[], at: { x: number; y: number }) => setMenu({ items, at });
 
-  /** Drill-through for one data cell: the deepest member of every hierarchy on both axes. */
+  /** Drill-through for one cell, total or not, with every filter as the viewer sees it (CWBA-408). */
   const cellMenu = (r: number, c: number): MenuItem[] => {
     const model = result.model;
     const row = model?.rows[r];
     const col = model?.columns[c];
-    if (!model || !row || !col || col.key.startsWith('coltotal-')) return [];
-    const byHier = new Map<string, { u: string; c: string; d: number }>();
-    const take = (m?: { u: string; c: string; h: string; d: number }) => {
-      if (!m) return;
-      const cur = byHier.get(m.h);
-      if (!cur || m.d > cur.d) byHier.set(m.h, m);
-    };
-    row.headers.forEach((h) => take(h.member));
-    col.path.forEach((p) => take(p.member));
-    const members = [...byHier.values()];
-    const extra = spec.filters
-      .filter((f) => f.kind === 'members' && f.mode === 'include' && f.members.length === 1 && !byHier.has(f.hierarchy))
-      .map((f) => (f.kind === 'members' ? f.members[0].u : ''));
-    const skipped = spec.filters.length - extra.length - spec.filters.filter((f) => byHier.has(f.hierarchy)).length;
-    const ok = col.measure.kind === 'base' && !!col.measure.base;
+    if (!model || !row || !col) return [];
+    const at = cellMembers(model, r, c);
+    const base = col.measure.kind === 'base' ? col.measure.base : undefined;
     return [
       {
-        label: ok ? 'Show details (drill-through)' : 'Details are only available for stored measures',
-        disabled: !ok,
+        label: base ? 'Show details (drill-through)' : 'Details are only available for stored measures',
+        disabled: !base,
         onSelect: () =>
+          base &&
           setDrill({
-            mdx: drillThroughMdx(meta.cube, col.measure.base!, members.map((m) => m.u), extra),
-            title: `${col.measure.caption} for ${members.map((m) => m.c).join(' · ') || 'all'}`,
-            note: skipped > 0 ? 'filters with several values are not applied to details' : undefined,
+            plan: detailsPlan(viewed, meta, depthLookup(meta), base, at),
+            value: row.values[c],
+            title: `${col.measure.caption} for ${at.map((m) => m.c).join(' · ') || 'all'}`,
+            note: isAdditive(col.measure, meta) ? undefined : "this number isn't a sum, so the rows don't add up to it",
           }),
       },
     ];
@@ -336,8 +328,10 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
       label: 'PDF (server)',
       disabled: !result.model,
       onSelect: () => {
+        // what is on screen: the fields last run, with this viewer's choices, which the server checks (CWBA-408)
+        const { file, choices } = exportRequest({ ...live, title: spec.title, view: spec.view, options: spec.options }, mode === 'view' ? promptValues : {}, (s) => analysisExec(s, meta));
         const png = spec.view !== 'table' && spec.view !== 'kpi' && !spec.options.multiChartLevel ? chartRef.current?.toDataURL() : null;
-        serverExport('pdf', withExec(spec), `${safeName(spec.title)}.pdf`, png).catch((e) => toast((e as Error).message, 'error'));
+        serverExport('pdf', file, `${safeName(spec.title)}.pdf`, png, choices).catch((e) => toast((e as Error).message, 'error'));
       },
     },
     {
@@ -512,7 +506,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
       <DerivedMeasureDialog open={!!derivedDlg} onClose={() => setDerivedDlg(null)} base={derivedDlg} onSave={(m) => set((s) => addMeasure(s, m))} />
       <TrendDialog open={!!trendDlg} onClose={() => setTrendDlg(null)} base={trendDlg} spec={spec} meta={meta} onSave={(m) => set((s) => addMeasure(s, m))} />
       <OptionsDialog open={optionsDlg} onClose={() => setOptionsDlg(false)} spec={spec} onSave={(o) => set((s) => ({ ...s, options: o }))} />
-      <DrillThroughDialog open={!!drill} onClose={() => setDrill(null)} title={drill?.title ?? ''} catalog={spec.catalog} mdx={drill?.mdx ?? null} note={drill?.note} />
+      <DrillThroughDialog open={!!drill} onClose={() => setDrill(null)} catalog={spec.catalog} drill={drill} measureCaption={measureCaption} />
       <ScheduleDialog
         open={scheduleOpen}
         onClose={() => setScheduleOpen(false)}

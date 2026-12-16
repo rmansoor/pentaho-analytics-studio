@@ -85,6 +85,18 @@ export function writePromptValues(hash: string, values: PromptValues): string {
   return s ? `#${s}` : '';
 }
 
+/**
+ * What a server export of the analysis needs to match the screen (CWBA-408): the document and the viewer's choices by
+ * filter id, which the server checks and puts into the query. A prompt set to All isn't in the query at all, as on
+ * screen: a filter for every member isn't the same where a hierarchy has no All member.
+ */
+export function exportRequest(spec: AnalysisSpec, values: PromptValues, exec: (s: AnalysisSpec) => AnalysisSpec['exec']): { file: AnalysisSpec; choices: PromptValues } {
+  const choices: PromptValues = {};
+  for (const f of promptFilters(spec)) if (values[f.id]) choices[f.id] = f.prompt.multi ? values[f.id] : values[f.id].slice(0, 1);
+  const all = Object.fromEntries(Object.entries(choices).filter(([, v]) => !v.length));
+  return { file: { ...spec, exec: exec(applyPrompts(spec, all)) }, choices };
+}
+
 /** A prompt's current members: the viewer's, else the saved default. */
 export const currentMembers = (f: PromptFilter, values: PromptValues): ParamValue[] => values[f.id] ?? f.members;
 

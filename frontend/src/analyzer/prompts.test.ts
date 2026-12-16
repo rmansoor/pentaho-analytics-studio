@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { AnalysisSpec } from '@studio/common/lib/types';
-import { applyPrompts, changedValues, currentMembers, isMemberName, labelName, promptFilters, readPromptValues, writePromptValues } from './prompts';
+import { newSpec } from '@studio/common/analyzer/fields';
+import type { AnalysisSpec, OlapFilter } from '@studio/common/lib/types';
+import { applyPrompts, changedValues, currentMembers, exportRequest, isMemberName, labelName, promptFilters, readPromptValues, writePromptValues } from './prompts';
 
 const EMEA = { u: '[Markets].[EMEA]', c: 'EMEA' };
 const APAC = { u: '[Markets].[APAC]', c: 'APAC' };
@@ -45,5 +46,29 @@ describe('analysis prompts (CWBA-202)', () => {
     expect(writePromptValues('#mode=view&f.old=x', { f1: [APAC], f2: [] })).toBe('#mode=view&f.f1=[Markets].[APAC]&f.f2=');
     expect(writePromptValues('#f.f1=x', {})).toBe('');
     expect(writePromptValues('', { f1: [{ u: '[Markets].[EMEA]', c: 'Europe' }] })).toBe('#f.f1=[Markets].[EMEA]||Europe');
+  });
+});
+
+describe('exportRequest (CWBA-408)', () => {
+  const ask = (id: string, level: string, multi: boolean): OlapFilter => ({ id, kind: 'members', mode: 'include', level, hierarchy: level.slice(0, level.indexOf('.')), caption: id, members: [{ u: `${level.slice(0, level.indexOf('.'))}.[Saved]`, c: 'Saved' }], prompt: { label: id, multi } });
+  const s = { ...newSpec('c', 'Sales'), filters: [ask('one', '[Markets].[Territory]', false), ask('many', '[Product].[Line]', true)] };
+  const v = (...u: string[]) => u.map((x) => ({ u: x, c: x }));
+  const exec = (x: AnalysisSpec) => ({ mdx: x.filters.map((f) => f.id).join(), measureCaptions: {} });
+
+  it('sends the document as saved, with the viewer’s choices beside it', () => {
+    const r = exportRequest(s, { one: v('[Markets].[APAC]', '[Markets].[NA]'), many: v('[Product].[Cars]', '[Product].[Ships]') }, exec);
+    expect(r.file.filters).toEqual(s.filters);
+    expect(r.file.exec?.mdx).toBe('one,many');
+    expect(r.choices).toEqual({ one: v('[Markets].[APAC]'), many: v('[Product].[Cars]', '[Product].[Ships]') });
+  });
+
+  it('leaves a prompt set to All out of the query, and says so', () => {
+    const r = exportRequest(s, { one: [] }, exec);
+    expect(r.file.exec?.mdx).toBe('many');
+    expect(r.choices).toEqual({ one: [] });
+  });
+
+  it('sends no choices for values that are not a prompt’s', () => {
+    expect(exportRequest(s, { other: v('[Markets].[APAC]') }, exec).choices).toEqual({});
   });
 });
