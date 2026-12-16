@@ -91,6 +91,15 @@ Drop a level on **Filters**, or use **Filter…** on any field, to choose how to
 - **Measure condition**: rows where a measure is above, below or between values.
 - **Relative to today**: for date levels, a period counted back from today or from an **As of** date.
 
+Filters always apply in the same order, whatever order you add them in:
+1. chosen members, text and dates;
+2. first or last N;
+3. measure conditions;
+4. top or bottom N.
+
+A ranking uses the numbers the analysis shows. With only 2004 across the columns, the top 5 customers are the top 5 of
+2004. Sorting by a measure and **Rank** use the same numbers.
+
 ### Prompts: letting viewers choose
 
 A filter can let viewers choose its members. Open the filter's menu in **Edit** and choose **Ask viewers…**. Give it a
