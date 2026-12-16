@@ -55,12 +55,19 @@ public class AnalysisExecutor {
   // ------------------------------------------------------------------ analysis
   /**
    * A saved file as a schedule runs it: with the query built from its definition now (CWBA-427), so a file saved by an
-   * older version needs no new save. When it can't be built, the query in the file runs, with its dates moved.
+   * older version needs no new save. When it can't be built, the query in the file runs, with its dates moved; the
+   * table says so if its rows can differ from the screen's (CWBA-446).
    */
   public TableData runSaved( JsonNode file, StudioParams params, LocalDate today ) throws Exception {
-    return toTable( rebuilt( file, today ), params, today );
+    JsonNode built = rebuilt( file, today );
+    TableData t = toTable( built == null ? file : built, params, today );
+    if ( built == null && SavedAnalysis.mayDiffer( file, file.path( "exec" ), List.of() ) ) {
+      t.notice = SavedAnalysis.MAY_DIFFER;
+    }
+    return t;
   }
 
+  /** The file with a query built now, or null; the log says why. */
   private JsonNode rebuilt( JsonNode file, LocalDate today ) {
     String title = Json.text( file, "title", "Analysis" );
     try {
@@ -76,7 +83,7 @@ public class AnalysisExecutor {
     } catch ( Exception | LinkageError e ) {
       LOG.warn( "'" + title + "' runs the query saved in its file, because it couldn't be built again", e );
     }
-    return file;
+    return null;
   }
 
   /** With the dates as saved: an export from the screen shows what its viewer sees. */

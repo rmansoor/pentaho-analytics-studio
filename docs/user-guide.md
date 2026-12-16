@@ -169,6 +169,9 @@ Averages, distinct counts and ratios aren't sums, so their rows don't add up to 
 The schedule button runs the analysis on a timetable and saves the output (PDF or CSV) to a folder. Scheduled runs appear in
 the console under **Schedules**.
 
+If a file says that its rows may not match the screen, open the analysis and save it again. The same note is on your
+**Schedules** page until a run without the problem.
+
 Filters relative to today count back from the day of each run, in the schedule's time zone, or the server's if it has
 none. The output names the periods it used.
 

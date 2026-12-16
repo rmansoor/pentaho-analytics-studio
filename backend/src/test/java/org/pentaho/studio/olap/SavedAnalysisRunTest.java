@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.olap4j.OlapConnection;
 import org.pentaho.studio.analysis.AnalysisExecutor;
+import org.pentaho.studio.mdx.CubeModel;
+import org.pentaho.studio.mdx.SavedAnalysis;
 import org.pentaho.studio.render.StudioParams;
 import org.pentaho.studio.render.TableData;
 import org.pentaho.studio.util.Json;
@@ -21,6 +23,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -160,6 +163,7 @@ class SavedAnalysisRunTest {
       TableData t = new Plugin( null ).runSaved( f, StudioParams.none(), TODAY );
       assertEquals( stored, rows( t ) );
       assertEquals( file( c ).path( "exec" ).path( "filterText" ).asText(), t.subtitle );
+      assertEquals( SavedAnalysis.MAY_DIFFER, t.notice, "its rows aren't the screen's" );
     }
     AnalysisExecutor noCube = new Plugin( null ) {
       @Override
@@ -169,6 +173,24 @@ class SavedAnalysisRunTest {
     };
     assertEquals( stored, rows( noCube.runSaved( file( c ), StudioParams.none(), TODAY ) ) );
     assertNotEquals( stored, screen( c.path( "results" ).get( 0 ) ) );
+  }
+
+  /** CWBA-446: only a stored query whose rows can differ is worth a warning. */
+  @Test
+  void harmlessCasesSayNothing() throws Exception {
+    JsonNode c = named( "the top territory down" );
+    assertNull( new Plugin( null ).runSaved( file( c ), StudioParams.none(), TODAY ).notice, "built anew" );
+    // saved by this version: the stored query is the one it would build
+    ObjectNode current = file( c );
+    current.set( "exec", SavedAnalysis.exec( current, new CubeModel( new Plugin( null ).describe( "", current.path( "cube" ).asText() ) ), TODAY ) );
+    TableData t = new Plugin( null ).runSaved( current.put( "version", 2 ), StudioParams.none(), TODAY );
+    assertNull( t.notice );
+    assertEquals( screen( c.path( "results" ).get( 0 ) ), rows( t ) );
+    // nothing in it depends on the order of filters
+    ObjectNode plain = file( c );
+    plain.putArray( "filters" );
+    plain.put( "version", 2 );
+    assertNull( new Plugin( null ).runSaved( plain, StudioParams.none(), TODAY ).notice );
   }
 
   /** A saved analysis can't show the owner of a schedule what their role hides. */
