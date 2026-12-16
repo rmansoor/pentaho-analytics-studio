@@ -31,6 +31,19 @@ change above.
 lists the rows behind the number on screen, for subtotals and totals as well. **PDF (server)** also uses the viewer's
 choices. Scheduled runs have no viewer and keep the saved choices.
 
+### PDFs, CSV files and schedules show the table on screen
+
+The server's PDF and CSV used to have the plain rows and a grand total. They now have the table as you see it:
+subtotals, total columns, grouped headings, number formats, colors, data bars and arrows. This applies to **PDF
+(server)**, schedules, and saved analyses in dashboard PDFs.
+
+- **Scheduled CSV files can get more lines and columns**: subtotal rows, total columns and the row's labels on every
+  line, as in the CSV downloaded from the screen. Whole numbers are written as 150 instead of 150.0. If another system
+  reads such a file, check it, or save a copy of the analysis without subtotals and totals for it.
+- Long tables repeat the headings and the current group at the top of each page.
+- Names in Greek, Cyrillic, Polish, Japanese, Chinese and Korean print. Before, those letters were left out.
+- **Report options** has the PDF's paper (A4, Letter or A3) and orientation.
+
 ### Grand totals in PDFs and schedules
 
 Ranks, running totals, and changes between the periods down the rows have no grand total, so those cells are now empty.

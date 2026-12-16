@@ -16,6 +16,7 @@ import org.pentaho.platform.engine.core.system.PentahoSystem;
 import org.pentaho.platform.plugin.action.olap.IOlapService;
 import org.pentaho.studio.mdx.CubeModel;
 import org.pentaho.studio.mdx.InvalidSpec;
+import org.pentaho.studio.mdx.PivotBuilder;
 import org.pentaho.studio.mdx.SavedAnalysis;
 import org.pentaho.studio.olap.OlapResource;
 import org.pentaho.studio.util.Json;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.pentaho.studio.render.Formats;
+import org.pentaho.studio.render.PivotLayout;
 import org.pentaho.studio.render.RelativeDates;
 import org.pentaho.studio.render.StudioParams;
 import org.pentaho.studio.render.TableData;
@@ -191,8 +193,77 @@ public class AnalysisExecutor {
           t.addRow( TableData.RowKind.TOTAL, cells, raw );
         }
       }
+      t.pivot = pivot( f, exec, params, con, cs );
     }
+    t.paper = Json.text( f.path( "options" ), "paper", null );
+    t.orientation = Json.text( f.path( "options" ), "orientation", null );
     return t;
+  }
+
+  /** The table as the screen shows it (CWBA-449), or null: then the report has the plain rows, as before. */
+  private PivotLayout pivot( JsonNode f, JsonNode exec, StudioParams params, OlapConnection con, CellSet cs ) {
+    try {
+      if ( !f.path( "measures" ).isArray() || f.path( "measures" ).isEmpty() || !SavedAnalysis.hasWholeTable( f, exec ) ) {
+        return null;
+      }
+      JsonNode cube = describe( Json.text( f, "catalog", "" ), Json.text( f, "cube", "" ) );
+      if ( cube == null ) {
+        return null;
+      }
+      List<PivotBuilder.Result> totals = new ArrayList<>();
+      for ( JsonNode q : exec.path( "totals" ) ) {
+        totals.add( answer( con, params.applyMdx( Json.text( q, "mdx", null ), exec.path( "params" ) ) ) );
+      }
+      return PivotBuilder.build( f, new CubeModel( cube ), result( cs ), exec.path( "totals" ), totals );
+    } catch ( Exception e ) {
+      LOG.warn( "The table can't be laid out as on screen; the report has its plain rows", e );
+      return null;
+    }
+  }
+
+  /** A totals query's answer; null when there is none, which leaves its cells blank, as on screen. */
+  private static PivotBuilder.Result answer( OlapConnection con, String mdx ) {
+    if ( mdx == null ) {
+      return null;
+    }
+    try ( OlapStatement st = con.createStatement() ) {
+      return result( st.executeOlapQuery( mdx ) );
+    } catch ( Exception e ) {
+      LOG.warn( "A totals query failed; its cells stay blank", e );
+      return null;
+    }
+  }
+
+  private static PivotBuilder.Result result( CellSet cs ) {
+    PivotBuilder.Result out = new PivotBuilder.Result();
+    List<Position> cols = cs.getAxes().get( 0 ).getPositions();
+    List<Position> rows = cs.getAxes().size() > 1 ? cs.getAxes().get( 1 ).getPositions() : null;
+    cols.forEach( p -> out.columns.add( tuple( p ) ) );
+    if ( rows != null ) {
+      rows.forEach( p -> out.rows.add( tuple( p ) ) );
+    }
+    for ( int r = 0; r < ( rows == null ? 1 : rows.size() ); r++ ) {
+      Double[] values = new Double[ cols.size() ];
+      String[] texts = new String[ cols.size() ];
+      for ( int c = 0; c < cols.size(); c++ ) {
+        Cell cell = rows == null ? cs.getCell( c ) : cs.getCell( cols.get( c ), rows.get( r ) );
+        Object v = cell.isNull() || cell.isError() ? null : cell.getValue();
+        // the screen reads numbers from JSON, which has no NaN or infinity
+        values[ c ] = v instanceof Number && Double.isFinite( ( (Number) v ).doubleValue() ) ? ( (Number) v ).doubleValue() : null;
+        texts[ c ] = cell.getFormattedValue();
+      }
+      out.values.add( values );
+      out.texts.add( texts );
+    }
+    return out;
+  }
+
+  private static List<PivotBuilder.Member> tuple( Position p ) {
+    List<PivotBuilder.Member> out = new ArrayList<>();
+    for ( Member m : p.getMembers() ) {
+      out.add( new PivotBuilder.Member( m.getUniqueName(), m.getCaption(), m.getLevel().getUniqueName(), m.getHierarchy().getUniqueName(), m.getDepth() ) );
+    }
+    return out;
   }
 
   /** The cube's description, as the current user may see it, or null; replaceable in tests. */

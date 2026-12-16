@@ -76,7 +76,8 @@ Report options set the following:
 - **small multiples**: one chart per member of a row level;
 - grand totals for rows and columns;
 - whether rows and columns with no data are shown;
-- what empty cells show.
+- what empty cells show;
+- the paper size and orientation of PDFs.
 
 ![A monthly trend as a line chart](images/analysis-trend.png)
 
@@ -158,8 +159,10 @@ Averages, distinct counts and ratios aren't sums, so their rows don't add up to 
 
 ### Exporting and printing
 
-**Export** offers four outputs:
-- **PDF (server)**, which is laid out on the server and uses the choices made in the prompts;
+**Export** offers five outputs:
+- **CSV**;
+- **PDF (server)**, which is laid out on the server and uses the choices made in the prompts. Its table is the one on
+  screen, with subtotals, formats and colors;
 - **Excel (.xlsx)**;
 - **Chart image (PNG)**;
 - **Print (browser)**.

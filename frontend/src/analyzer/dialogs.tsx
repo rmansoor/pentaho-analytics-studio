@@ -397,6 +397,10 @@ export function OptionsDialog({ open, onClose, spec, onSave }: { open: boolean; 
         <Field label="Chart legend"><Select value={o.legend} onChange={(legend) => setO({ ...o, legend })} options={[{ value: 'top', label: 'Top' }, { value: 'right', label: 'Right' }, { value: 'bottom', label: 'Bottom' }, { value: 'none', label: 'Hidden' }]} /></Field>
       </div>
       <Toggle checked={o.dataLabels} onChange={(v) => setO({ ...o, dataLabels: v })} label="Show data labels on charts" />
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Field label="PDF paper"><Select value={o.paper ?? 'a4'} onChange={(paper) => setO({ ...o, paper })} options={[{ value: 'a4', label: 'A4' }, { value: 'letter', label: 'Letter' }, { value: 'a3', label: 'A3' }]} /></Field>
+        <Field label="PDF orientation"><Select value={o.orientation ?? 'auto'} onChange={(orientation) => setO({ ...o, orientation })} options={[{ value: 'auto', label: 'By the table’s width' }, { value: 'portrait', label: 'Portrait' }, { value: 'landscape', label: 'Landscape' }]} /></Field>
+      </div>
       {spec.rows.length > 1 && (
         <Field label="Charts: small multiples by" hint="One chart per member of this row level (Analyzer's multi-chart).">
           <Select value={o.multiChartLevel ?? ''} onChange={(v) => setO({ ...o, multiChartLevel: v || null })} options={[{ value: '', label: 'None (single chart)' }, ...spec.rows.map((l) => ({ value: l.level, label: l.caption }))]} />

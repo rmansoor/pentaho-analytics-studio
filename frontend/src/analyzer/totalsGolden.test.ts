@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { buildMdx } from '@studio/common/lib/mdx';
 import { buildPivot } from '@studio/common/lib/pivot';
+import { pivotLayout } from '@studio/common/lib/pivotLayout';
 import { totalsQueries } from '@studio/common/lib/totals';
 import { levelIndex } from '@studio/common/analyzer/fields';
 import type { AnalysisSpec, CellSetJson, CubeMeta } from '@studio/common/lib/types';
@@ -23,6 +24,8 @@ interface Case {
   truth: Record<string, number | null>;
   /** The measures the truth applies to (all four unless said). */
   measures?: string[];
+  /** The table on screen, which the server's PDF and CSV show too (CWBA-449): SavedAnalysisRunTest.java. */
+  layout?: unknown;
 }
 
 const { readFileSync, writeFileSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as Fs;
@@ -36,15 +39,17 @@ const plan = (c: Case) => {
   return { meta, depthOf, totals, queries: [buildMdx(c.spec, meta.cube, depthOf, meta).mdx, ...totals.map((q) => q.mdx ?? '')] };
 };
 
-if (node.env.UPDATE_GOLDEN) {
-  for (const c of golden.cases) c.queries = plan(c).queries;
-  writeFileSync(GOLDEN, JSON.stringify(golden, null, 2) + '\n');
-}
-
 const pivotOf = (c: Case) => {
   const { meta, depthOf, totals } = plan(c);
   return buildPivot(c.spec, c.results[0], depthOf, { meta, queries: totals, results: c.results.slice(1) });
 };
+const layoutOf = (c: Case) => JSON.parse(JSON.stringify(pivotLayout(pivotOf(c), c.spec.options.emptyCellText))) as unknown;
+
+if (node.env.UPDATE_GOLDEN) {
+  for (const c of golden.cases) Object.assign(c, { queries: plan(c).queries }, c.results ? { layout: layoutOf(c) } : {});
+  writeFileSync(GOLDEN, JSON.stringify(golden, null, 2) + '\n');
+}
+
 /** The pivot's cell for "row|column|measure". */
 const cell = (p: ReturnType<typeof pivotOf>, row: string, col: string, measure: string) => {
   const r = p.rows.find((x) => x.kind !== 'data' && x.headers.some((h) => h.caption === row));
@@ -57,6 +62,7 @@ const cell = (p: ReturnType<typeof pivotOf>, row: string, col: string, measure: 
 for (const c of golden.cases) {
   it(c.name, () => {
     expect(plan(c).queries).toEqual(c.queries);
+    expect(layoutOf(c)).toEqual(c.layout);
     const p = pivotOf(c);
     const totalRows = p.rows.filter((r) => r.kind !== 'data').map((r) => r.headers.find((h) => / total$/.test(h.caption))?.caption);
     expect([...totalRows].sort()).toEqual(Object.keys(c.rows).sort());

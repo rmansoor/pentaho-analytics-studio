@@ -11,6 +11,7 @@ import org.olap4j.OlapConnection;
 import org.pentaho.studio.analysis.AnalysisExecutor;
 import org.pentaho.studio.mdx.CubeModel;
 import org.pentaho.studio.mdx.SavedAnalysis;
+import org.pentaho.studio.render.PivotLayout;
 import org.pentaho.studio.render.StudioParams;
 import org.pentaho.studio.render.TableData;
 import org.pentaho.studio.util.Json;
@@ -114,7 +115,44 @@ class SavedAnalysisRunTest {
     return tests;
   }
 
-  /** Otherwise the test above would prove nothing. */
+  /** CWBA-449: subtotals, total columns and all, as the browser lays them out. */
+  @TestFactory
+  List<DynamicTest> theServersTableIsTheScreens() {
+    List<DynamicTest> tests = new ArrayList<>();
+    for ( JsonNode c : golden.path( "cases" ) ) {
+      tests.add( DynamicTest.dynamicTest( c.path( "name" ).asText(), () -> {
+        TableData t = new Plugin( c.path( "role" ).isTextual() ? c.path( "role" ).asText() : null ).runSaved( c.path( "spec" ), StudioParams.none(), TODAY );
+        if ( c.path( "measures" ).isArray() ) {
+          // a dashboard's period gives its measures a formula that a file doesn't keep
+          assertEquals( c.path( "layout" ).path( "labels" ).size(), t.pivot.labels.size() );
+          return;
+        }
+        PivotLayout screen = Json.MAPPER.convertValue( c.path( "layout" ), PivotLayout.class );
+        assertEquals( Json.MAPPER.valueToTree( screen ).toPrettyString(), Json.MAPPER.valueToTree( t.pivot ).toPrettyString() );
+      } ) );
+    }
+    return tests;
+  }
+
+  /** A query stored before CWBA-449 has no subtotals: the plain rows are drawn, and the reader is told. */
+  @Test
+  void aStoredQueryWithoutItsTotalsGivesPlainRows() throws Exception {
+    JsonNode c = named( "subtotals on an unfiltered" );
+    ObjectNode current = c.path( "spec" ).deepCopy();
+    ObjectNode exec = SavedAnalysis.exec( current, new CubeModel( new Plugin( null ).describe( "", current.path( "cube" ).asText() ) ), TODAY );
+    current.set( "exec", exec );
+    current.put( "version", 2 ); // so that the stored query runs
+    TableData whole = new Plugin( null ).runSaved( current, StudioParams.none(), TODAY );
+    assertNull( whole.notice );
+    assertTrue( whole.pivot.rows.stream().anyMatch( r -> "subtotal".equals( r.kind ) ) );
+    exec.remove( "totals" );
+    TableData t = new Plugin( null ).runSaved( current, StudioParams.none(), TODAY );
+    assertNull( t.pivot );
+    assertEquals( rows( whole ), rows( t ) );
+    assertEquals( SavedAnalysis.MAY_DIFFER, t.notice );
+  }
+
+  /** Otherwise anOldFileShowsWhatTheScreenShows would prove nothing. */
   @Test
   void theirStoredQueriesGiveOtherRows() throws Exception {
     List<String> wrong = new ArrayList<>();
