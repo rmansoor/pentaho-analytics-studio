@@ -33,7 +33,7 @@ const plan = (c: Case) => {
   const index = levelIndex(meta);
   const depthOf = (l: string) => index.get(l)?.level.depth ?? 0;
   const totals = totalsQueries(c.spec, meta, depthOf);
-  return { meta, depthOf, totals, queries: [buildMdx(c.spec, meta.cube, depthOf).mdx, ...totals.map((q) => q.mdx ?? '')] };
+  return { meta, depthOf, totals, queries: [buildMdx(c.spec, meta.cube, depthOf, meta).mdx, ...totals.map((q) => q.mdx ?? '')] };
 };
 
 if (node.env.UPDATE_GOLDEN) {

@@ -19,6 +19,13 @@
     <Measure name="Average" column="AMT" aggregator="avg" formatString="#,##0.00"/><Measure name="Buyers" column="CUST" aggregator="distinct-count" formatString="#,##0"/>
     <CalculatedMember name="Margin" dimension="Measures"><Formula>([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]</Formula><CalculatedMemberProperty name="FORMAT_STRING" value="0.0%"/></CalculatedMember>
   </Cube>
+  <!-- the same with products: a set that depends on a measure would be worked out once per year (CWBA-409) -->
+  <Cube name="Yearly sales"><Table name="F"/>
+    <DimensionUsage name="Markets" source="Markets" foreignKey="MID"/><DimensionUsage name="Product" source="Product" foreignKey="PID"/><DimensionUsage name="Calendar" source="Calendar" foreignKey="Y"/>
+    <Measure name="Amount" column="AMT" aggregator="sum" formatString="#,##0"/><Measure name="Cost" column="COST" aggregator="sum" formatString="#,##0"/>
+    <Measure name="Average" column="AMT" aggregator="avg" formatString="#,##0.00"/><Measure name="Buyers" column="CUST" aggregator="distinct-count" formatString="#,##0"/>
+    <CalculatedMember name="Margin" dimension="Measures"><Formula>([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]</Formula><CalculatedMemberProperty name="FORMAT_STRING" value="0.0%"/></CalculatedMember>
+  </Cube>
   <!-- years over months, for measures limited to a dashboard period (CWBA-411) -->
   <Cube name="Monthly sales"><Table name="FM"/>
     <DimensionUsage name="Markets" source="Markets" foreignKey="MID"/>

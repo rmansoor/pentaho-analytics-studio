@@ -1,6 +1,8 @@
 package org.pentaho.studio.analysis;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.olap4j.Cell;
 import org.olap4j.CellSet;
 import org.olap4j.CellSetAxis;
@@ -13,12 +15,14 @@ import org.pentaho.platform.engine.core.system.PentahoSystem;
 import org.pentaho.platform.plugin.action.olap.IOlapService;
 import org.pentaho.studio.util.Json;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.pentaho.studio.render.Formats;
+import org.pentaho.studio.render.RelativeDates;
 import org.pentaho.studio.render.StudioParams;
 import org.pentaho.studio.render.TableData;
 
@@ -28,14 +32,22 @@ import org.pentaho.studio.render.TableData;
  * {@code xview.tableData} bean (dashboards).
  */
 public class AnalysisExecutor {
+  private static final Log LOG = LogFactory.getLog( AnalysisExecutor.class );
 
   public TableData toTable( JsonNode file ) throws Exception {
     return toTable( file, StudioParams.none() );
   }
 
   // ------------------------------------------------------------------ analysis
+  /** With the dates as saved: an export from the screen shows what its viewer sees. */
   public TableData toTable( JsonNode f, StudioParams params ) throws Exception {
-    JsonNode exec = f.path( "exec" );
+    return toTable( f, params, null );
+  }
+
+  /** Filters relative to today count back from {@code today} (CWBA-407); null keeps the dates as saved. */
+  public TableData toTable( JsonNode f, StudioParams params, LocalDate today ) throws Exception {
+    RelativeDates.Run run = RelativeDates.run( f, today );
+    JsonNode exec = run.exec;
     String mdx = params.applyMdx( Json.text( exec, "mdx", null ), exec.path( "params" ) );
     if ( mdx == null || !mdx.trim().toUpperCase( Locale.ROOT ).matches( "^(WITH|SELECT)[\\s\\S]*" ) ) {
       throw new Json.BadRequest( "This analysis has no saved query yet. Open it in Analytics Studio and save it once." );
@@ -52,13 +64,10 @@ public class AnalysisExecutor {
     t.view = Json.text( f, "view", "table" );
     t.labelColumns = rowLevels.size();
     String catalog = Json.required( f, "catalog" );
-    IOlapService olap = PentahoSystem.get( IOlapService.class, "IOlapService", PentahoSessionHolder.getSession() );
-    if ( olap == null ) {
-      olap = PentahoSystem.get( IOlapService.class );
-    }
-    try ( OlapConnection con = olap.getConnection( catalog, PentahoSessionHolder.getSession() );
+    try ( OlapConnection con = connect( catalog );
           OlapStatement st = con.createStatement() ) {
       CellSet cs = st.executeOlapQuery( mdx );
+      t.subtitle = withPeriods( t.subtitle, run.periods, con, Json.text( f, "cube", "" ) );
       CellSetAxis cols = cs.getAxes().get( 0 );
       CellSetAxis rows = cs.getAxes().size() > 1 ? cs.getAxes().get( 1 ) : null;
       List<String> colKeys = new ArrayList<>();
@@ -116,17 +125,10 @@ public class AnalysisExecutor {
       }
       String totalsMdx = params.applyMdx( Json.text( exec, "totalsMdx", null ), exec.path( "params" ) );
       if ( totalsMdx != null && rows != null && !rowLevels.isEmpty() ) {
-        try ( OlapStatement st2 = con.createStatement() ) {
-          CellSet ts = st2.executeOlapQuery( totalsMdx );
-          Map<String, Cell> byKey = new HashMap<>();
-          CellSetAxis tcols = ts.getAxes().get( 0 );
-          for ( int c = 0; c < tcols.getPositionCount(); c++ ) {
-            StringBuilder key = new StringBuilder();
-            for ( Member m : tcols.getPositions().get( c ).getMembers() ) {
-              key.append( m.getUniqueName() ).append( '|' );
-            }
-            byKey.put( key.toString(), ts.getCell( c ) );
-          }
+        Map<String, Object[]> byKey = totals( con, totalsMdx );
+        if ( byKey == null ) {
+          t.subtitle = ( t.subtitle == null || t.subtitle.isBlank() ? "" : t.subtitle + "  ·  " ) + "The grand total couldn't be worked out";
+        } else {
           List<String> cells = new ArrayList<>();
           List<Object> raw = new ArrayList<>();
           for ( int i = 0; i < rowLevels.size(); i++ ) {
@@ -134,9 +136,9 @@ public class AnalysisExecutor {
             raw.add( i == 0 ? "Grand total" : "" );
           }
           for ( String k : colKeys ) {
-            Cell cell = byKey.get( k );
-            Object v = cell == null || cell.isNull() || cell.isError() ? null : cell.getValue();
-            cells.add( v == null ? "" : cell.getFormattedValue() );
+            Object[] cell = byKey.get( k );
+            Object v = cell == null ? null : cell[ 0 ];
+            cells.add( v == null ? "" : (String) cell[ 1 ] );
             raw.add( v instanceof Number ? ( (Number) v ).doubleValue() : null );
           }
           t.addRow( TableData.RowKind.TOTAL, cells, raw );
@@ -144,5 +146,86 @@ public class AnalysisExecutor {
       }
     }
     return t;
+  }
+
+  /** The cube, as the current user may see it; replaceable in tests. */
+  protected OlapConnection connect( String catalog ) throws Exception {
+    IOlapService olap = PentahoSystem.get( IOlapService.class, "IOlapService", PentahoSessionHolder.getSession() );
+    if ( olap == null ) {
+      olap = PentahoSystem.get( IOlapService.class );
+    }
+    return olap.getConnection( catalog, PentahoSessionHolder.getSession() );
+  }
+
+  /** The filter text with the periods each date filter covers: "Month: last 3 (2026 Oct to 2026 Dec)". */
+  private static String withPeriods( String text, List<RelativeDates.Period> periods, OlapConnection con, String cube ) {
+    String out = text == null ? "" : text;
+    int from = 0;
+    for ( RelativeDates.Period p : periods ) {
+      String names = " (" + names( p, con, cube ) + ")";
+      int at = out.indexOf( p.text, from );
+      if ( at < 0 ) {
+        out += ( out.isBlank() ? "" : "; " ) + p.text;
+        at = out.length() - p.text.length();
+      }
+      from = at + p.text.length() + names.length();
+      out = out.substring( 0, at + p.text.length() ) + names + out.substring( at + p.text.length() );
+    }
+    return out;
+  }
+
+  /** The first and last period, as the cube names them. A cube without them gives an empty report, so that is said. */
+  private static String names( RelativeDates.Period p, OlapConnection con, String cube ) {
+    if ( p.set == null ) {
+      return "dates from when it was saved: save it again to update them";
+    }
+    try ( OlapStatement st = con.createStatement() ) {
+      List<Position> found = st.executeOlapQuery( "SELECT {} ON COLUMNS, " + p.set + " ON ROWS FROM [" + cube.replace( "]", "]]" ) + "]" ).getAxes().get( 1 ).getPositions();
+      if ( !found.isEmpty() ) {
+        String first = name( found.get( 0 ).getMembers().get( 0 ) );
+        String last = name( found.get( found.size() - 1 ).getMembers().get( 0 ) );
+        return first.equals( last ) ? first : first + " to " + last;
+      }
+    } catch ( Exception e ) {
+      LOG.warn( "Couldn't read the names of the periods " + p.set, e );
+      return "counted back from " + p.end;
+    }
+    return "the cube doesn't have these periods; counted back from " + p.end;
+  }
+
+  /** "2026 QTR4 Dec": a month's own name rarely says its year. */
+  private static String name( Member m ) {
+    String out = m.getCaption();
+    for ( Member a = m.getParentMember(); a != null && !a.isAll(); a = a.getParentMember() ) {
+      if ( !out.contains( a.getCaption() ) ) {
+        out = a.getCaption() + " " + out;
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The grand total query's values and their texts, by the members of each column; null when the cube can't answer it.
+   * A report without its total is still worth sending, so that isn't an error (CWBA-409).
+   */
+  static Map<String, Object[]> totals( OlapConnection con, String mdx ) {
+    try ( OlapStatement st = con.createStatement() ) {
+      CellSet cs = st.executeOlapQuery( mdx );
+      Map<String, Object[]> out = new HashMap<>();
+      CellSetAxis cols = cs.getAxes().get( 0 );
+      for ( int c = 0; c < cols.getPositionCount(); c++ ) {
+        StringBuilder key = new StringBuilder();
+        for ( Member m : cols.getPositions().get( c ).getMembers() ) {
+          key.append( m.getUniqueName() ).append( '|' );
+        }
+        Cell cell = cs.getCell( c );
+        Object v = cell.isNull() || cell.isError() ? null : cell.getValue();
+        out.put( key.toString(), new Object[] { v, v == null ? null : cell.getFormattedValue() } );
+      }
+      return out;
+    } catch ( Exception e ) {
+      LOG.warn( "The grand total query failed; the report goes out without it", e );
+      return null;
+    }
   }
 }

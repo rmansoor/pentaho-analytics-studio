@@ -86,6 +86,10 @@ class TotalsGoldenTest {
   static void stop() throws Exception {
     Thread.currentThread().setContextClassLoader( before );
     if ( db != null ) {
+      // another test may make its own database by this name
+      try ( Statement st = db.createStatement() ) {
+        st.execute( "SHUTDOWN" );
+      }
       db.close();
     }
     if ( mondrian != null ) {
@@ -99,9 +103,7 @@ class TotalsGoldenTest {
       if ( !"getConnection".equals( m.getName() ) ) {
         throw new UnsupportedOperationException( m.getName() );
       }
-      String url = "jdbc:mondrian:Jdbc=" + DB + ";JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/totals-cube.xml" ).toURI() + ";"
-        + ( role == null ? "" : "Role=" + role + ";" );
-      return driver.connect( url, new Properties() ).unwrap( OlapConnection.class );
+      return connect( role );
     } );
     return new OlapResource() {
       @Override
@@ -120,7 +122,7 @@ class TotalsGoldenTest {
   List<DynamicTest> everyTotalIsTheCubesOwn() throws Exception {
     ObjectNode golden = (ObjectNode) JSON.readTree( Files.readString( GOLDEN ) );
     List<DynamicTest> tests = new ArrayList<>();
-    for ( String cube : List.of( "Sales", "Calendar sales", "Monthly sales" ) ) {
+    for ( String cube : List.of( "Sales", "Calendar sales", "Yearly sales", "Monthly sales" ) ) {
       JsonNode meta = JSON.valueToTree( resource( null ).describeCube( "Totals", cube ) );
       if ( UPDATE ) {
         ( (ObjectNode) golden.path( "meta" ) ).set( cube, meta );
@@ -148,6 +150,12 @@ class TotalsGoldenTest {
       Files.writeString( GOLDEN, JSON.writeValueAsString( golden ) + "\n" );
     }
     return tests;
+  }
+
+  static OlapConnection connect( String role ) throws Exception {
+    String url = "jdbc:mondrian:Jdbc=" + DB + ";JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/totals-cube.xml" ).toURI() + ";"
+      + ( role == null ? "" : "Role=" + role + ";" );
+    return driver.connect( url, new Properties() ).unwrap( OlapConnection.class );
   }
 
   private static JsonNode run( OlapResource olap, String mdx ) throws Exception {
