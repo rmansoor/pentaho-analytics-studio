@@ -118,7 +118,7 @@ class TotalsGoldenTest {
   List<DynamicTest> everyTotalIsTheCubesOwn() throws Exception {
     ObjectNode golden = (ObjectNode) JSON.readTree( Files.readString( GOLDEN ) );
     List<DynamicTest> tests = new ArrayList<>();
-    for ( String cube : List.of( "Sales", "Calendar sales", "Monthly sales" ) ) {
+    for ( String cube : List.of( "Sales", "Calendar sales", "Yearly sales", "Monthly sales" ) ) {
       JsonNode meta = JSON.valueToTree( resource( null ).describeCube( "Totals", cube ) );
       if ( UPDATE ) {
         ( (ObjectNode) golden.path( "meta" ) ).set( cube, meta );
