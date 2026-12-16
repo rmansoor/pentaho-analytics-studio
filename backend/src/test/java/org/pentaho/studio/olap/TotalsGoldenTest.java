@@ -86,6 +86,10 @@ class TotalsGoldenTest {
   static void stop() throws Exception {
     Thread.currentThread().setContextClassLoader( before );
     if ( db != null ) {
+      // another test may make its own database by this name
+      try ( Statement st = db.createStatement() ) {
+        st.execute( "SHUTDOWN" );
+      }
       db.close();
     }
     if ( mondrian != null ) {
@@ -148,7 +152,7 @@ class TotalsGoldenTest {
     return tests;
   }
 
-  private static OlapConnection connect( String role ) throws Exception {
+  static OlapConnection connect( String role ) throws Exception {
     String url = "jdbc:mondrian:Jdbc=" + DB + ";JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/totals-cube.xml" ).toURI() + ";"
       + ( role == null ? "" : "Role=" + role + ";" );
     return driver.connect( url, new Properties() ).unwrap( OlapConnection.class );
