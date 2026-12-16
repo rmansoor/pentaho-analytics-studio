@@ -57,6 +57,9 @@ class TotalsGoldenTest {
     db = DriverManager.getConnection( DB, "sa", "" );
     try ( Statement s = db.createStatement() ) {
       for ( String sql : new String[] { "create table M (MID int, T varchar(20), C varchar(20))", "create table P (PID int, L varchar(20))", "create table Y (Y int)",
+        "create table MONTHS (TID int, YY int, MM int)", "create table FM (MID int, TID int, CUST int, AMT double, COST double)",
+        "insert into MONTHS values (1,2003,1),(2,2003,2),(3,2004,1),(4,2004,2)",
+        "insert into FM values (1,1,1,100,60),(1,2,1,1000,10),(1,3,2,300,150),(2,1,1,80,70),(2,4,3,2000,10),(4,1,9,700,600),(4,3,9,10,5),(4,4,8,4000,30)",
         "create table F (MID int, PID int, Y int, CUST int, AMT double, COST double)",
         "insert into M values (1,'EMEA','France'),(2,'EMEA','Spain'),(3,'EMEA','Italy'),(4,'NA','USA'),(5,'NA','Canada')",
         "insert into P values (1,'Cars'),(2,'Planes'),(3,'Ships')", "insert into Y values (2003),(2004)",
@@ -117,7 +120,7 @@ class TotalsGoldenTest {
   List<DynamicTest> everyTotalIsTheCubesOwn() throws Exception {
     ObjectNode golden = (ObjectNode) JSON.readTree( Files.readString( GOLDEN ) );
     List<DynamicTest> tests = new ArrayList<>();
-    for ( String cube : List.of( "Sales", "Calendar sales" ) ) {
+    for ( String cube : List.of( "Sales", "Calendar sales", "Monthly sales" ) ) {
       JsonNode meta = JSON.valueToTree( resource( null ).describeCube( "Totals", cube ) );
       if ( UPDATE ) {
         ( (ObjectNode) golden.path( "meta" ) ).set( cube, meta );

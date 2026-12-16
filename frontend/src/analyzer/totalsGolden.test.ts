@@ -21,6 +21,8 @@ interface Case {
   rows: Record<string, string>;
   cols: Record<string, string>;
   truth: Record<string, number | null>;
+  /** The measures the truth applies to (all four unless said). */
+  measures?: string[];
 }
 
 const { readFileSync, writeFileSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as Fs;
@@ -61,6 +63,7 @@ for (const c of golden.cases) {
     expect(Object.keys(c.truth)).toHaveLength(Object.keys(c.rows).length * Object.keys(c.cols).length * 4);
     for (const [key, value] of Object.entries(c.truth)) {
       const [row, col, measure] = key.split('|');
+      if (c.measures && !c.measures.includes(measure)) continue;
       const check = (shown: number | null, what: string) => (value === null ? expect(shown, what).toBeNull() : expect(shown, what).toBeCloseTo(value, 9));
       check(cell(p, row, col, measure), key);
       if (measure === 'Margin') check(cell(p, row, col, 'Calc'), `${key} as a calculated measure of the report`);
