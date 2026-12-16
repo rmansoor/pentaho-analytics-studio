@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { KIND_META } from '@studio/common/components/AppHeader';
+import { HelixBar } from '@studio/common/components/HelixBar';
 import { Spinner, Toaster } from '@studio/common/components/ui';
 import { parseRoute, studioUrl } from '@studio/common/lib/route';
 import type { FileKind } from '@studio/common/lib/types';
@@ -10,6 +11,7 @@ export function App() {
   const route = parseRoute();
   return (
     <div className="flex h-full flex-col bg-canvas text-ink">
+      <HelixBar />
       <Suspense fallback={<div className="flex h-full items-center justify-center"><Spinner label="Loading…" /></div>}>
         {route.kind === 'analysis' && <AnalyzerApp path={route.path} mode={route.mode} />}
         {route.kind !== 'analysis' && <Launcher />}
