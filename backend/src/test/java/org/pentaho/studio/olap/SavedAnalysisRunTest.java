@@ -140,7 +140,7 @@ class SavedAnalysisRunTest {
     tampered.putObject( "exec" ).put( "mdx", "SELECT {[Measures].[Cost]} ON COLUMNS, [Markets].[Country].Members ON ROWS FROM [Sales]" ).put( "filterText", "Nothing filtered" );
     TableData t = new Plugin( null ).runSaved( tampered, StudioParams.none(), TODAY );
     assertEquals( screen( c.path( "results" ).get( 0 ) ), rows( t ) );
-    assertEquals( "Top 1 t by Amount", t.subtitle );
+    assertEquals( "Top 1 Territory by Amount", t.subtitle );
     // nor is one needed
     tampered.remove( "exec" );
     assertEquals( rows( t ), rows( new Plugin( null ).runSaved( tampered, StudioParams.none(), TODAY ) ) );
