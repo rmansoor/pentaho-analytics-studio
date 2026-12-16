@@ -1,6 +1,8 @@
 package org.pentaho.studio.analysis;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.olap4j.Cell;
 import org.olap4j.CellSet;
 import org.olap4j.CellSetAxis;
@@ -28,6 +30,7 @@ import org.pentaho.studio.render.TableData;
  * {@code xview.tableData} bean (dashboards).
  */
 public class AnalysisExecutor {
+  private static final Log LOG = LogFactory.getLog( AnalysisExecutor.class );
 
   public TableData toTable( JsonNode file ) throws Exception {
     return toTable( file, StudioParams.none() );
@@ -116,17 +119,10 @@ public class AnalysisExecutor {
       }
       String totalsMdx = params.applyMdx( Json.text( exec, "totalsMdx", null ), exec.path( "params" ) );
       if ( totalsMdx != null && rows != null && !rowLevels.isEmpty() ) {
-        try ( OlapStatement st2 = con.createStatement() ) {
-          CellSet ts = st2.executeOlapQuery( totalsMdx );
-          Map<String, Cell> byKey = new HashMap<>();
-          CellSetAxis tcols = ts.getAxes().get( 0 );
-          for ( int c = 0; c < tcols.getPositionCount(); c++ ) {
-            StringBuilder key = new StringBuilder();
-            for ( Member m : tcols.getPositions().get( c ).getMembers() ) {
-              key.append( m.getUniqueName() ).append( '|' );
-            }
-            byKey.put( key.toString(), ts.getCell( c ) );
-          }
+        Map<String, Object[]> byKey = totals( con, totalsMdx );
+        if ( byKey == null ) {
+          t.subtitle = ( t.subtitle == null || t.subtitle.isBlank() ? "" : t.subtitle + "  ·  " ) + "The grand total couldn't be worked out";
+        } else {
           List<String> cells = new ArrayList<>();
           List<Object> raw = new ArrayList<>();
           for ( int i = 0; i < rowLevels.size(); i++ ) {
@@ -134,9 +130,9 @@ public class AnalysisExecutor {
             raw.add( i == 0 ? "Grand total" : "" );
           }
           for ( String k : colKeys ) {
-            Cell cell = byKey.get( k );
-            Object v = cell == null || cell.isNull() || cell.isError() ? null : cell.getValue();
-            cells.add( v == null ? "" : cell.getFormattedValue() );
+            Object[] cell = byKey.get( k );
+            Object v = cell == null ? null : cell[ 0 ];
+            cells.add( v == null ? "" : (String) cell[ 1 ] );
             raw.add( v instanceof Number ? ( (Number) v ).doubleValue() : null );
           }
           t.addRow( TableData.RowKind.TOTAL, cells, raw );
@@ -144,5 +140,30 @@ public class AnalysisExecutor {
       }
     }
     return t;
+  }
+
+  /**
+   * The grand total query's values and their texts, by the members of each column; null when the cube can't answer it.
+   * A report without its total is still worth sending, so that isn't an error (CWBA-409).
+   */
+  static Map<String, Object[]> totals( OlapConnection con, String mdx ) {
+    try ( OlapStatement st = con.createStatement() ) {
+      CellSet cs = st.executeOlapQuery( mdx );
+      Map<String, Object[]> out = new HashMap<>();
+      CellSetAxis cols = cs.getAxes().get( 0 );
+      for ( int c = 0; c < cols.getPositionCount(); c++ ) {
+        StringBuilder key = new StringBuilder();
+        for ( Member m : cols.getPositions().get( c ).getMembers() ) {
+          key.append( m.getUniqueName() ).append( '|' );
+        }
+        Cell cell = cs.getCell( c );
+        Object v = cell.isNull() || cell.isError() ? null : cell.getValue();
+        out.put( key.toString(), new Object[] { v, v == null ? null : cell.getFormattedValue() } );
+      }
+      return out;
+    } catch ( Exception e ) {
+      LOG.warn( "The grand total query failed; the report goes out without it", e );
+      return null;
+    }
   }
 }

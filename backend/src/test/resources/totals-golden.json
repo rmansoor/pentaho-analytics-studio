@@ -10889,6 +10889,2680 @@
         "WITH\n  MEMBER [Measures].[__Amount] AS Aggregate(Intersect(Descendants([Time].CurrentMember, [Time].[Months]), {[Time].[2003].[1], [Time].[2004].[1]}), [Measures].[Amount])\n  SET [__cols] AS Hierarchize(Filter([Time].[Years].Members, Count(Intersect(Descendants([Time].CurrentMember, [Time].[Months]), {[Time].[2003].[1], [Time].[2004].[1]})) > 0))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Time].[__ct]}, {[Measures].[Average]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Monthly sales]",
         "WITH\n  MEMBER [Measures].[__Amount] AS Aggregate(Intersect(Descendants([Time].CurrentMember, [Time].[Months]), {[Time].[2003].[1], [Time].[2004].[1]}), [Measures].[Amount])\nSELECT\n  NON EMPTY CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[__Amount]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Monthly sales]"
       ]
+    },
+    {
+      "name": "top 2 countries ranked by the only year across (CWBA-409)",
+      "spec": {
+        "version": 1,
+        "kind": "analysis",
+        "title": "t",
+        "catalog": "Totals",
+        "cube": "Sales",
+        "rows": [
+          {
+            "level": "[Markets].[Territory]",
+            "hierarchy": "[Markets]",
+            "caption": "Territory",
+            "showSubtotals": true
+          },
+          {
+            "level": "[Markets].[Country]",
+            "hierarchy": "[Markets]",
+            "caption": "Country"
+          }
+        ],
+        "columns": [
+          {
+            "level": "[Time].[Years]",
+            "hierarchy": "[Time]",
+            "caption": "Years"
+          }
+        ],
+        "measures": [
+          {
+            "id": "Amount",
+            "kind": "base",
+            "base": "[Measures].[Amount]",
+            "caption": "Amount"
+          },
+          {
+            "id": "Average",
+            "kind": "base",
+            "base": "[Measures].[Average]",
+            "caption": "Average"
+          },
+          {
+            "id": "Buyers",
+            "kind": "base",
+            "base": "[Measures].[Buyers]",
+            "caption": "Buyers"
+          },
+          {
+            "id": "Margin",
+            "kind": "base",
+            "base": "[Measures].[Margin]",
+            "caption": "Margin"
+          },
+          {
+            "id": "calc",
+            "kind": "calc",
+            "caption": "Calc",
+            "expression": "([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]"
+          }
+        ],
+        "filters": [
+          {
+            "id": "t",
+            "kind": "topN",
+            "mode": "top",
+            "count": 2,
+            "measure": "[Measures].[Amount]",
+            "level": "[Markets].[Country]",
+            "hierarchy": "[Markets]",
+            "caption": "t"
+          },
+          {
+            "id": "y",
+            "kind": "members",
+            "mode": "include",
+            "level": "[Time].[Years]",
+            "hierarchy": "[Time]",
+            "caption": "y",
+            "members": [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004"
+              }
+            ]
+          }
+        ],
+        "view": "table",
+        "options": {
+          "showEmpty": false,
+          "grandTotalRows": true,
+          "grandTotalCols": true,
+          "legend": "top",
+          "dataLabels": false,
+          "palette": "studio",
+          "emptyCellText": "-",
+          "autoRefresh": true
+        }
+      },
+      "rows": {
+        "EMEA total": "{[Markets].[EMEA].[France], [Markets].[EMEA].[Italy]}",
+        "Grand total": "{[Markets].[EMEA].[France], [Markets].[EMEA].[Italy]}"
+      },
+      "cols": {
+        "2004": "{[Time].[2004]}",
+        "Total": "{[Time].[2004]}"
+      },
+      "results": [
+        {
+          "columns": [
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[EMEA].[France]",
+                "c": "France",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "France"
+              }
+            ],
+            [
+              {
+                "u": "[Markets].[EMEA].[Italy]",
+                "c": "Italy",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "Italy"
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                300.0,
+                "300"
+              ],
+              [
+                300.0,
+                "300.00"
+              ],
+              [
+                1.0,
+                "1"
+              ],
+              [
+                0.5,
+                "50.0%"
+              ],
+              [
+                0.5,
+                "1"
+              ]
+            ],
+            [
+              [
+                500.0,
+                "500"
+              ],
+              [
+                500.0,
+                "500.00"
+              ],
+              [
+                1.0,
+                "1"
+              ],
+              [
+                0.8,
+                "80.0%"
+              ],
+              [
+                0.8,
+                "1"
+              ]
+            ]
+          ]
+        },
+        {
+          "columns": [
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[EMEA]",
+                "c": "EMEA",
+                "l": "[Markets].[Territory]",
+                "h": "[Markets]",
+                "d": 1,
+                "k": true,
+                "key": "EMEA"
+              },
+              {
+                "u": "[Product].[__rt]",
+                "c": "__rt",
+                "l": "[Product].[(All)]",
+                "h": "[Product]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                800.0,
+                "800"
+              ],
+              [
+                400.0,
+                "400.00"
+              ],
+              [
+                2.0,
+                "2"
+              ],
+              [
+                0.6875,
+                "68.8%"
+              ],
+              [
+                0.6875,
+                "1"
+              ],
+              [
+                800.0,
+                "800"
+              ],
+              [
+                400.0,
+                "400.00"
+              ],
+              [
+                2.0,
+                "2"
+              ],
+              [
+                0.6875,
+                "68.8%"
+              ],
+              [
+                0.6875,
+                "1"
+              ]
+            ]
+          ]
+        },
+        {
+          "columns": [
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[__rt]",
+                "c": "__rt",
+                "l": "[Markets].[(All)]",
+                "h": "[Markets]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                800.0,
+                "800"
+              ],
+              [
+                400.0,
+                "400.00"
+              ],
+              [
+                2.0,
+                "2"
+              ],
+              [
+                0.6875,
+                "68.8%"
+              ],
+              [
+                0.6875,
+                "1"
+              ],
+              [
+                800.0,
+                "800"
+              ],
+              [
+                400.0,
+                "400.00"
+              ],
+              [
+                2.0,
+                "2"
+              ],
+              [
+                0.6875,
+                "68.8%"
+              ],
+              [
+                0.6875,
+                "1"
+              ]
+            ]
+          ]
+        },
+        {
+          "columns": [
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[EMEA].[France]",
+                "c": "France",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "France"
+              }
+            ],
+            [
+              {
+                "u": "[Markets].[EMEA].[Italy]",
+                "c": "Italy",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "Italy"
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                300.0,
+                "300"
+              ],
+              [
+                300.0,
+                "300.00"
+              ],
+              [
+                1.0,
+                "1"
+              ],
+              [
+                0.5,
+                "50.0%"
+              ],
+              [
+                0.5,
+                "1"
+              ]
+            ],
+            [
+              [
+                500.0,
+                "500"
+              ],
+              [
+                500.0,
+                "500.00"
+              ],
+              [
+                1.0,
+                "1"
+              ],
+              [
+                0.8,
+                "80.0%"
+              ],
+              [
+                0.8,
+                "1"
+              ]
+            ]
+          ]
+        }
+      ],
+      "truth": {
+        "EMEA total|2004|Amount": 800.0,
+        "EMEA total|2004|Average": 400.0,
+        "EMEA total|2004|Buyers": 2.0,
+        "EMEA total|2004|Margin": 0.6875,
+        "EMEA total|Total|Amount": 800.0,
+        "EMEA total|Total|Average": 400.0,
+        "EMEA total|Total|Buyers": 2.0,
+        "EMEA total|Total|Margin": 0.6875,
+        "Grand total|2004|Amount": 800.0,
+        "Grand total|2004|Average": 400.0,
+        "Grand total|2004|Buyers": 2.0,
+        "Grand total|2004|Margin": 0.6875,
+        "Grand total|Total|Amount": 800.0,
+        "Grand total|Total|Average": 400.0,
+        "Grand total|Total|Buyers": 2.0,
+        "Grand total|Total|Margin": 0.6875
+      },
+      "queries": [
+        "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))) ON ROWS\nFROM [Sales]",
+        "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount])))\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]",
+        "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]",
+        "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))) ON ROWS\nFROM [Sales]"
+      ]
+    },
+    {
+      "name": "the top territory by the countries chosen (CWBA-409)",
+      "spec": {
+        "version": 1,
+        "kind": "analysis",
+        "title": "t",
+        "catalog": "Totals",
+        "cube": "Sales",
+        "rows": [
+          {
+            "level": "[Markets].[Territory]",
+            "hierarchy": "[Markets]",
+            "caption": "Territory",
+            "showSubtotals": true
+          },
+          {
+            "level": "[Markets].[Country]",
+            "hierarchy": "[Markets]",
+            "caption": "Country"
+          }
+        ],
+        "columns": [
+          {
+            "level": "[Time].[Years]",
+            "hierarchy": "[Time]",
+            "caption": "Years"
+          }
+        ],
+        "measures": [
+          {
+            "id": "Amount",
+            "kind": "base",
+            "base": "[Measures].[Amount]",
+            "caption": "Amount"
+          },
+          {
+            "id": "Average",
+            "kind": "base",
+            "base": "[Measures].[Average]",
+            "caption": "Average"
+          },
+          {
+            "id": "Buyers",
+            "kind": "base",
+            "base": "[Measures].[Buyers]",
+            "caption": "Buyers"
+          },
+          {
+            "id": "Margin",
+            "kind": "base",
+            "base": "[Measures].[Margin]",
+            "caption": "Margin"
+          },
+          {
+            "id": "calc",
+            "kind": "calc",
+            "caption": "Calc",
+            "expression": "([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]"
+          }
+        ],
+        "filters": [
+          {
+            "id": "t",
+            "kind": "topN",
+            "mode": "top",
+            "count": 1,
+            "measure": "[Measures].[Amount]",
+            "level": "[Markets].[Territory]",
+            "hierarchy": "[Markets]",
+            "caption": "t"
+          },
+          {
+            "id": "c",
+            "kind": "members",
+            "mode": "include",
+            "level": "[Markets].[Country]",
+            "hierarchy": "[Markets]",
+            "caption": "c",
+            "members": [
+              {
+                "u": "[Markets].[EMEA].[Spain]",
+                "c": "Spain"
+              },
+              {
+                "u": "[Markets].[NA].[USA]",
+                "c": "USA"
+              },
+              {
+                "u": "[Markets].[NA].[Canada]",
+                "c": "Canada"
+              }
+            ]
+          },
+          {
+            "id": "y",
+            "kind": "members",
+            "mode": "include",
+            "level": "[Time].[Years]",
+            "hierarchy": "[Time]",
+            "caption": "y",
+            "members": [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004"
+              }
+            ]
+          }
+        ],
+        "view": "table",
+        "options": {
+          "showEmpty": false,
+          "grandTotalRows": true,
+          "grandTotalCols": true,
+          "legend": "top",
+          "dataLabels": false,
+          "palette": "studio",
+          "emptyCellText": "-",
+          "autoRefresh": true
+        }
+      },
+      "rows": {
+        "NA total": "{[Markets].[NA].[USA], [Markets].[NA].[Canada]}",
+        "Grand total": "{[Markets].[NA].[USA], [Markets].[NA].[Canada]}"
+      },
+      "cols": {
+        "2004": "{[Time].[2004]}",
+        "Total": "{[Time].[2004]}"
+      },
+      "results": [
+        {
+          "columns": [
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[NA].[Canada]",
+                "c": "Canada",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "Canada"
+              }
+            ],
+            [
+              {
+                "u": "[Markets].[NA].[USA]",
+                "c": "USA",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "USA"
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                60.0,
+                "60"
+              ],
+              [
+                60.0,
+                "60.00"
+              ],
+              [
+                1.0,
+                "1"
+              ],
+              [
+                0.5,
+                "50.0%"
+              ],
+              [
+                0.5,
+                "1"
+              ]
+            ],
+            [
+              [
+                100.0,
+                "100"
+              ],
+              [
+                50.0,
+                "50.00"
+              ],
+              [
+                2.0,
+                "2"
+              ],
+              [
+                0.65,
+                "65.0%"
+              ],
+              [
+                0.65,
+                "1"
+              ]
+            ]
+          ]
+        },
+        {
+          "columns": [
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[NA]",
+                "c": "NA",
+                "l": "[Markets].[Territory]",
+                "h": "[Markets]",
+                "d": 1,
+                "k": true,
+                "key": "NA"
+              },
+              {
+                "u": "[Product].[__rt]",
+                "c": "__rt",
+                "l": "[Product].[(All)]",
+                "h": "[Product]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                160.0,
+                "160"
+              ],
+              [
+                53.333333333333336,
+                "53.33"
+              ],
+              [
+                3.0,
+                "3"
+              ],
+              [
+                0.59375,
+                "59.4%"
+              ],
+              [
+                0.59375,
+                "1"
+              ],
+              [
+                160.0,
+                "160"
+              ],
+              [
+                53.333333333333336,
+                "53.33"
+              ],
+              [
+                3.0,
+                "3"
+              ],
+              [
+                0.59375,
+                "59.4%"
+              ],
+              [
+                0.59375,
+                "1"
+              ]
+            ]
+          ]
+        },
+        {
+          "columns": [
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[2004]",
+                "c": "2004",
+                "l": "[Time].[Years]",
+                "h": "[Time]",
+                "d": 1,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[__rt]",
+                "c": "__rt",
+                "l": "[Markets].[(All)]",
+                "h": "[Markets]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                160.0,
+                "160"
+              ],
+              [
+                53.333333333333336,
+                "53.33"
+              ],
+              [
+                3.0,
+                "3"
+              ],
+              [
+                0.59375,
+                "59.4%"
+              ],
+              [
+                0.59375,
+                "1"
+              ],
+              [
+                160.0,
+                "160"
+              ],
+              [
+                53.333333333333336,
+                "53.33"
+              ],
+              [
+                3.0,
+                "3"
+              ],
+              [
+                0.59375,
+                "59.4%"
+              ],
+              [
+                0.59375,
+                "1"
+              ]
+            ]
+          ]
+        },
+        {
+          "columns": [
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Time].[__ct]",
+                "c": "__ct",
+                "l": "[Time].[(All)]",
+                "h": "[Time]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[NA].[Canada]",
+                "c": "Canada",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "Canada"
+              }
+            ],
+            [
+              {
+                "u": "[Markets].[NA].[USA]",
+                "c": "USA",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "USA"
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                60.0,
+                "60"
+              ],
+              [
+                60.0,
+                "60.00"
+              ],
+              [
+                1.0,
+                "1"
+              ],
+              [
+                0.5,
+                "50.0%"
+              ],
+              [
+                0.5,
+                "1"
+              ]
+            ],
+            [
+              [
+                100.0,
+                "100"
+              ],
+              [
+                50.0,
+                "50.00"
+              ],
+              [
+                2.0,
+                "2"
+              ],
+              [
+                0.65,
+                "65.0%"
+              ],
+              [
+                0.65,
+                "1"
+              ]
+            ]
+          ]
+        }
+      ],
+      "truth": {
+        "NA total|2004|Amount": 160.0,
+        "NA total|2004|Average": 53.333333333333336,
+        "NA total|2004|Buyers": 3.0,
+        "NA total|2004|Margin": 0.59375,
+        "NA total|Total|Amount": 160.0,
+        "NA total|Total|Average": 53.333333333333336,
+        "NA total|Total|Buyers": 3.0,
+        "NA total|Total|Margin": 0.59375,
+        "Grand total|2004|Amount": 160.0,
+        "Grand total|2004|Average": 53.333333333333336,
+        "Grand total|2004|Buyers": 3.0,
+        "Grand total|2004|Margin": 0.59375,
+        "Grand total|Total|Amount": 160.0,
+        "Grand total|Total|Average": 53.333333333333336,
+        "Grand total|Total|Buyers": 3.0,
+        "Grand total|Total|Margin": 0.59375
+      },
+      "queries": [
+        "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))) ON ROWS\nFROM [Sales]",
+        "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country])))\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]",
+        "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]",
+        "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))) ON ROWS\nFROM [Sales]"
+      ]
+    },
+    {
+      "name": "the same on a cube with no hierarchy to spare (CWBA-409)",
+      "spec": {
+        "version": 1,
+        "kind": "analysis",
+        "title": "t",
+        "catalog": "Totals",
+        "cube": "Calendar sales",
+        "rows": [
+          {
+            "level": "[Markets].[Territory]",
+            "hierarchy": "[Markets]",
+            "caption": "Territory"
+          },
+          {
+            "level": "[Markets].[Country]",
+            "hierarchy": "[Markets]",
+            "caption": "Country"
+          }
+        ],
+        "columns": [
+          {
+            "level": "[Calendar].[Year]",
+            "hierarchy": "[Calendar]",
+            "caption": "Year"
+          }
+        ],
+        "measures": [
+          {
+            "id": "Amount",
+            "kind": "base",
+            "base": "[Measures].[Amount]",
+            "caption": "Amount"
+          },
+          {
+            "id": "Average",
+            "kind": "base",
+            "base": "[Measures].[Average]",
+            "caption": "Average"
+          },
+          {
+            "id": "Buyers",
+            "kind": "base",
+            "base": "[Measures].[Buyers]",
+            "caption": "Buyers"
+          },
+          {
+            "id": "Margin",
+            "kind": "base",
+            "base": "[Measures].[Margin]",
+            "caption": "Margin"
+          },
+          {
+            "id": "calc",
+            "kind": "calc",
+            "caption": "Calc",
+            "expression": "([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]"
+          }
+        ],
+        "filters": [
+          {
+            "id": "t",
+            "kind": "topN",
+            "mode": "top",
+            "count": 1,
+            "measure": "[Measures].[Amount]",
+            "level": "[Markets].[Territory]",
+            "hierarchy": "[Markets]",
+            "caption": "t"
+          },
+          {
+            "id": "c",
+            "kind": "members",
+            "mode": "include",
+            "level": "[Markets].[Country]",
+            "hierarchy": "[Markets]",
+            "caption": "c",
+            "members": [
+              {
+                "u": "[Markets].[EMEA].[Spain]",
+                "c": "Spain"
+              },
+              {
+                "u": "[Markets].[NA].[USA]",
+                "c": "USA"
+              },
+              {
+                "u": "[Markets].[NA].[Canada]",
+                "c": "Canada"
+              }
+            ]
+          },
+          {
+            "id": "y",
+            "kind": "members",
+            "mode": "include",
+            "level": "[Calendar].[Year]",
+            "hierarchy": "[Calendar]",
+            "caption": "Year",
+            "members": [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004"
+              }
+            ]
+          }
+        ],
+        "view": "table",
+        "options": {
+          "showEmpty": false,
+          "grandTotalRows": true,
+          "grandTotalCols": true,
+          "legend": "top",
+          "dataLabels": false,
+          "palette": "studio",
+          "emptyCellText": "-",
+          "autoRefresh": true
+        }
+      },
+      "rows": {
+        "Grand total": "{[Markets].[NA].[USA], [Markets].[NA].[Canada]}"
+      },
+      "cols": {
+        "2004": "{[Calendar].[2004]}",
+        "Total": "{[Calendar].[2004]}"
+      },
+      "results": [
+        {
+          "columns": [
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[NA].[Canada]",
+                "c": "Canada",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "Canada"
+              }
+            ],
+            [
+              {
+                "u": "[Markets].[NA].[USA]",
+                "c": "USA",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "USA"
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                60.0,
+                "60"
+              ],
+              [
+                60.0,
+                "60.00"
+              ],
+              [
+                1.0,
+                "1"
+              ],
+              [
+                0.5,
+                "50.0%"
+              ],
+              [
+                0.5,
+                "1"
+              ]
+            ],
+            [
+              [
+                100.0,
+                "100"
+              ],
+              [
+                50.0,
+                "50.00"
+              ],
+              [
+                2.0,
+                "2"
+              ],
+              [
+                0.65,
+                "65.0%"
+              ],
+              [
+                0.65,
+                "1"
+              ]
+            ]
+          ]
+        },
+        {
+          "columns": [
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[2004]",
+                "c": "2004",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false,
+                "key": "2004"
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[__rt]",
+                "c": "__rt",
+                "l": "[Markets].[(All)]",
+                "h": "[Markets]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                160.0,
+                "160"
+              ],
+              [
+                53.333333333333336,
+                "53.33"
+              ],
+              [
+                3.0,
+                "3"
+              ],
+              [
+                0.59375,
+                "59.4%"
+              ],
+              [
+                0.59375,
+                "1"
+              ],
+              [
+                160.0,
+                "160"
+              ],
+              [
+                53.333333333333336,
+                "53.33"
+              ],
+              [
+                3.0,
+                "3"
+              ],
+              [
+                0.59375,
+                "59.4%"
+              ],
+              [
+                0.59375,
+                "1"
+              ]
+            ]
+          ]
+        },
+        {
+          "columns": [
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Amount]",
+                "c": "Amount",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Average]",
+                "c": "Average",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Buyers]",
+                "c": "Buyers",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[Margin]",
+                "c": "Margin",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ],
+            [
+              {
+                "u": "[Calendar].[__ct]",
+                "c": "__ct",
+                "l": "[Calendar].[Year]",
+                "h": "[Calendar]",
+                "d": 0,
+                "k": false
+              },
+              {
+                "u": "[Measures].[__calc]",
+                "c": "__calc",
+                "l": "[Measures].[MeasuresLevel]",
+                "h": "[Measures]",
+                "d": 0,
+                "k": false
+              }
+            ]
+          ],
+          "rows": [
+            [
+              {
+                "u": "[Markets].[NA].[Canada]",
+                "c": "Canada",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "Canada"
+              }
+            ],
+            [
+              {
+                "u": "[Markets].[NA].[USA]",
+                "c": "USA",
+                "l": "[Markets].[Country]",
+                "h": "[Markets]",
+                "d": 2,
+                "k": false,
+                "key": "USA"
+              }
+            ]
+          ],
+          "cells": [
+            [
+              [
+                60.0,
+                "60"
+              ],
+              [
+                60.0,
+                "60.00"
+              ],
+              [
+                1.0,
+                "1"
+              ],
+              [
+                0.5,
+                "50.0%"
+              ],
+              [
+                0.5,
+                "1"
+              ]
+            ],
+            [
+              [
+                100.0,
+                "100"
+              ],
+              [
+                50.0,
+                "50.00"
+              ],
+              [
+                2.0,
+                "2"
+              ],
+              [
+                0.65,
+                "65.0%"
+              ],
+              [
+                0.65,
+                "1"
+              ]
+            ]
+          ]
+        }
+      ],
+      "truth": {
+        "Grand total|2004|Amount": 160.0,
+        "Grand total|2004|Average": 53.333333333333336,
+        "Grand total|2004|Buyers": 3.0,
+        "Grand total|2004|Margin": 0.59375,
+        "Grand total|Total|Amount": 160.0,
+        "Grand total|Total|Average": 53.333333333333336,
+        "Grand total|Total|Buyers": 3.0,
+        "Grand total|Total|Margin": 0.59375
+      },
+      "queries": [
+        "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Calendar].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), Intersect([Calendar].[Year].Members, Descendants({[Calendar].[2004]}, [Calendar].[Year])))), SOLVE_ORDER = -12\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Calendar].[Year].Members, Descendants({[Calendar].[2004]}, [Calendar].[Year]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Calendar].[__f1], [Measures].[Amount])), [Markets].[Country]))) ON ROWS\nFROM [Calendar sales]",
+        "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Calendar].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), Intersect([Calendar].[Year].Members, Descendants({[Calendar].[2004]}, [Calendar].[Year])))), SOLVE_ORDER = -12\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Calendar].[__f1], [Measures].[Amount])), [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Calendar].[Year].Members, Descendants({[Calendar].[2004]}, [Calendar].[Year])))\n  MEMBER [Calendar].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Calendar].[Year].Members, Descendants({[Calendar].[2004]}, [Calendar].[Year]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Calendar].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Calendar sales]",
+        "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Calendar].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), Intersect([Calendar].[Year].Members, Descendants({[Calendar].[2004]}, [Calendar].[Year])))), SOLVE_ORDER = -12\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__cols] AS Hierarchize(Intersect([Calendar].[Year].Members, Descendants({[Calendar].[2004]}, [Calendar].[Year])))\n  MEMBER [Calendar].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Calendar].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Calendar].[__f1], [Measures].[Amount])), [Markets].[Country]))) ON ROWS\nFROM [Calendar sales]"
+      ]
     }
   ]
 }

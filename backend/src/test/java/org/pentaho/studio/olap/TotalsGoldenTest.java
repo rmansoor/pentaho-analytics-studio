@@ -99,9 +99,7 @@ class TotalsGoldenTest {
       if ( !"getConnection".equals( m.getName() ) ) {
         throw new UnsupportedOperationException( m.getName() );
       }
-      String url = "jdbc:mondrian:Jdbc=" + DB + ";JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/totals-cube.xml" ).toURI() + ";"
-        + ( role == null ? "" : "Role=" + role + ";" );
-      return driver.connect( url, new Properties() ).unwrap( OlapConnection.class );
+      return connect( role );
     } );
     return new OlapResource() {
       @Override
@@ -148,6 +146,12 @@ class TotalsGoldenTest {
       Files.writeString( GOLDEN, JSON.writeValueAsString( golden ) + "\n" );
     }
     return tests;
+  }
+
+  private static OlapConnection connect( String role ) throws Exception {
+    String url = "jdbc:mondrian:Jdbc=" + DB + ";JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/totals-cube.xml" ).toURI() + ";"
+      + ( role == null ? "" : "Role=" + role + ";" );
+    return driver.connect( url, new Properties() ).unwrap( OlapConnection.class );
   }
 
   private static JsonNode run( OlapResource olap, String mdx ) throws Exception {
