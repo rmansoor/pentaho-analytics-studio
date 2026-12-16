@@ -13,6 +13,7 @@ analysis shows.
 | Top 5 customers, then only EMEA | the EMEA customers among the overall top 5, so often fewer than 5 | the top 5 customers in EMEA |
 | Top 5 customers, with only 2004 across the columns | the top 5 over all years | the top 5 of 2004 |
 | Sorted by sales, or with a Rank measure, with only 2004 across | the order of all years | the order of 2004 |
+| Top 1 territory, or a sort by sales, in a cube where a hierarchy such as years has no All member | the top territory of each year together, or the order of the first year | the top territory, and the order, for the numbers shown |
 | Two filters on different levels of a field that isn't shown, such as 2003 and January | no data | January 2003 |
 
 Analyses with one filter, or with chosen members only, show the same rows as before, apart from the sorting and rank
