@@ -104,6 +104,12 @@ public class OlapResource {
     }
   }
 
+  /** The cube's description as JSON, for the current user; null when there's no such cube. */
+  public static JsonNode describe( String catalog, String cube ) throws Exception {
+    Map<String, Object> out = new OlapResource().describeCube( catalog, cube );
+    return out == null ? null : Json.MAPPER.valueToTree( out );
+  }
+
   /**
    * The cube's tree as {@code GET cube} answers it, in the current user's session (only what they may see), or null
    * when there's no such cube. Also answers {@code xview.query}'s describe requests (CWBA-151).

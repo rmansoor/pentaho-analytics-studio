@@ -1,0 +1,414 @@
+{
+  "about": "What the browser saved for the analyses of totals-golden.json before CWBA-409 (studio-common 6acb909). SavedAnalysisRunTest runs them as a schedule would.",
+  "exec": {
+    "subtotals on an unfiltered report, with years across": {
+      "mdx": "WITH\n  SET [__rows] AS NonEmpty(Hierarchize([Markets].[Country].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin]})\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf(Sum([__rows], [Measures].[Amount]) = 0, NULL, [Measures].[Amount] / Sum([__rows], [Measures].[Amount])), FORMAT_STRING = \"0.00%\"\n  SET [__ranked_rank] AS Order([__rows], [Measures].[Amount], BDESC)\n  MEMBER [Measures].[__rank] AS IIf(IsEmpty([Measures].[Amount]), NULL, Rank([Markets].CurrentMember, [__ranked_rank])), FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__rank], [Measures].[__prev]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf([Measures].[Amount] = 0, NULL, 1), FORMAT_STRING = \"0.00%\"\n  MEMBER [Measures].[__rank] AS 1, FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__rank], [Measures].[__prev]}) ON COLUMNS\nFROM [Sales]",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc",
+        "[Measures].[__share]": "Share",
+        "[Measures].[__rank]": "Rank",
+        "[Measures].[__prev]": "Previous"
+      },
+      "filterText": "",
+      "filterParts": [],
+      "params": []
+    },
+    "a filter below the subtotal: only the countries shown count": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:c*/{[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS\nFROM [Sales]\nWHERE {/*@p:c*/{[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}/*@/p*/}",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "c is France, Spain, USA",
+      "filterParts": [
+        {
+          "param": "c",
+          "text": "c is France, Spain, USA"
+        }
+      ],
+      "params": [
+        {
+          "name": "c",
+          "label": "c",
+          "level": "[Markets].[Country]",
+          "hierarchy": "[Markets]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Markets].[EMEA].[France]",
+              "c": "France"
+            },
+            {
+              "u": "[Markets].[EMEA].[Spain]",
+              "c": "Spain"
+            },
+            {
+              "u": "[Markets].[NA].[USA]",
+              "c": "USA"
+            }
+          ]
+        }
+      ]
+    },
+    "three levels, two hierarchies, filters on both axes": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants(/*@p:y*/{[Time].[2004]}/*@/p*/, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:c*/{[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}/*@/p*/, [Markets].[Country]))), Hierarchize(Intersect([Product].[Line].Members, Descendants(/*@p:l*/{[Product].[Cars], [Product].[Planes]}/*@/p*/, [Product].[Line])))) ON ROWS\nFROM [Sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants(/*@p:y*/{[Time].[2004]}/*@/p*/, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({/*@p:c*/{[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}/*@/p*/}, {/*@p:l*/{[Product].[Cars], [Product].[Planes]}/*@/p*/})",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "c is France, Italy, USA; l is Cars, Planes; y is 2004",
+      "filterParts": [
+        {
+          "param": "c",
+          "text": "c is France, Italy, USA"
+        },
+        {
+          "param": "l",
+          "text": "l is Cars, Planes"
+        },
+        {
+          "param": "y",
+          "text": "y is 2004"
+        }
+      ],
+      "params": [
+        {
+          "name": "c",
+          "label": "c",
+          "level": "[Markets].[Country]",
+          "hierarchy": "[Markets]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Markets].[EMEA].[France]",
+              "c": "France"
+            },
+            {
+              "u": "[Markets].[EMEA].[Italy]",
+              "c": "Italy"
+            },
+            {
+              "u": "[Markets].[NA].[USA]",
+              "c": "USA"
+            }
+          ]
+        },
+        {
+          "name": "l",
+          "label": "l",
+          "level": "[Product].[Line]",
+          "hierarchy": "[Product]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Product].[Cars]",
+              "c": "Cars"
+            },
+            {
+              "u": "[Product].[Planes]",
+              "c": "Planes"
+            }
+          ]
+        },
+        {
+          "name": "y",
+          "label": "y",
+          "level": "[Time].[Years]",
+          "hierarchy": "[Time]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Time].[2004]",
+              "c": "2004"
+            }
+          ]
+        }
+      ]
+    },
+    "a top N filter ranked within another filter (2004)": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY Hierarchize(TopCount([Markets].[Country].Members, 2, [Measures].[Amount])) ON ROWS\nFROM [Sales]\nWHERE {/*@p:y*/{[Time].[2004]}/*@/p*/}",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({TopCount([Markets].[Country].Members, 2, [Measures].[Amount])}, {/*@p:y*/{[Time].[2004]}/*@/p*/})",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "Top 2 Country by Amount; y is 2004",
+      "filterParts": [
+        {
+          "text": "Top 2 Country by Amount"
+        },
+        {
+          "param": "y",
+          "text": "y is 2004"
+        }
+      ],
+      "params": [
+        {
+          "name": "y",
+          "label": "y",
+          "level": "[Time].[Years]",
+          "hierarchy": "[Time]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Time].[2004]",
+              "c": "2004"
+            }
+          ]
+        }
+      ]
+    },
+    "a hierarchy without an All member, totalled across and down": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Calendar].[Year].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Calendar sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Calendar].[Year].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS\nFROM [Calendar sales]",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "",
+      "filterParts": [],
+      "params": []
+    },
+    "subtotals per year where years have no All member": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY CrossJoin(Hierarchize([Calendar].[Year].Members), Hierarchize([Markets].[Territory].Members)) ON ROWS\nFROM [Calendar sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS\nFROM [Calendar sales]",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "",
+      "filterParts": [],
+      "params": []
+    },
+    "a role that hides the All member and Canada": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS\nFROM [Sales]",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "",
+      "filterParts": [],
+      "params": []
+    },
+    "top 2 countries ranked by the only year across (CWBA-409)": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants(/*@p:y*/{[Time].[2004]}/*@/p*/, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(TopCount([Markets].[Country].Members, 2, [Measures].[Amount])) ON ROWS\nFROM [Sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants(/*@p:y*/{[Time].[2004]}/*@/p*/, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS\nFROM [Sales]\nWHERE {TopCount([Markets].[Country].Members, 2, [Measures].[Amount])}",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "Top 2 t by Amount; y is 2004",
+      "filterParts": [
+        {
+          "text": "Top 2 t by Amount"
+        },
+        {
+          "param": "y",
+          "text": "y is 2004"
+        }
+      ],
+      "params": [
+        {
+          "name": "y",
+          "label": "y",
+          "level": "[Time].[Years]",
+          "hierarchy": "[Time]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Time].[2004]",
+              "c": "2004"
+            }
+          ]
+        }
+      ]
+    },
+    "the top territory by the countries chosen (CWBA-409)": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants(/*@p:y*/{[Time].[2004]}/*@/p*/, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect(Intersect([Markets].[Country].Members, Descendants(TopCount([Markets].[Territory].Members, 1, [Measures].[Amount]), [Markets].[Country])), Descendants(/*@p:c*/{[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants(/*@p:y*/{[Time].[2004]}/*@/p*/, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS\nFROM [Sales]\nWHERE {Intersect(TopCount([Markets].[Territory].Members, 1, [Measures].[Amount]), /*@p:c*/{[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}/*@/p*/)}",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "Top 1 t by Amount; c is Spain, USA, Canada; y is 2004",
+      "filterParts": [
+        {
+          "text": "Top 1 t by Amount"
+        },
+        {
+          "param": "c",
+          "text": "c is Spain, USA, Canada"
+        },
+        {
+          "param": "y",
+          "text": "y is 2004"
+        }
+      ],
+      "params": [
+        {
+          "name": "c",
+          "label": "c",
+          "level": "[Markets].[Country]",
+          "hierarchy": "[Markets]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Markets].[EMEA].[Spain]",
+              "c": "Spain"
+            },
+            {
+              "u": "[Markets].[NA].[USA]",
+              "c": "USA"
+            },
+            {
+              "u": "[Markets].[NA].[Canada]",
+              "c": "Canada"
+            }
+          ]
+        },
+        {
+          "name": "y",
+          "label": "y",
+          "level": "[Time].[Years]",
+          "hierarchy": "[Time]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Time].[2004]",
+              "c": "2004"
+            }
+          ]
+        }
+      ]
+    },
+    "the same on a cube with no hierarchy to spare (CWBA-409)": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Calendar].[Year].Members, Descendants(/*@p:y*/{[Calendar].[2004]}/*@/p*/, [Calendar].[Year]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect(Intersect([Markets].[Country].Members, Descendants(TopCount([Markets].[Territory].Members, 1, [Measures].[Amount]), [Markets].[Country])), Descendants(/*@p:c*/{[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Calendar sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Calendar].[Year].Members, Descendants(/*@p:y*/{[Calendar].[2004]}/*@/p*/, [Calendar].[Year]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS\nFROM [Calendar sales]\nWHERE {Intersect(TopCount([Markets].[Territory].Members, 1, [Measures].[Amount]), /*@p:c*/{[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}/*@/p*/)}",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "Top 1 t by Amount; c is Spain, USA, Canada; Year is 2004",
+      "filterParts": [
+        {
+          "text": "Top 1 t by Amount"
+        },
+        {
+          "param": "c",
+          "text": "c is Spain, USA, Canada"
+        },
+        {
+          "param": "y",
+          "text": "Year is 2004"
+        }
+      ],
+      "params": [
+        {
+          "name": "c",
+          "label": "c",
+          "level": "[Markets].[Country]",
+          "hierarchy": "[Markets]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Markets].[EMEA].[Spain]",
+              "c": "Spain"
+            },
+            {
+              "u": "[Markets].[NA].[USA]",
+              "c": "USA"
+            },
+            {
+              "u": "[Markets].[NA].[Canada]",
+              "c": "Canada"
+            }
+          ]
+        },
+        {
+          "name": "y",
+          "label": "Year",
+          "level": "[Calendar].[Year]",
+          "hierarchy": "[Calendar]",
+          "mode": "include",
+          "values": [
+            {
+              "u": "[Calendar].[2004]",
+              "c": "2004"
+            }
+          ]
+        }
+      ]
+    },
+    "the top territory, not shown, where years have no All member (CWBA-409)": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY Hierarchize([Product].[Line].Members) ON ROWS\nFROM [Yearly sales]\nWHERE {TopCount([Markets].[Territory].Members, 1, [Measures].[Amount])}",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS\nFROM [Yearly sales]\nWHERE {TopCount([Markets].[Territory].Members, 1, [Measures].[Amount])}",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "Top 1 Territory by Amount",
+      "filterParts": [
+        {
+          "text": "Top 1 Territory by Amount"
+        }
+      ],
+      "params": []
+    },
+    "the top territory down where years have no All member (CWBA-409)": {
+      "mdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(TopCount([Markets].[Territory].Members, 1, [Measures].[Amount]), [Markets].[Country]))) ON ROWS\nFROM [Yearly sales]",
+      "totalsMdx": "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS\nFROM [Yearly sales]\nWHERE {TopCount([Markets].[Territory].Members, 1, [Measures].[Amount])}",
+      "measureCaptions": {
+        "[Measures].[Amount]": "Amount",
+        "[Measures].[Average]": "Average",
+        "[Measures].[Buyers]": "Buyers",
+        "[Measures].[Margin]": "Margin",
+        "[Measures].[__calc]": "Calc"
+      },
+      "filterText": "Top 1 Territory by Amount",
+      "filterParts": [
+        {
+          "text": "Top 1 Territory by Amount"
+        }
+      ],
+      "params": []
+    }
+  }
+}
