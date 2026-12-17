@@ -1,6 +1,7 @@
 package org.pentaho.studio.olap;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.pentaho.studio.common.NoDataAccess;
 import org.pentaho.studio.common.PluginQueries;
 import org.pentaho.studio.util.Json;
 
@@ -25,13 +26,13 @@ public class OlapQueryProvider extends PluginQueries.Provider {
       }
       Object out = new OlapResource().describeCube( catalog, cube );
       if ( out == null ) {
-        throw new SecurityException( "No cube " + cube + " in " + catalog + " that you can open" );
+        throw new NoDataAccess( cube );
       }
       return out;
     }
     try {
       return new OlapResource().runQuery( request );
-    } catch ( Json.BadRequest e ) {
+    } catch ( Json.BadRequest | NoDataAccess e ) {
       throw e;
     } catch ( Exception e ) {
       throw new IllegalStateException( OlapResource.rootMessage( e ), e );

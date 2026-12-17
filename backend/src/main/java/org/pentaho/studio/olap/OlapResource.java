@@ -25,10 +25,15 @@ import org.olap4j.metadata.Level;
 import org.olap4j.metadata.Measure;
 import org.olap4j.metadata.Member;
 import org.olap4j.metadata.Property;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.olap4j.OlapException;
 import org.pentaho.platform.api.engine.IPentahoSession;
 import org.pentaho.platform.engine.core.system.PentahoSessionHolder;
 import org.pentaho.platform.engine.core.system.PentahoSystem;
 import org.pentaho.platform.plugin.action.olap.IOlapService;
+import org.pentaho.platform.plugin.action.olap.IOlapServiceException;
+import org.pentaho.studio.common.NoDataAccess;
 import org.pentaho.studio.util.Json;
 
 import java.util.ArrayList;
@@ -60,6 +65,43 @@ public class OlapResource {
 
   protected IPentahoSession session() {
     return PentahoSessionHolder.getSession();
+  }
+
+  /**
+   * A connection to {@code catalog} as the current user. The service tells a catalog without access from one that isn't
+   * there; the user gets the same answer for both (CWBA-472).
+   */
+  public OlapConnection connect( String catalog ) throws Exception {
+    try {
+      return olap().getConnection( catalog, session() );
+    } catch ( IOlapServiceException e ) {
+      if ( isListed( catalog, e ) ) {
+        throw e;
+      }
+      LOG.info( "Catalog " + catalog + " isn't there, or isn't open to the user: " + e.getMessage() );
+      throw new NoDataAccess( catalog );
+    }
+  }
+
+  /** Whether the catalog is there for the user, so that {@code e} is another failure. */
+  private boolean isListed( String catalog, IOlapServiceException e ) {
+    // the service asks for the folder's permissions; those of the data source itself show when Mondrian reads its schema
+    if ( e.getReason() == IOlapServiceException.Reason.ACCESS_DENIED || rootMessage( e ).contains( "Virtual file is not readable" ) ) {
+      return false;
+    }
+    try {
+      return olap().getCatalogNames( session() ).contains( catalog );
+    } catch ( RuntimeException unknown ) {
+      return true;
+    }
+  }
+
+  private static final Pattern NO_CUBE = Pattern.compile( "MDX cube '(.+)' not found" );
+
+  /** {@code e}, or the answer for a cube the query names that isn't there or is hidden from the user's role. */
+  public static Exception orNoAccess( Exception e ) {
+    Matcher m = NO_CUBE.matcher( rootMessage( e ) );
+    return m.find() ? new NoDataAccess( m.group( 1 ) ) : e;
   }
 
   /** Lists every cube the current user can see: [{catalog, schema, cube, caption}]. */
@@ -97,7 +139,12 @@ public class OlapResource {
     }
     try {
       Map<String, Object> out = describeCube( catalog, cubeName );
-      return out == null ? Json.error( 404, "Cube not found: " + cubeName ) : Json.ok( out );
+      if ( out == null ) {
+        throw new NoDataAccess( cubeName );
+      }
+      return Json.ok( out );
+    } catch ( NoDataAccess e ) {
+      return Json.error( 403, e.getMessage() );
     } catch ( Exception e ) {
       LOG.error( "cube metadata failed", e );
       return Json.error( 500, e.getMessage() );
@@ -115,7 +162,7 @@ public class OlapResource {
    * when there's no such cube. Also answers {@code xview.query}'s describe requests (CWBA-151).
    */
   Map<String, Object> describeCube( String catalog, String cubeName ) throws Exception {
-    try ( OlapConnection con = olap().getConnection( catalog, session() ) ) {
+    try ( OlapConnection con = connect( catalog ) ) {
       Cube cube = findCube( con, cubeName );
       if ( cube == null ) {
         return null;
@@ -209,10 +256,10 @@ public class OlapResource {
       return Json.error( 400, "catalog, cube and level are required" );
     }
     int max = limit == null || limit <= 0 ? 1000 : Math.min( limit, MAX_MEMBERS );
-    try ( OlapConnection con = olap().getConnection( catalog, session() ) ) {
+    try ( OlapConnection con = connect( catalog ) ) {
       Cube cube = findCube( con, cubeName );
       if ( cube == null ) {
-        return Json.error( 404, "Cube not found: " + cubeName );
+        throw new NoDataAccess( cubeName );
       }
       Level level = findLevel( cube, levelUniqueName );
       if ( level == null ) {
@@ -236,6 +283,8 @@ public class OlapResource {
       res.put( "total", total );
       res.put( "truncated", total > out.size() );
       return Json.ok( res );
+    } catch ( NoDataAccess e ) {
+      return Json.error( 403, e.getMessage() );
     } catch ( Exception e ) {
       LOG.error( "members failed", e );
       return Json.error( 500, e.getMessage() );
@@ -255,6 +304,8 @@ public class OlapResource {
       return Json.ok( runQuery( Json.parse( body ) ) );
     } catch ( Json.BadRequest e ) {
       return Json.error( 400, e.getMessage() );
+    } catch ( NoDataAccess e ) {
+      return Json.error( 403, e.getMessage() );
     } catch ( Exception e ) {
       LOG.warn( "MDX query failed: " + e.getMessage() );
       return Json.error( 500, rootMessage( e ) );
@@ -280,12 +331,14 @@ public class OlapResource {
   private static final ColdCubeRetry RETRY = new ColdCubeRetry( ColdCubeRetry.DELAYS_MS, Thread::sleep, OlapResource::isTransient );
 
   private Map<String, Object> execute( String catalog, String mdx, long start ) throws Exception {
-    try ( OlapConnection con = olap().getConnection( catalog, session() );
+    try ( OlapConnection con = connect( catalog );
           OlapStatement st = con.createStatement() ) {
       CellSet cs = st.executeOlapQuery( mdx );
       Map<String, Object> out = cellSetToJson( cs );
       out.put( "elapsedMs", System.currentTimeMillis() - start );
       return out;
+    } catch ( OlapException e ) {
+      throw orNoAccess( e );
     }
   }
 
@@ -328,7 +381,7 @@ public class OlapResource {
         }
         fields.add( name );
       }
-      try ( OlapConnection con = olap().getConnection( catalog, session() );
+      try ( OlapConnection con = connect( catalog );
             OlapStatement st = con.createStatement() ) {
         // Always run as a plain query first: that refuses a RETURN or anything else the text tries to add, and says
         // which cell it is. The rows are then listed for a query the role sees in full.
@@ -372,7 +425,12 @@ public class OlapResource {
       return Json.error( 403, e.getMessage() );
     } catch ( Json.BadRequest e ) {
       return Json.error( 400, e.getMessage() );
+    } catch ( NoDataAccess e ) {
+      return Json.error( 403, e.getMessage() );
     } catch ( Exception e ) {
+      if ( orNoAccess( e ) instanceof NoDataAccess refused ) {
+        return Json.error( 403, refused.getMessage() );
+      }
       LOG.warn( "drill-through failed: " + e.getMessage() );
       return Json.error( 500, rootMessage( e ) );
     }
