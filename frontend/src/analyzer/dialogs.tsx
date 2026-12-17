@@ -447,6 +447,8 @@ export function DrillThroughDialog({ open, onClose, catalog, drill, measureCapti
   const differs = !!p?.mdx && !leftOut && !sameNumber(p.value, drill?.value);
   const mdx = p?.mdx && (!leftOut || agreed === drill) ? p.mdx : null;
   const q = useQuery({ queryKey: ['drill', catalog, mdx], queryFn: () => olapApi.drillThrough(catalog, mdx!, 500), enabled: open && !!mdx, retry: false });
+  // the server's reason why the rows don't add up; it replaces the messages that only say that they don't
+  const why = (q.data as { note?: string } | undefined)?.note;
   const csv = () => {
     if (!q.data) return;
     const esc = (v: unknown) => (v === null || v === undefined ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
@@ -467,14 +469,15 @@ export function DrillThroughDialog({ open, onClose, catalog, drill, measureCapti
           {!mdx && <Button className="mt-2" onClick={() => setAgreed(drill)}>Show rows without this filter</Button>}
         </div>
       )}
-      {differs && (
+      {why && <div role="alert" className="mb-2 rounded-md border border-line bg-sunken p-3 text-sm text-ink">{why}</div>}
+      {differs && !q.isLoading && !why && (
         <div role="alert" className="mb-2 rounded-md border border-line bg-sunken p-3 text-sm text-ink">
           These rows make {number(p?.value)}, not the {number(drill?.value)} you clicked, so they may not be the ones behind it. Refresh the analysis and try again.
         </div>
       )}
       {q.data && (
         <>
-          <div className="mb-2 text-xs text-ink-soft">{q.data.rows.length.toLocaleString()} rows{q.data.truncated ? ' (first 500 shown)' : ''}{note ? ` · ${note}` : ''}</div>
+          <div className="mb-2 text-xs text-ink-soft">{q.data.rows.length.toLocaleString()} rows{q.data.truncated ? ' (first 500 shown)' : ''}{note && !why ? ` · ${note}` : ''}</div>
           <div className="max-h-[55vh] overflow-auto rounded-md border border-line">
             <table className="pivot w-full text-xs">
               <thead><tr>{q.data.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>

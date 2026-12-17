@@ -60,6 +60,39 @@ it('names a filter it can’t apply, and asks for no rows until the viewer agree
   expect(alert()).toContain('Top 2000 Customer by Sales');
 });
 
+const WHY = "Only the rows your role may see are listed, so they don't add up to the number.";
+const alerts = () => [...document.querySelectorAll('[role=alert]')].map((x) => x.textContent);
+
+it('shows the server’s reason above the rows', async () => {
+  api.drillThrough.mockResolvedValue({ columns: ['Sales'], rows: [[700]], truncated: false, note: WHY });
+  const text = await show(drill(plain, 700));
+  expect(alerts()).toEqual([WHY]);
+  expect(text()).toContain('1 rows');
+});
+
+it('says only once that the rows don’t add up', async () => {
+  api.drillThrough.mockResolvedValue({ columns: ['Sales'], rows: [[700]], truncated: false, note: WHY });
+  const text = await show({ ...drill(plain, 740), note: "this number isn't a sum, so the rows don't add up to it" });
+  expect(alerts()).toEqual([WHY]);
+  expect(text()).not.toContain("isn't a sum");
+});
+
+it('says when the number isn’t a sum', async () => {
+  const text = await show({ ...drill(plain, 700), note: "this number isn't a sum, so the rows don't add up to it" });
+  expect(alerts()).toEqual([]);
+  expect(text()).toContain("isn't a sum");
+});
+
+it('keeps naming a filter it couldn’t apply beside the server’s reason', async () => {
+  api.drillThrough.mockResolvedValue({ columns: ['Sales'], rows: [[700]], truncated: false, note: WHY });
+  await show(drill(ranked, 700));
+  await act(async () => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Show rows without this filter')!.click());
+  for (let i = 0; i < 5; i++) await act(async () => void (await new Promise((r) => setTimeout(r, 5))));
+  expect(alerts()).toHaveLength(2);
+  expect(alerts()[0]).toContain('Top 2000 Customer by Sales');
+  expect(alerts()[1]).toBe(WHY);
+});
+
 it('asks for nothing when the filters leave no rows', async () => {
   api.query.mockResolvedValue({ columns: [], rows: [], cells: [] });
   const text = await show(drill(ranked, 0));

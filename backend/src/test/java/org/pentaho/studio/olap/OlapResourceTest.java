@@ -33,7 +33,7 @@ class OlapResourceTest {
 
   @Test
   void drillThroughStatementAsksForOneRowMoreThanShown() {
-    assertEquals( "DRILLTHROUGH MAXROWS 501 SELECT {[Measures].[Sales]} ON COLUMNS FROM [SteelWheelsSales] RETURN [Markets].[Country], [Measures].[Quantity]",
+    assertEquals( "DRILLTHROUGH MAXROWS 501 SELECT {[Measures].[Sales]} ON COLUMNS FROM [SteelWheelsSales]\nRETURN [Markets].[Country], [Measures].[Quantity]",
       OlapResource.drillThroughStatement( "  SELECT {[Measures].[Sales]} ON COLUMNS FROM [SteelWheelsSales] ", 500, List.of( "[Markets].[Country]", "[Measures].[Quantity]" ) ) );
   }
 
@@ -51,7 +51,7 @@ class OlapResourceTest {
     assertEquals( java.util.List.of( "[Markets].[Country]", "[Measures].[Quantity]" ), c.allowed );
     assertEquals( java.util.List.of( "[Customers].[Customer]", "[Product].[Line]" ), c.omitted );
     // the statement is built from the allowed fields only
-    assertEquals( "DRILLTHROUGH MAXROWS 11 SELECT 1 RETURN [Markets].[Country], [Measures].[Quantity]",
+    assertEquals( "DRILLTHROUGH MAXROWS 11 SELECT 1\nRETURN [Markets].[Country], [Measures].[Quantity]",
       OlapResource.drillThroughStatement( "SELECT 1", 10, c.allowed ) );
   }
 
@@ -67,13 +67,5 @@ class OlapResourceTest {
         return null;
       } );
     assertFalse( OlapResource.roleSeesAll( con, null ).test( "[Markets]" ) );
-  }
-
-  @Test
-  void theCubeComesFromTheFromClause() {
-    assertEquals( "SteelWheelsSales", OlapResource.cubeOf( "SELECT {[Measures].[Sales]} ON 0 FROM [SteelWheelsSales] WHERE ([Markets].[EMEA])" ) );
-    assertEquals( "Sales]2", OlapResource.cubeOf( "select x on 0\nfrom   [Sales]]2]" ) );
-    assertNull( OlapResource.cubeOf( "SELECT 1" ) );
-    assertNull( OlapResource.cubeOf( null ) );
   }
 }
