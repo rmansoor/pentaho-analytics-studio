@@ -225,6 +225,11 @@ class DetailsGoldenTest {
       protected OlapConnection connect( String catalog ) throws Exception {
         return DetailsGoldenTest.connect( role );
       }
+
+      @Override
+      protected JsonNode describe( String catalog, String cube ) throws Exception {
+        return JSON.valueToTree( TotalsGoldenTest.resource( role ).describeCube( catalog, cube ) );
+      }
     };
   }
 

@@ -206,7 +206,8 @@ public class AnalysisExecutor {
       if ( !f.path( "measures" ).isArray() || f.path( "measures" ).isEmpty() || !SavedAnalysis.hasWholeTable( f, exec ) ) {
         return null;
       }
-      JsonNode cube = describe( Json.text( f, "catalog", "" ), Json.text( f, "cube", "" ) );
+      PivotBuilder.Result data = result( cs );
+      JsonNode cube = PivotBuilder.fits( f, data ) ? describe( Json.text( f, "catalog", "" ), Json.text( f, "cube", "" ) ) : null;
       if ( cube == null ) {
         return null;
       }
@@ -214,8 +215,8 @@ public class AnalysisExecutor {
       for ( JsonNode q : exec.path( "totals" ) ) {
         totals.add( answer( con, params.applyMdx( Json.text( q, "mdx", null ), exec.path( "params" ) ) ) );
       }
-      return PivotBuilder.build( f, new CubeModel( cube ), result( cs ), exec.path( "totals" ), totals );
-    } catch ( Exception e ) {
+      return PivotBuilder.build( f, new CubeModel( cube ), data, exec.path( "totals" ), totals );
+    } catch ( Exception | LinkageError e ) {
       LOG.warn( "The table can't be laid out as on screen; the report has its plain rows", e );
       return null;
     }

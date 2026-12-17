@@ -228,6 +228,8 @@ class SavedAnalysisRunTest {
     ObjectNode plain = file( c );
     plain.putArray( "filters" );
     plain.put( "version", 2 );
+    // a stored query from then has no subtotals, which would be worth a warning
+    plain.path( "rows" ).forEach( l -> ( (ObjectNode) l ).remove( "showSubtotals" ) );
     assertNull( new Plugin( null ).runSaved( plain, StudioParams.none(), TODAY ).notice );
   }
 

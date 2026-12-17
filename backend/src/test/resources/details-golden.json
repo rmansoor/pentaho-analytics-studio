@@ -1631,6 +1631,16 @@
             "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
+            "totals": [
+              {
+                "rows": 0,
+                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+              },
+              {
+                "rows": "grand",
+                "mdx": "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+              }
+            ],
             "measureCaptions": {
               "[Measures].[Amount]": "Amount"
             },
@@ -1866,6 +1876,16 @@
             "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
+            "totals": [
+              {
+                "rows": 0,
+                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+              },
+              {
+                "rows": "grand",
+                "mdx": "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+              }
+            ],
             "measureCaptions": {
               "[Measures].[Amount]": "Amount"
             },
@@ -2106,6 +2126,16 @@
             "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
+            "totals": [
+              {
+                "rows": 0,
+                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Territory].Members) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+              },
+              {
+                "rows": "grand",
+                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {Ancestor([Markets].DefaultMember, [Markets].Levels(0))} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+              }
+            ],
             "measureCaptions": {
               "[Measures].[Amount]": "Amount"
             },
@@ -2322,6 +2352,16 @@
             "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}",
+            "totals": [
+              {
+                "rows": 0,
+                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]"
+              },
+              {
+                "rows": "grand",
+                "mdx": "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]"
+              }
+            ],
             "measureCaptions": {
               "[Measures].[Amount]": "Amount"
             },
@@ -2547,6 +2587,16 @@
             "build": 1,
             "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
             "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
+            "totals": [
+              {
+                "rows": 0,
+                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+              },
+              {
+                "rows": "grand",
+                "mdx": "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+              }
+            ],
             "measureCaptions": {
               "[Measures].[Amount]": "Amount"
             },
