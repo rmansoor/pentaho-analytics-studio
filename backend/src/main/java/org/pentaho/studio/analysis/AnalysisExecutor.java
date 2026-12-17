@@ -18,6 +18,7 @@ import org.pentaho.studio.mdx.CubeModel;
 import org.pentaho.studio.mdx.InvalidSpec;
 import org.pentaho.studio.mdx.SavedAnalysis;
 import org.pentaho.studio.olap.OlapResource;
+import org.pentaho.studio.olap.StyledValue;
 import org.pentaho.studio.util.Json;
 
 import java.time.LocalDate;
@@ -165,7 +166,7 @@ public class AnalysisExecutor {
         for ( int c = 0; c < cols.getPositionCount(); c++ ) {
           Cell cell = rows == null ? cs.getCell( c ) : cs.getCell( cols.getPositions().get( c ), rows.getPositions().get( r ) );
           Object v = cell.isNull() || cell.isError() ? null : cell.getValue();
-          cells.add( v == null ? "" : cell.getFormattedValue() );
+          cells.add( v == null ? "" : StyledValue.text( cell.getFormattedValue() ) );
           raw.add( v instanceof Number ? ( (Number) v ).doubleValue() : v );
         }
         t.addRow( TableData.RowKind.DATA, cells, raw );
@@ -272,7 +273,7 @@ public class AnalysisExecutor {
         }
         Cell cell = cs.getCell( c );
         Object v = cell.isNull() || cell.isError() ? null : cell.getValue();
-        out.put( key.toString(), new Object[] { v, v == null ? null : cell.getFormattedValue() } );
+        out.put( key.toString(), new Object[] { v, v == null ? null : StyledValue.text( cell.getFormattedValue() ) } );
       }
       return out;
     } catch ( Exception e ) {
