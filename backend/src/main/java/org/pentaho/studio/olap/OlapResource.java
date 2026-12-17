@@ -330,39 +330,72 @@ public class OlapResource {
       }
       try ( OlapConnection con = olap().getConnection( catalog, session() );
             OlapStatement st = con.createStatement() ) {
+        // Always run as a plain query first: that refuses a RETURN or anything else the text tries to add, and says
+        // which cell it is. The rows are then listed for a query the role sees in full.
+        CellSet cs = st.executeOlapQuery( mdx );
+        Cell cell = cs.getCell( 0 );
+        Object shown = value( cell );
+        DetailScope.Limited limited = new DetailScope( DetailScope.mondrian( con ) ).limitedQuery( cs );
+        String note = null;
+        if ( limited != null ) {
+          mdx = limited.mdx;
+          cell = con.createStatement().executeOlapQuery( mdx ).getCell( 0 );
+          note = !limited.numberHasMore && sameValue( shown, value( cell ) ) ? null
+            : "Only the rows your role may see are listed, so they don't add up to the number.";
+        }
         if ( !fields.isEmpty() ) {
           // RETURN lets the caller choose columns: only those the user's role sees in full (CWBA-146 review)
-          String cubeName = cubeOf( mdx );
-          Cube cube = cubeName == null ? null : findCube( con, cubeName );
-          FieldCheck check = cube == null ? new FieldCheck( List.of(), fields ) : checkFields( fields, fieldHierarchies( cube ), roleSeesAll( con, cube ) );
+          Cube cube = cs.getMetaData().getCube();
+          FieldCheck check = checkFields( fields, fieldHierarchies( cube ), roleSeesAll( con, cube ) );
           if ( !check.omitted.isEmpty() ) {
             LOG.warn( "drill-through: left out fields the role can't see in full: " + check.omitted );
           }
           if ( !check.allowed.isEmpty() ) {
-            try ( java.sql.ResultSet rs = st.executeQuery( drillThroughStatement( mdx, limit, check.allowed ) ) ) {
+            try ( OlapStatement drill = con.createStatement();
+                  java.sql.ResultSet rs = drill.executeQuery( drillThroughStatement( mdx, limit, check.allowed ) ) ) {
               Map<String, Object> out = rows( rs, limit );
               if ( !check.omitted.isEmpty() ) {
                 out.put( "omitted", check.omitted );
               }
-              return Json.ok( out );
+              return Json.ok( withNote( out, note ) );
             }
           }
         }
-        CellSet cs = st.executeOlapQuery( mdx );
-        Cell cell = cs.getCell( 0 );
         try ( java.sql.ResultSet rs = cell.drillThrough() ) {
           if ( rs == null ) {
             return Json.error( 400, "Drill-through is not available for this value" );
           }
-          return Json.ok( rows( rs, limit ) );
+          return Json.ok( withNote( rows( rs, limit ), note ) );
         }
       }
+    } catch ( DetailScope.Refused e ) {
+      return Json.error( 403, e.getMessage() );
     } catch ( Json.BadRequest e ) {
       return Json.error( 400, e.getMessage() );
     } catch ( Exception e ) {
       LOG.warn( "drill-through failed: " + e.getMessage() );
       return Json.error( 500, rootMessage( e ) );
     }
+  }
+
+  private static Object value( Cell cell ) {
+    return cell.isNull() || cell.isError() ? null : cell.getValue();
+  }
+
+  private static boolean sameValue( Object a, Object b ) {
+    if ( a instanceof Number && b instanceof Number ) {
+      double x = ( (Number) a ).doubleValue();
+      double y = ( (Number) b ).doubleValue();
+      return Math.abs( x - y ) <= 1e-9 * Math.max( 1, Math.max( Math.abs( x ), Math.abs( y ) ) );
+    }
+    return java.util.Objects.equals( a, b );
+  }
+
+  private static Map<String, Object> withNote( Map<String, Object> out, String note ) {
+    if ( note != null ) {
+      out.put( "note", note );
+    }
+    return out;
   }
 
   /** A bracketed level or measure name, e.g. [Markets].[Country] (no quotes, functions or nested brackets). */
@@ -456,17 +489,9 @@ public class OlapResource {
     }
   }
 
-  private static final java.util.regex.Pattern FROM_CUBE = java.util.regex.Pattern.compile( "(?is)\\bFROM\\s+\\[((?:[^\\]]|\\]\\])+)\\]" );
-
-  /** The cube a single-cell SELECT reads, from its FROM clause; null when there is none. */
-  static String cubeOf( String mdx ) {
-    java.util.regex.Matcher m = FROM_CUBE.matcher( mdx == null ? "" : mdx );
-    return m.find() ? m.group( 1 ).replace( "]]", "]" ) : null;
-  }
-
   /** DRILLTHROUGH for a single-cell SELECT, one row more than shown so a cut-off can be told apart. */
   static String drillThroughStatement( String mdx, int limit, List<String> fields ) {
-    return "DRILLTHROUGH MAXROWS " + ( limit + 1 ) + " " + mdx.trim() + " RETURN " + String.join( ", ", fields );
+    return "DRILLTHROUGH MAXROWS " + ( limit + 1 ) + " " + mdx.trim() + "\nRETURN " + String.join( ", ", fields );
   }
 
   /** The first {@code limit} rows of a drill-through, with its column labels and whether there were more. */
