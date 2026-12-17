@@ -1,2669 +1,2120 @@
 {
-  "cases": [
-    {
-      "name": "one cell, nothing filtered",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Markets].[NA].[USA]",
-          "c": "USA",
-          "l": "[Markets].[Country]",
-          "h": "[Markets]",
-          "d": 2
-        }
-      ],
-      "rows": [
-        10,
-        90,
-        700
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {[Markets].[NA].[USA]}",
-      "found": []
+  "cases" : [ {
+    "name" : "one cell, nothing filtered",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "several values chosen",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "members",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Product].[Cars]",
-                "c": "Cars"
-              },
-              {
-                "u": "[Product].[Planes]",
-                "c": "Planes"
-              }
-            ]
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Markets].[EMEA]",
-          "c": "EMEA",
-          "l": "[Markets].[Territory]",
-          "h": "[Markets]",
-          "d": 1
-        }
-      ],
-      "rows": [
-        50,
-        80,
-        100,
-        300,
-        500
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA]}, {{[Product].[Cars], [Product].[Planes]}})",
-      "found": []
+    "at" : [ {
+      "u" : "[Markets].[NA].[USA]",
+      "c" : "USA",
+      "l" : "[Markets].[Country]",
+      "h" : "[Markets]",
+      "d" : 2
+    } ],
+    "rows" : [ 10, 90, 700 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {[Markets].[NA].[USA]}",
+    "found" : [ ]
+  }, {
+    "name" : "several values chosen",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "members",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Product].[Cars]",
+          "c" : "Cars"
+        }, {
+          "u" : "[Product].[Planes]",
+          "c" : "Planes"
+        } ]
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "a value left out",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "members",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "members",
-            "mode": "exclude",
-            "members": [
-              {
-                "u": "[Product].[Cars]",
-                "c": "Cars"
-              }
-            ]
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Markets].[EMEA]",
-          "c": "EMEA",
-          "l": "[Markets].[Territory]",
-          "h": "[Markets]",
-          "d": 1
-        }
-      ],
-      "rows": [
-        20,
-        300
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA]}, {Except([Product].[Line].Members, {[Product].[Cars]})})",
-      "found": []
+    "at" : [ {
+      "u" : "[Markets].[EMEA]",
+      "c" : "EMEA",
+      "l" : "[Markets].[Territory]",
+      "h" : "[Markets]",
+      "d" : 1
+    } ],
+    "rows" : [ 50, 80, 100, 300, 500 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA]}, {{[Product].[Cars], [Product].[Planes]}})",
+    "found" : [ ]
+  }, {
+    "name" : "a value left out",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "members",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "members",
+        "mode" : "exclude",
+        "members" : [ {
+          "u" : "[Product].[Cars]",
+          "c" : "Cars"
+        } ]
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "a filter by caption, grand total",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "captions",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "captions",
-            "mode": "include",
-            "captions": [
-              "Ships"
-            ]
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [],
-      "rows": [
-        20,
-        90
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Filter([Product].[Line].Members, [Product].CurrentMember.Caption = \"Ships\")}",
-      "found": []
+    "at" : [ {
+      "u" : "[Markets].[EMEA]",
+      "c" : "EMEA",
+      "l" : "[Markets].[Territory]",
+      "h" : "[Markets]",
+      "d" : 1
+    } ],
+    "rows" : [ 20, 300 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA]}, {Except([Product].[Line].Members, {[Product].[Cars]})})",
+    "found" : [ ]
+  }, {
+    "name" : "a filter by caption, grand total",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "captions",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "captions",
+        "mode" : "include",
+        "captions" : [ "Ships" ]
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "a filter by text on the rows, grand total",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "contains",
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country",
-            "kind": "contains",
-            "text": "an"
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [],
-      "rows": [
-        40,
-        50,
-        60,
-        100,
-        300
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE Hierarchize(Filter([Markets].[Country].Members, InStr([Markets].CurrentMember.Caption, \"an\") > 0))",
-      "found": []
+    "at" : [ ],
+    "rows" : [ 20, 90 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Filter([Product].[Line].Members, [Product].CurrentMember.Caption = \"Ships\")}",
+    "found" : [ ]
+  }, {
+    "name" : "a filter by text on the rows, grand total",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "contains",
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country",
+        "kind" : "contains",
+        "text" : "an"
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "a subtotal covers the countries shown",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "members",
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Markets].[EMEA].[France]",
-                "c": "France"
-              },
-              {
-                "u": "[Markets].[EMEA].[Spain]",
-                "c": "Spain"
-              }
-            ]
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Markets].[EMEA]",
-          "c": "EMEA",
-          "l": "[Markets].[Territory]",
-          "h": "[Markets]",
-          "d": 1
-        }
-      ],
-      "rows": [
-        20,
-        50,
-        80,
-        100,
-        300
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE Intersect(Descendants([Markets].[EMEA], [Markets].[Country]), Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain]}, [Markets].[Country]))))",
-      "found": []
+    "at" : [ ],
+    "rows" : [ 40, 50, 60, 100, 300 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE Hierarchize(Filter([Markets].[Country].Members, InStr([Markets].CurrentMember.Caption, \"an\") > 0))",
+    "found" : [ ]
+  }, {
+    "name" : "a subtotal covers the countries shown",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "members",
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Markets].[EMEA].[France]",
+          "c" : "France"
+        }, {
+          "u" : "[Markets].[EMEA].[Spain]",
+          "c" : "Spain"
+        } ]
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "two territories, grand total",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "members",
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Markets].[EMEA]",
-                "c": "EMEA"
-              },
-              {
-                "u": "[Markets].[NA]",
-                "c": "NA"
-              }
-            ]
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [],
-      "rows": [
-        10,
-        20,
-        40,
-        50,
-        60,
-        80,
-        90,
-        100,
-        300,
-        500,
-        700
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA], [Markets].[NA]}, [Markets].[Country])))",
-      "found": []
+    "at" : [ {
+      "u" : "[Markets].[EMEA]",
+      "c" : "EMEA",
+      "l" : "[Markets].[Territory]",
+      "h" : "[Markets]",
+      "d" : 1
+    } ],
+    "rows" : [ 20, 50, 80, 100, 300 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE Intersect(Descendants([Markets].[EMEA], [Markets].[Country]), Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain]}, [Markets].[Country]))))",
+    "found" : [ ]
+  }, {
+    "name" : "two territories, grand total",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "members",
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Markets].[EMEA]",
+          "c" : "EMEA"
+        }, {
+          "u" : "[Markets].[NA]",
+          "c" : "NA"
+        } ]
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "top 1 of a field that isn't shown",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "topN",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "topN",
-            "mode": "top",
-            "count": 1,
-            "measure": "[Measures].[Amount]"
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Markets].[EMEA].[France]",
-          "c": "France",
-          "l": "[Markets].[Country]",
-          "h": "[Markets]",
-          "d": 2
-        }
-      ],
-      "rows": [
-        50,
-        100
-      ],
-      "lookups": [
-        "WITH\n  SET [__s1] AS TopCount([Product].[Line].Members, 1, [Measures].[Amount])\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  {[__s1]} ON ROWS\nFROM [Sales]"
-      ],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA].[France]}, {[Product].[Cars]})",
-      "found": [
-        {
-          "columns": [],
-          "rows": [
-            [
-              {
-                "u": "[Product].[Cars]",
-                "c": "Cars",
-                "l": "[Product].[Line]",
-                "h": "[Product]",
-                "d": 1,
-                "k": false,
-                "key": "Cars"
-              }
-            ]
-          ],
-          "cells": []
-        }
-      ]
+    "at" : [ ],
+    "rows" : [ 10, 20, 40, 50, 60, 80, 90, 100, 300, 500, 700 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA], [Markets].[NA]}, [Markets].[Country])))",
+    "found" : [ ]
+  }, {
+    "name" : "top 1 of a field that isn't shown",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "topN",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "topN",
+        "mode" : "top",
+        "count" : 1,
+        "measure" : "[Measures].[Amount]"
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "top 2 countries, grand total",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "topN",
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country",
-            "kind": "topN",
-            "mode": "top",
-            "count": 2,
-            "measure": "[Measures].[Amount]"
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [],
-      "rows": [
-        10,
-        90,
-        500,
-        700
-      ],
-      "lookups": [
-        "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  Hierarchize([__s1]) ON ROWS\nFROM [Sales]"
-      ],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {[Markets].[EMEA].[Italy], [Markets].[NA].[USA]}",
-      "found": [
-        {
-          "columns": [],
-          "rows": [
-            [
-              {
-                "u": "[Markets].[EMEA].[Italy]",
-                "c": "Italy",
-                "l": "[Markets].[Country]",
-                "h": "[Markets]",
-                "d": 2,
-                "k": false,
-                "key": "Italy"
-              }
-            ],
-            [
-              {
-                "u": "[Markets].[NA].[USA]",
-                "c": "USA",
-                "l": "[Markets].[Country]",
-                "h": "[Markets]",
-                "d": 2,
-                "k": false,
-                "key": "USA"
-              }
-            ]
-          ],
-          "cells": []
-        }
-      ]
+    "at" : [ {
+      "u" : "[Markets].[EMEA].[France]",
+      "c" : "France",
+      "l" : "[Markets].[Country]",
+      "h" : "[Markets]",
+      "d" : 2
+    } ],
+    "rows" : [ 50, 100 ],
+    "lookups" : [ "WITH\n  SET [__s1] AS TopCount([Product].[Line].Members, 1, [Measures].[Amount])\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  {[__s1]} ON ROWS\nFROM [Sales]" ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA].[France]}, {[Product].[Cars]})",
+    "found" : [ {
+      "columns" : [ ],
+      "rows" : [ [ {
+        "u" : "[Product].[Cars]",
+        "c" : "Cars",
+        "l" : "[Product].[Line]",
+        "h" : "[Product]",
+        "d" : 1,
+        "k" : false,
+        "key" : "Cars"
+      } ] ],
+      "cells" : [ ]
+    } ]
+  }, {
+    "name" : "top 2 countries, grand total",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "topN",
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country",
+        "kind" : "topN",
+        "mode" : "top",
+        "count" : 2,
+        "measure" : "[Measures].[Amount]"
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "top 2 countries, a subtotal",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "topN",
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country",
-            "kind": "topN",
-            "mode": "top",
-            "count": 2,
-            "measure": "[Measures].[Amount]"
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Markets].[EMEA]",
-          "c": "EMEA",
-          "l": "[Markets].[Territory]",
-          "h": "[Markets]",
-          "d": 1
-        }
-      ],
-      "rows": [
-        500
-      ],
-      "lookups": [
-        "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  Intersect(Descendants([Markets].[EMEA], [Markets].[Country]), Hierarchize([__s1])) ON ROWS\nFROM [Sales]"
-      ],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {[Markets].[EMEA].[Italy]}",
-      "found": [
-        {
-          "columns": [],
-          "rows": [
-            [
-              {
-                "u": "[Markets].[EMEA].[Italy]",
-                "c": "Italy",
-                "l": "[Markets].[Country]",
-                "h": "[Markets]",
-                "d": 2,
-                "k": false,
-                "key": "Italy"
-              }
-            ]
-          ],
-          "cells": []
-        }
-      ]
+    "at" : [ ],
+    "rows" : [ 10, 90, 500, 700 ],
+    "lookups" : [ "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  Hierarchize([__s1]) ON ROWS\nFROM [Sales]" ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {[Markets].[EMEA].[Italy], [Markets].[NA].[USA]}",
+    "found" : [ {
+      "columns" : [ ],
+      "rows" : [ [ {
+        "u" : "[Markets].[EMEA].[Italy]",
+        "c" : "Italy",
+        "l" : "[Markets].[Country]",
+        "h" : "[Markets]",
+        "d" : 2,
+        "k" : false,
+        "key" : "Italy"
+      } ], [ {
+        "u" : "[Markets].[NA].[USA]",
+        "c" : "USA",
+        "l" : "[Markets].[Country]",
+        "h" : "[Markets]",
+        "d" : 2,
+        "k" : false,
+        "key" : "USA"
+      } ] ],
+      "cells" : [ ]
+    } ]
+  }, {
+    "name" : "top 2 countries, a subtotal",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "topN",
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country",
+        "kind" : "topN",
+        "mode" : "top",
+        "count" : 2,
+        "measure" : "[Measures].[Amount]"
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "a condition on a field that isn't shown",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "measure",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "measure",
-            "measure": "[Measures].[Amount]",
-            "op": "GT",
-            "values": [
-              200
-            ]
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Markets].[NA]",
-          "c": "NA",
-          "l": "[Markets].[Territory]",
-          "h": "[Markets]",
-          "d": 1
-        }
-      ],
-      "rows": [
-        10,
-        40,
-        60,
-        700
-      ],
-      "lookups": [
-        "WITH\n  SET [__s1] AS Filter([Product].[Line].Members, [Measures].[Amount] > 200)\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  {[__s1]} ON ROWS\nFROM [Sales]"
-      ],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[NA]}, {[Product].[Cars], [Product].[Planes]})",
-      "found": [
-        {
-          "columns": [],
-          "rows": [
-            [
-              {
-                "u": "[Product].[Cars]",
-                "c": "Cars",
-                "l": "[Product].[Line]",
-                "h": "[Product]",
-                "d": 1,
-                "k": false,
-                "key": "Cars"
-              }
-            ],
-            [
-              {
-                "u": "[Product].[Planes]",
-                "c": "Planes",
-                "l": "[Product].[Line]",
-                "h": "[Product]",
-                "d": 1,
-                "k": false,
-                "key": "Planes"
-              }
-            ]
-          ],
-          "cells": []
-        }
-      ]
+    "at" : [ {
+      "u" : "[Markets].[EMEA]",
+      "c" : "EMEA",
+      "l" : "[Markets].[Territory]",
+      "h" : "[Markets]",
+      "d" : 1
+    } ],
+    "rows" : [ 500 ],
+    "lookups" : [ "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  Intersect(Descendants([Markets].[EMEA], [Markets].[Country]), Hierarchize([__s1])) ON ROWS\nFROM [Sales]" ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {[Markets].[EMEA].[Italy]}",
+    "found" : [ {
+      "columns" : [ ],
+      "rows" : [ [ {
+        "u" : "[Markets].[EMEA].[Italy]",
+        "c" : "Italy",
+        "l" : "[Markets].[Country]",
+        "h" : "[Markets]",
+        "d" : 2,
+        "k" : false,
+        "key" : "Italy"
+      } ] ],
+      "cells" : [ ]
+    } ]
+  }, {
+    "name" : "a condition on a field that isn't shown",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "measure",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "measure",
+        "measure" : "[Measures].[Amount]",
+        "op" : "GT",
+        "values" : [ 200 ]
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "the last year with data, not shown",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "lastN",
-            "level": "[Time].[Years]",
-            "hierarchy": "[Time]",
-            "caption": "Years",
-            "kind": "lastN",
-            "from": "last",
-            "count": 1,
-            "measure": "[Measures].[Amount]"
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Markets].[EMEA]",
-          "c": "EMEA",
-          "l": "[Markets].[Territory]",
-          "h": "[Markets]",
-          "d": 1
-        }
-      ],
-      "rows": [
-        20,
-        300,
-        500
-      ],
-      "lookups": [
-        "WITH\n  SET [__s1] AS Tail(Filter([Time].[Years].Members, NOT IsEmpty([Measures].[Amount])), 1)\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  {[__s1]} ON ROWS\nFROM [Sales]"
-      ],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA]}, {[Time].[2004]})",
-      "found": [
-        {
-          "columns": [],
-          "rows": [
-            [
-              {
-                "u": "[Time].[2004]",
-                "c": "2004",
-                "l": "[Time].[Years]",
-                "h": "[Time]",
-                "d": 1,
-                "k": false,
-                "key": "2004"
-              }
-            ]
-          ],
-          "cells": []
-        }
-      ]
+    "at" : [ {
+      "u" : "[Markets].[NA]",
+      "c" : "NA",
+      "l" : "[Markets].[Territory]",
+      "h" : "[Markets]",
+      "d" : 1
+    } ],
+    "rows" : [ 10, 40, 60, 700 ],
+    "lookups" : [ "WITH\n  SET [__s1] AS Filter([Product].[Line].Members, [Measures].[Amount] > 200)\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  {[__s1]} ON ROWS\nFROM [Sales]" ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[NA]}, {[Product].[Cars], [Product].[Planes]})",
+    "found" : [ {
+      "columns" : [ ],
+      "rows" : [ [ {
+        "u" : "[Product].[Cars]",
+        "c" : "Cars",
+        "l" : "[Product].[Line]",
+        "h" : "[Product]",
+        "d" : 1,
+        "k" : false,
+        "key" : "Cars"
+      } ], [ {
+        "u" : "[Product].[Planes]",
+        "c" : "Planes",
+        "l" : "[Product].[Line]",
+        "h" : "[Product]",
+        "d" : 1,
+        "k" : false,
+        "key" : "Planes"
+      } ] ],
+      "cells" : [ ]
+    } ]
+  }, {
+    "name" : "the last year with data, not shown",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "lastN",
+        "level" : "[Time].[Years]",
+        "hierarchy" : "[Time]",
+        "caption" : "Years",
+        "kind" : "lastN",
+        "from" : "last",
+        "count" : 1,
+        "measure" : "[Measures].[Amount]"
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "filters on both axes and beside them",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [
-          {
-            "level": "[Time].[Years]",
-            "hierarchy": "[Time]",
-            "caption": "Years"
-          }
-        ],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "members",
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Markets].[NA]",
-                "c": "NA"
-              }
-            ]
-          },
-          {
-            "id": "line",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "members",
-            "mode": "exclude",
-            "members": [
-              {
-                "u": "[Product].[Cars]",
-                "c": "Cars"
-              }
-            ]
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Time].[2004]",
-          "c": "2004",
-          "l": "[Time].[Years]",
-          "h": "[Time]",
-          "d": 1
-        }
-      ],
-      "rows": [
-        10,
-        90
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin(CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[NA]}, [Markets].[Country]))), {[Time].[2004]}), {Except([Product].[Line].Members, {[Product].[Cars]})})",
-      "found": []
+    "at" : [ {
+      "u" : "[Markets].[EMEA]",
+      "c" : "EMEA",
+      "l" : "[Markets].[Territory]",
+      "h" : "[Markets]",
+      "d" : 1
+    } ],
+    "rows" : [ 20, 300, 500 ],
+    "lookups" : [ "WITH\n  SET [__s1] AS Tail(Filter([Time].[Years].Members, NOT IsEmpty([Measures].[Amount])), 1)\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  {[__s1]} ON ROWS\nFROM [Sales]" ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA]}, {[Time].[2004]})",
+    "found" : [ {
+      "columns" : [ ],
+      "rows" : [ [ {
+        "u" : "[Time].[2004]",
+        "c" : "2004",
+        "l" : "[Time].[Years]",
+        "h" : "[Time]",
+        "d" : 1,
+        "k" : false,
+        "key" : "2004"
+      } ] ],
+      "cells" : [ ]
+    } ]
+  }, {
+    "name" : "filters on both axes and beside them",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ {
+        "level" : "[Time].[Years]",
+        "hierarchy" : "[Time]",
+        "caption" : "Years"
+      } ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "members",
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Markets].[NA]",
+          "c" : "NA"
+        } ]
+      }, {
+        "id" : "line",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "members",
+        "mode" : "exclude",
+        "members" : [ {
+          "u" : "[Product].[Cars]",
+          "c" : "Cars"
+        } ]
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "top 1 country within the other filters",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "topN",
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country",
-            "kind": "topN",
-            "mode": "top",
-            "count": 1,
-            "measure": "[Measures].[Amount]"
-          },
-          {
-            "id": "members",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Product].[Planes]",
-                "c": "Planes"
-              }
-            ]
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [],
-      "rows": [
-        300
-      ],
-      "lookups": [
-        "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 1, [Measures].[Amount])\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  Hierarchize([__s1]) ON ROWS\nFROM [Sales]\nWHERE {{[Product].[Planes]}}"
-      ],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA].[France]}, {{[Product].[Planes]}})",
-      "found": [
-        {
-          "columns": [],
-          "rows": [
-            [
-              {
-                "u": "[Markets].[EMEA].[France]",
-                "c": "France",
-                "l": "[Markets].[Country]",
-                "h": "[Markets]",
-                "d": 2,
-                "k": false,
-                "key": "France"
-              }
-            ]
-          ],
-          "cells": []
-        }
-      ]
+    "at" : [ {
+      "u" : "[Time].[2004]",
+      "c" : "2004",
+      "l" : "[Time].[Years]",
+      "h" : "[Time]",
+      "d" : 1
+    } ],
+    "rows" : [ 10, 90 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin(CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[NA]}, [Markets].[Country]))), {[Time].[2004]}), {Except([Product].[Line].Members, {[Product].[Cars]})})",
+    "found" : [ ]
+  }, {
+    "name" : "top 1 country within the other filters",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "topN",
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country",
+        "kind" : "topN",
+        "mode" : "top",
+        "count" : 1,
+        "measure" : "[Measures].[Amount]"
+      }, {
+        "id" : "members",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Product].[Planes]",
+          "c" : "Planes"
+        } ]
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "a total of years with no All member",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Calendar sales",
-        "rows": [
-          {
-            "level": "[Calendar].[Year]",
-            "hierarchy": "[Calendar]",
-            "caption": "Year"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [],
-      "rows": [
-        10,
-        20,
-        40,
-        50,
-        60,
-        80,
-        90,
-        100,
-        300,
-        500,
-        700
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Calendar sales]\nWHERE Hierarchize([Calendar].[Year].Members)",
-      "found": []
+    "at" : [ ],
+    "rows" : [ 300 ],
+    "lookups" : [ "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 1, [Measures].[Amount])\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  Hierarchize([__s1]) ON ROWS\nFROM [Sales]\nWHERE {{[Product].[Planes]}}" ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA].[France]}, {{[Product].[Planes]}})",
+    "found" : [ {
+      "columns" : [ ],
+      "rows" : [ [ {
+        "u" : "[Markets].[EMEA].[France]",
+        "c" : "France",
+        "l" : "[Markets].[Country]",
+        "h" : "[Markets]",
+        "d" : 2,
+        "k" : false,
+        "key" : "France"
+      } ] ],
+      "cells" : [ ]
+    } ]
+  }, {
+    "name" : "a total of years with no All member",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Calendar sales",
+      "rows" : [ {
+        "level" : "[Calendar].[Year]",
+        "hierarchy" : "[Calendar]",
+        "caption" : "Year"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
     },
-    {
-      "name": "a distinct count lists every buyer's row",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
+    "at" : [ ],
+    "rows" : [ 10, 20, 40, 50, 60, 80, 90, 100, 300, 500, 700 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Calendar sales]\nWHERE Hierarchize([Calendar].[Year].Members)",
+    "found" : [ ]
+  }, {
+    "name" : "a distinct count lists every buyer's row",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Buyers",
+        "kind" : "base",
+        "base" : "[Measures].[Buyers]",
+        "caption" : "Buyers"
+      } ],
+      "filters" : [ ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
+    },
+    "at" : [ {
+      "u" : "[Markets].[EMEA]",
+      "c" : "EMEA",
+      "l" : "[Markets].[Territory]",
+      "h" : "[Markets]",
+      "d" : 1
+    } ],
+    "rows" : [ 1, 1, 1, 2, 2, 3 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Buyers]} ON COLUMNS\nFROM [Sales]\nWHERE {[Markets].[EMEA]}",
+    "found" : [ ]
+  }, {
+    "name" : "top 1 country not shown, beside years with no All member",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Calendar sales",
+      "rows" : [ {
+        "level" : "[Calendar].[Year]",
+        "hierarchy" : "[Calendar]",
+        "caption" : "Year"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "topN",
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country",
+        "kind" : "topN",
+        "mode" : "top",
+        "count" : 1,
+        "measure" : "[Measures].[Amount]"
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
+    },
+    "at" : [ {
+      "u" : "[Calendar].[2004]",
+      "c" : "2004",
+      "l" : "[Calendar].[Year]",
+      "h" : "[Calendar]",
+      "d" : 0
+    } ],
+    "rows" : [ 10, 90 ],
+    "lookups" : [ "WITH\n  MEMBER [Calendar].[__f1] AS Aggregate([Calendar].[Year].Members), SOLVE_ORDER = -12\n  SET [__s1] AS TopCount([Markets].[Country].Members, 1, ([Calendar].[__f1], [Measures].[Amount]))\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  {[__s1]} ON ROWS\nFROM [Calendar sales]" ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Calendar sales]\nWHERE CrossJoin({[Calendar].[2004]}, {[Markets].[NA].[USA]})",
+    "found" : [ {
+      "columns" : [ ],
+      "rows" : [ [ {
+        "u" : "[Markets].[NA].[USA]",
+        "c" : "USA",
+        "l" : "[Markets].[Country]",
+        "h" : "[Markets]",
+        "d" : 2,
+        "k" : false,
+        "key" : "USA"
+      } ] ],
+      "cells" : [ ]
+    } ]
+  }, {
+    "name" : "a date filter, not shown",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "d",
+        "level" : "[Time].[Years]",
+        "hierarchy" : "[Time]",
+        "caption" : "Years",
+        "kind" : "relativeDate",
+        "count" : 1,
+        "includeCurrent" : true,
+        "dateFormat" : "[yyyy]",
+        "asOf" : "2004-06-01"
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
+    },
+    "at" : [ {
+      "u" : "[Markets].[EMEA]",
+      "c" : "EMEA",
+      "l" : "[Markets].[Territory]",
+      "h" : "[Markets]",
+      "d" : 1
+    } ],
+    "rows" : [ 20, 300, 500 ],
+    "lookups" : [ ],
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA]}, {{[Time].[2004].Lag(0) : [Time].[2004]}})",
+    "found" : [ ]
+  } ],
+  "exports" : [ {
+    "name" : "the saved choices when the viewer made none",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "terr",
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Markets].[EMEA]",
+          "c" : "EMEA"
+        } ],
+        "prompt" : {
+          "label" : "Territory",
+          "multi" : false
+        }
+      }, {
+        "id" : "line",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "members",
+        "mode" : "exclude",
+        "members" : [ {
+          "u" : "[Product].[Planes]",
+          "c" : "Planes"
+        }, {
+          "u" : "[Product].[Ships]",
+          "c" : "Ships"
+        } ],
+        "prompt" : {
+          "label" : "Line",
+          "multi" : true
+        }
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
+    },
+    "choices" : { },
+    "table" : {
+      "France" : 150,
+      "Italy" : 500,
+      "Spain" : 80,
+      "Grand total" : 730
+    },
+    "subtitle" : "Territory is EMEA; Line is not Planes, Ships",
+    "request" : {
+      "file" : {
+        "version" : 1,
+        "kind" : "analysis",
+        "title" : "t",
+        "catalog" : "Totals",
+        "cube" : "Sales",
+        "rows" : [ {
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "showSubtotals" : true
+        }, {
+          "level" : "[Markets].[Country]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Country"
+        } ],
+        "columns" : [ ],
+        "measures" : [ {
+          "id" : "Amount",
+          "kind" : "base",
+          "base" : "[Measures].[Amount]",
+          "caption" : "Amount"
+        } ],
+        "filters" : [ {
+          "id" : "terr",
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "kind" : "members",
+          "mode" : "include",
+          "members" : [ {
+            "u" : "[Markets].[EMEA]",
+            "c" : "EMEA"
+          } ],
+          "prompt" : {
+            "label" : "Territory",
+            "multi" : false
+          }
+        }, {
+          "id" : "line",
+          "level" : "[Product].[Line]",
+          "hierarchy" : "[Product]",
+          "caption" : "Line",
+          "kind" : "members",
+          "mode" : "exclude",
+          "members" : [ {
+            "u" : "[Product].[Planes]",
+            "c" : "Planes"
+          }, {
+            "u" : "[Product].[Ships]",
+            "c" : "Ships"
+          } ],
+          "prompt" : {
+            "label" : "Line",
+            "multi" : true
+          }
+        } ],
+        "view" : "table",
+        "options" : {
+          "showEmpty" : false,
+          "grandTotalRows" : true,
+          "grandTotalCols" : true,
+          "legend" : "top",
+          "dataLabels" : false,
+          "palette" : "default",
+          "emptyCellText" : "",
+          "autoRefresh" : true
+        },
+        "exec" : {
+          "build" : 1,
+          "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
+          "totalsMdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
+          "totals" : [ {
+            "rows" : 0,
+            "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+          }, {
+            "rows" : "grand",
+            "mdx" : "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+          } ],
+          "measureCaptions" : {
+            "[Measures].[Amount]" : "Amount"
           },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Buyers",
-            "kind": "base",
-            "base": "[Measures].[Buyers]",
-            "caption": "Buyers"
-          }
-        ],
-        "filters": [],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
+          "filterText" : "Territory is EMEA; Line is not Planes, Ships",
+          "filterParts" : [ {
+            "param" : "terr",
+            "text" : "Territory is EMEA"
+          }, {
+            "param" : "line",
+            "text" : "Line is not Planes, Ships"
+          } ],
+          "params" : [ {
+            "name" : "terr",
+            "label" : "Territory",
+            "level" : "[Markets].[Territory]",
+            "hierarchy" : "[Markets]",
+            "mode" : "include",
+            "values" : [ {
+              "u" : "[Markets].[EMEA]",
+              "c" : "EMEA"
+            } ]
+          }, {
+            "name" : "line",
+            "label" : "Line",
+            "level" : "[Product].[Line]",
+            "hierarchy" : "[Product]",
+            "mode" : "exclude",
+            "values" : [ {
+              "u" : "[Product].[Planes]",
+              "c" : "Planes"
+            }, {
+              "u" : "[Product].[Ships]",
+              "c" : "Ships"
+            } ]
+          } ]
         }
       },
-      "at": [
-        {
-          "u": "[Markets].[EMEA]",
-          "c": "EMEA",
-          "l": "[Markets].[Territory]",
-          "h": "[Markets]",
-          "d": 1
-        }
-      ],
-      "rows": [
-        1,
-        1,
-        1,
-        2,
-        2,
-        3
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Buyers]} ON COLUMNS\nFROM [Sales]\nWHERE {[Markets].[EMEA]}",
-      "found": []
-    },
-    {
-      "name": "top 1 country not shown, beside years with no All member",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Calendar sales",
-        "rows": [
-          {
-            "level": "[Calendar].[Year]",
-            "hierarchy": "[Calendar]",
-            "caption": "Year"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "topN",
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country",
-            "kind": "topN",
-            "mode": "top",
-            "count": 1,
-            "measure": "[Measures].[Amount]"
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Calendar].[2004]",
-          "c": "2004",
-          "l": "[Calendar].[Year]",
-          "h": "[Calendar]",
-          "d": 0
-        }
-      ],
-      "rows": [
-        10,
-        90
-      ],
-      "lookups": [
-        "WITH\n  MEMBER [Calendar].[__f1] AS Aggregate([Calendar].[Year].Members), SOLVE_ORDER = -12\n  SET [__s1] AS TopCount([Markets].[Country].Members, 1, ([Calendar].[__f1], [Measures].[Amount]))\nSELECT\n  {[Measures].[Amount]} ON COLUMNS,\n  {[__s1]} ON ROWS\nFROM [Calendar sales]"
-      ],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Calendar sales]\nWHERE CrossJoin({[Calendar].[2004]}, {[Markets].[NA].[USA]})",
-      "found": [
-        {
-          "columns": [],
-          "rows": [
-            [
-              {
-                "u": "[Markets].[NA].[USA]",
-                "c": "USA",
-                "l": "[Markets].[Country]",
-                "h": "[Markets]",
-                "d": 2,
-                "k": false,
-                "key": "USA"
-              }
-            ]
-          ],
-          "cells": []
-        }
-      ]
-    },
-    {
-      "name": "a date filter, not shown",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "d",
-            "level": "[Time].[Years]",
-            "hierarchy": "[Time]",
-            "caption": "Years",
-            "kind": "relativeDate",
-            "count": 1,
-            "includeCurrent": true,
-            "dateFormat": "[yyyy]",
-            "asOf": "2004-06-01"
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "at": [
-        {
-          "u": "[Markets].[EMEA]",
-          "c": "EMEA",
-          "l": "[Markets].[Territory]",
-          "h": "[Markets]",
-          "d": 1
-        }
-      ],
-      "rows": [
-        20,
-        300,
-        500
-      ],
-      "lookups": [],
-      "query": "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({[Markets].[EMEA]}, {{[Time].[2004].Lag(0) : [Time].[2004]}})",
-      "found": []
+      "choices" : { }
     }
-  ],
-  "exports": [
-    {
-      "name": "the saved choices when the viewer made none",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "terr",
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Markets].[EMEA]",
-                "c": "EMEA"
-              }
-            ],
-            "prompt": {
-              "label": "Territory",
-              "multi": false
-            }
-          },
-          {
-            "id": "line",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "members",
-            "mode": "exclude",
-            "members": [
-              {
-                "u": "[Product].[Planes]",
-                "c": "Planes"
-              },
-              {
-                "u": "[Product].[Ships]",
-                "c": "Ships"
-              }
-            ],
-            "prompt": {
-              "label": "Line",
-              "multi": true
-            }
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
+  }, {
+    "name" : "another territory",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "terr",
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Markets].[EMEA]",
+          "c" : "EMEA"
+        } ],
+        "prompt" : {
+          "label" : "Territory",
+          "multi" : false
         }
-      },
-      "choices": {},
-      "table": {
-        "France": 150,
-        "Italy": 500,
-        "Spain": 80,
-        "Grand total": 730
-      },
-      "subtitle": "Territory is EMEA; Line is not Planes, Ships",
-      "request": {
-        "file": {
-          "version": 1,
-          "kind": "analysis",
-          "title": "t",
-          "catalog": "Totals",
-          "cube": "Sales",
-          "rows": [
-            {
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "showSubtotals": true
-            },
-            {
-              "level": "[Markets].[Country]",
-              "hierarchy": "[Markets]",
-              "caption": "Country"
-            }
-          ],
-          "columns": [],
-          "measures": [
-            {
-              "id": "Amount",
-              "kind": "base",
-              "base": "[Measures].[Amount]",
-              "caption": "Amount"
-            }
-          ],
-          "filters": [
-            {
-              "id": "terr",
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "kind": "members",
-              "mode": "include",
-              "members": [
-                {
-                  "u": "[Markets].[EMEA]",
-                  "c": "EMEA"
-                }
-              ],
-              "prompt": {
-                "label": "Territory",
-                "multi": false
-              }
-            },
-            {
-              "id": "line",
-              "level": "[Product].[Line]",
-              "hierarchy": "[Product]",
-              "caption": "Line",
-              "kind": "members",
-              "mode": "exclude",
-              "members": [
-                {
-                  "u": "[Product].[Planes]",
-                  "c": "Planes"
-                },
-                {
-                  "u": "[Product].[Ships]",
-                  "c": "Ships"
-                }
-              ],
-              "prompt": {
-                "label": "Line",
-                "multi": true
-              }
-            }
-          ],
-          "view": "table",
-          "options": {
-            "showEmpty": false,
-            "grandTotalRows": true,
-            "grandTotalCols": true,
-            "legend": "top",
-            "dataLabels": false,
-            "palette": "default",
-            "emptyCellText": "",
-            "autoRefresh": true
-          },
-          "exec": {
-            "build": 1,
-            "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
-            "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
-            "totals": [
-              {
-                "rows": 0,
-                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
-              },
-              {
-                "rows": "grand",
-                "mdx": "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
-              }
-            ],
-            "measureCaptions": {
-              "[Measures].[Amount]": "Amount"
-            },
-            "filterText": "Territory is EMEA; Line is not Planes, Ships",
-            "filterParts": [
-              {
-                "param": "terr",
-                "text": "Territory is EMEA"
-              },
-              {
-                "param": "line",
-                "text": "Line is not Planes, Ships"
-              }
-            ],
-            "params": [
-              {
-                "name": "terr",
-                "label": "Territory",
-                "level": "[Markets].[Territory]",
-                "hierarchy": "[Markets]",
-                "mode": "include",
-                "values": [
-                  {
-                    "u": "[Markets].[EMEA]",
-                    "c": "EMEA"
-                  }
-                ]
-              },
-              {
-                "name": "line",
-                "label": "Line",
-                "level": "[Product].[Line]",
-                "hierarchy": "[Product]",
-                "mode": "exclude",
-                "values": [
-                  {
-                    "u": "[Product].[Planes]",
-                    "c": "Planes"
-                  },
-                  {
-                    "u": "[Product].[Ships]",
-                    "c": "Ships"
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        "choices": {}
+      }, {
+        "id" : "line",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "members",
+        "mode" : "exclude",
+        "members" : [ {
+          "u" : "[Product].[Planes]",
+          "c" : "Planes"
+        }, {
+          "u" : "[Product].[Ships]",
+          "c" : "Ships"
+        } ],
+        "prompt" : {
+          "label" : "Line",
+          "multi" : true
+        }
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
       }
     },
-    {
-      "name": "another territory",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "terr",
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Markets].[EMEA]",
-                "c": "EMEA"
-              }
-            ],
-            "prompt": {
-              "label": "Territory",
-              "multi": false
-            }
-          },
-          {
-            "id": "line",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "members",
-            "mode": "exclude",
-            "members": [
-              {
-                "u": "[Product].[Planes]",
-                "c": "Planes"
-              },
-              {
-                "u": "[Product].[Ships]",
-                "c": "Ships"
-              }
-            ],
-            "prompt": {
-              "label": "Line",
-              "multi": true
-            }
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "choices": {
-        "terr": [
-          {
-            "u": "[Markets].[NA]",
-            "c": "not the cube's caption"
-          }
-        ]
-      },
-      "table": {
-        "Canada": 100,
-        "USA": 700,
-        "Grand total": 800
-      },
-      "subtitle": "Territory: NA; Line is not Planes, Ships",
-      "request": {
-        "file": {
-          "version": 1,
-          "kind": "analysis",
-          "title": "t",
-          "catalog": "Totals",
-          "cube": "Sales",
-          "rows": [
-            {
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "showSubtotals": true
-            },
-            {
-              "level": "[Markets].[Country]",
-              "hierarchy": "[Markets]",
-              "caption": "Country"
-            }
-          ],
-          "columns": [],
-          "measures": [
-            {
-              "id": "Amount",
-              "kind": "base",
-              "base": "[Measures].[Amount]",
-              "caption": "Amount"
-            }
-          ],
-          "filters": [
-            {
-              "id": "terr",
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "kind": "members",
-              "mode": "include",
-              "members": [
-                {
-                  "u": "[Markets].[EMEA]",
-                  "c": "EMEA"
-                }
-              ],
-              "prompt": {
-                "label": "Territory",
-                "multi": false
-              }
-            },
-            {
-              "id": "line",
-              "level": "[Product].[Line]",
-              "hierarchy": "[Product]",
-              "caption": "Line",
-              "kind": "members",
-              "mode": "exclude",
-              "members": [
-                {
-                  "u": "[Product].[Planes]",
-                  "c": "Planes"
-                },
-                {
-                  "u": "[Product].[Ships]",
-                  "c": "Ships"
-                }
-              ],
-              "prompt": {
-                "label": "Line",
-                "multi": true
-              }
-            }
-          ],
-          "view": "table",
-          "options": {
-            "showEmpty": false,
-            "grandTotalRows": true,
-            "grandTotalCols": true,
-            "legend": "top",
-            "dataLabels": false,
-            "palette": "default",
-            "emptyCellText": "",
-            "autoRefresh": true
-          },
-          "exec": {
-            "build": 1,
-            "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
-            "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
-            "totals": [
-              {
-                "rows": 0,
-                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
-              },
-              {
-                "rows": "grand",
-                "mdx": "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
-              }
-            ],
-            "measureCaptions": {
-              "[Measures].[Amount]": "Amount"
-            },
-            "filterText": "Territory is EMEA; Line is not Planes, Ships",
-            "filterParts": [
-              {
-                "param": "terr",
-                "text": "Territory is EMEA"
-              },
-              {
-                "param": "line",
-                "text": "Line is not Planes, Ships"
-              }
-            ],
-            "params": [
-              {
-                "name": "terr",
-                "label": "Territory",
-                "level": "[Markets].[Territory]",
-                "hierarchy": "[Markets]",
-                "mode": "include",
-                "values": [
-                  {
-                    "u": "[Markets].[EMEA]",
-                    "c": "EMEA"
-                  }
-                ]
-              },
-              {
-                "name": "line",
-                "label": "Line",
-                "level": "[Product].[Line]",
-                "hierarchy": "[Product]",
-                "mode": "exclude",
-                "values": [
-                  {
-                    "u": "[Product].[Planes]",
-                    "c": "Planes"
-                  },
-                  {
-                    "u": "[Product].[Ships]",
-                    "c": "Ships"
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        "choices": {
-          "terr": [
-            {
-              "u": "[Markets].[NA]",
-              "c": "not the cube's caption"
-            }
-          ]
-        }
-      }
+    "choices" : {
+      "terr" : [ {
+        "u" : "[Markets].[NA]",
+        "c" : "not the cube's caption"
+      } ]
     },
-    {
-      "name": "All territories",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "terr",
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Markets].[EMEA]",
-                "c": "EMEA"
-              }
-            ],
-            "prompt": {
-              "label": "Territory",
-              "multi": false
-            }
-          },
-          {
-            "id": "line",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "members",
-            "mode": "exclude",
-            "members": [
-              {
-                "u": "[Product].[Planes]",
-                "c": "Planes"
-              },
-              {
-                "u": "[Product].[Ships]",
-                "c": "Ships"
-              }
-            ],
-            "prompt": {
-              "label": "Line",
-              "multi": true
-            }
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "choices": {
-        "terr": []
-      },
-      "table": {
-        "Canada": 100,
-        "France": 150,
-        "Italy": 500,
-        "Spain": 80,
-        "USA": 700,
-        "Grand total": 1530
-      },
-      "subtitle": "Line is not Planes, Ships",
-      "request": {
-        "file": {
-          "version": 1,
-          "kind": "analysis",
-          "title": "t",
-          "catalog": "Totals",
-          "cube": "Sales",
-          "rows": [
-            {
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "showSubtotals": true
-            },
-            {
-              "level": "[Markets].[Country]",
-              "hierarchy": "[Markets]",
-              "caption": "Country"
-            }
-          ],
-          "columns": [],
-          "measures": [
-            {
-              "id": "Amount",
-              "kind": "base",
-              "base": "[Measures].[Amount]",
-              "caption": "Amount"
-            }
-          ],
-          "filters": [
-            {
-              "id": "terr",
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "kind": "members",
-              "mode": "include",
-              "members": [
-                {
-                  "u": "[Markets].[EMEA]",
-                  "c": "EMEA"
-                }
-              ],
-              "prompt": {
-                "label": "Territory",
-                "multi": false
-              }
-            },
-            {
-              "id": "line",
-              "level": "[Product].[Line]",
-              "hierarchy": "[Product]",
-              "caption": "Line",
-              "kind": "members",
-              "mode": "exclude",
-              "members": [
-                {
-                  "u": "[Product].[Planes]",
-                  "c": "Planes"
-                },
-                {
-                  "u": "[Product].[Ships]",
-                  "c": "Ships"
-                }
-              ],
-              "prompt": {
-                "label": "Line",
-                "multi": true
-              }
-            }
-          ],
-          "view": "table",
-          "options": {
-            "showEmpty": false,
-            "grandTotalRows": true,
-            "grandTotalCols": true,
-            "legend": "top",
-            "dataLabels": false,
-            "palette": "default",
-            "emptyCellText": "",
-            "autoRefresh": true
-          },
-          "exec": {
-            "build": 1,
-            "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
-            "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
-            "totals": [
-              {
-                "rows": 0,
-                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Territory].Members) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
-              },
-              {
-                "rows": "grand",
-                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {Ancestor([Markets].DefaultMember, [Markets].Levels(0))} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
-              }
-            ],
-            "measureCaptions": {
-              "[Measures].[Amount]": "Amount"
-            },
-            "filterText": "Line is not Planes, Ships",
-            "filterParts": [
-              {
-                "param": "line",
-                "text": "Line is not Planes, Ships"
-              }
-            ],
-            "params": [
-              {
-                "name": "line",
-                "label": "Line",
-                "level": "[Product].[Line]",
-                "hierarchy": "[Product]",
-                "mode": "exclude",
-                "values": [
-                  {
-                    "u": "[Product].[Planes]",
-                    "c": "Planes"
-                  },
-                  {
-                    "u": "[Product].[Ships]",
-                    "c": "Ships"
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        "choices": {
-          "terr": []
-        }
-      }
+    "table" : {
+      "Canada" : 100,
+      "USA" : 700,
+      "Grand total" : 800
     },
-    {
-      "name": "All of an excluding prompt leaves nothing out",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
-          },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
+    "subtitle" : "Territory: NA; Line is not Planes, Ships",
+    "request" : {
+      "file" : {
+        "version" : 1,
+        "kind" : "analysis",
+        "title" : "t",
+        "catalog" : "Totals",
+        "cube" : "Sales",
+        "rows" : [ {
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "showSubtotals" : true
+        }, {
+          "level" : "[Markets].[Country]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Country"
+        } ],
+        "columns" : [ ],
+        "measures" : [ {
+          "id" : "Amount",
+          "kind" : "base",
+          "base" : "[Measures].[Amount]",
+          "caption" : "Amount"
+        } ],
+        "filters" : [ {
+          "id" : "terr",
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "kind" : "members",
+          "mode" : "include",
+          "members" : [ {
+            "u" : "[Markets].[EMEA]",
+            "c" : "EMEA"
+          } ],
+          "prompt" : {
+            "label" : "Territory",
+            "multi" : false
           }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
+        }, {
+          "id" : "line",
+          "level" : "[Product].[Line]",
+          "hierarchy" : "[Product]",
+          "caption" : "Line",
+          "kind" : "members",
+          "mode" : "exclude",
+          "members" : [ {
+            "u" : "[Product].[Planes]",
+            "c" : "Planes"
+          }, {
+            "u" : "[Product].[Ships]",
+            "c" : "Ships"
+          } ],
+          "prompt" : {
+            "label" : "Line",
+            "multi" : true
           }
-        ],
-        "filters": [
-          {
-            "id": "terr",
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Markets].[EMEA]",
-                "c": "EMEA"
-              }
-            ],
-            "prompt": {
-              "label": "Territory",
-              "multi": false
-            }
-          },
-          {
-            "id": "line",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "members",
-            "mode": "exclude",
-            "members": [
-              {
-                "u": "[Product].[Planes]",
-                "c": "Planes"
-              },
-              {
-                "u": "[Product].[Ships]",
-                "c": "Ships"
-              }
-            ],
-            "prompt": {
-              "label": "Line",
-              "multi": true
-            }
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
-        }
-      },
-      "choices": {
-        "line": []
-      },
-      "table": {
-        "France": 450,
-        "Italy": 500,
-        "Spain": 100,
-        "Grand total": 1050
-      },
-      "subtitle": "Territory is EMEA",
-      "request": {
-        "file": {
-          "version": 1,
-          "kind": "analysis",
-          "title": "t",
-          "catalog": "Totals",
-          "cube": "Sales",
-          "rows": [
-            {
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "showSubtotals": true
-            },
-            {
-              "level": "[Markets].[Country]",
-              "hierarchy": "[Markets]",
-              "caption": "Country"
-            }
-          ],
-          "columns": [],
-          "measures": [
-            {
-              "id": "Amount",
-              "kind": "base",
-              "base": "[Measures].[Amount]",
-              "caption": "Amount"
-            }
-          ],
-          "filters": [
-            {
-              "id": "terr",
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "kind": "members",
-              "mode": "include",
-              "members": [
-                {
-                  "u": "[Markets].[EMEA]",
-                  "c": "EMEA"
-                }
-              ],
-              "prompt": {
-                "label": "Territory",
-                "multi": false
-              }
-            },
-            {
-              "id": "line",
-              "level": "[Product].[Line]",
-              "hierarchy": "[Product]",
-              "caption": "Line",
-              "kind": "members",
-              "mode": "exclude",
-              "members": [
-                {
-                  "u": "[Product].[Planes]",
-                  "c": "Planes"
-                },
-                {
-                  "u": "[Product].[Ships]",
-                  "c": "Ships"
-                }
-              ],
-              "prompt": {
-                "label": "Line",
-                "multi": true
-              }
-            }
-          ],
-          "view": "table",
-          "options": {
-            "showEmpty": false,
-            "grandTotalRows": true,
-            "grandTotalCols": true,
-            "legend": "top",
-            "dataLabels": false,
-            "palette": "default",
-            "emptyCellText": "",
-            "autoRefresh": true
-          },
-          "exec": {
-            "build": 1,
-            "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]",
-            "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}",
-            "totals": [
-              {
-                "rows": 0,
-                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]"
-              },
-              {
-                "rows": "grand",
-                "mdx": "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]"
-              }
-            ],
-            "measureCaptions": {
-              "[Measures].[Amount]": "Amount"
-            },
-            "filterText": "Territory is EMEA",
-            "filterParts": [
-              {
-                "param": "terr",
-                "text": "Territory is EMEA"
-              }
-            ],
-            "params": [
-              {
-                "name": "terr",
-                "label": "Territory",
-                "level": "[Markets].[Territory]",
-                "hierarchy": "[Markets]",
-                "mode": "include",
-                "values": [
-                  {
-                    "u": "[Markets].[EMEA]",
-                    "c": "EMEA"
-                  }
-                ]
-              }
-            ]
-          }
+        } ],
+        "view" : "table",
+        "options" : {
+          "showEmpty" : false,
+          "grandTotalRows" : true,
+          "grandTotalCols" : true,
+          "legend" : "top",
+          "dataLabels" : false,
+          "palette" : "default",
+          "emptyCellText" : "",
+          "autoRefresh" : true
         },
-        "choices": {
-          "line": []
-        }
-      }
-    },
-    {
-      "name": "several values",
-      "spec": {
-        "version": 1,
-        "kind": "analysis",
-        "title": "t",
-        "catalog": "Totals",
-        "cube": "Sales",
-        "rows": [
-          {
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "showSubtotals": true
+        "exec" : {
+          "build" : 1,
+          "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
+          "totalsMdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
+          "totals" : [ {
+            "rows" : 0,
+            "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+          }, {
+            "rows" : "grand",
+            "mdx" : "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+          } ],
+          "measureCaptions" : {
+            "[Measures].[Amount]" : "Amount"
           },
-          {
-            "level": "[Markets].[Country]",
-            "hierarchy": "[Markets]",
-            "caption": "Country"
-          }
-        ],
-        "columns": [],
-        "measures": [
-          {
-            "id": "Amount",
-            "kind": "base",
-            "base": "[Measures].[Amount]",
-            "caption": "Amount"
-          }
-        ],
-        "filters": [
-          {
-            "id": "terr",
-            "level": "[Markets].[Territory]",
-            "hierarchy": "[Markets]",
-            "caption": "Territory",
-            "kind": "members",
-            "mode": "include",
-            "members": [
-              {
-                "u": "[Markets].[EMEA]",
-                "c": "EMEA"
-              }
-            ],
-            "prompt": {
-              "label": "Territory",
-              "multi": false
-            }
-          },
-          {
-            "id": "line",
-            "level": "[Product].[Line]",
-            "hierarchy": "[Product]",
-            "caption": "Line",
-            "kind": "members",
-            "mode": "exclude",
-            "members": [
-              {
-                "u": "[Product].[Planes]",
-                "c": "Planes"
-              },
-              {
-                "u": "[Product].[Ships]",
-                "c": "Ships"
-              }
-            ],
-            "prompt": {
-              "label": "Line",
-              "multi": true
-            }
-          }
-        ],
-        "view": "table",
-        "options": {
-          "showEmpty": false,
-          "grandTotalRows": true,
-          "grandTotalCols": true,
-          "legend": "top",
-          "dataLabels": false,
-          "palette": "default",
-          "emptyCellText": "",
-          "autoRefresh": true
+          "filterText" : "Territory is EMEA; Line is not Planes, Ships",
+          "filterParts" : [ {
+            "param" : "terr",
+            "text" : "Territory is EMEA"
+          }, {
+            "param" : "line",
+            "text" : "Line is not Planes, Ships"
+          } ],
+          "params" : [ {
+            "name" : "terr",
+            "label" : "Territory",
+            "level" : "[Markets].[Territory]",
+            "hierarchy" : "[Markets]",
+            "mode" : "include",
+            "values" : [ {
+              "u" : "[Markets].[EMEA]",
+              "c" : "EMEA"
+            } ]
+          }, {
+            "name" : "line",
+            "label" : "Line",
+            "level" : "[Product].[Line]",
+            "hierarchy" : "[Product]",
+            "mode" : "exclude",
+            "values" : [ {
+              "u" : "[Product].[Planes]",
+              "c" : "Planes"
+            }, {
+              "u" : "[Product].[Ships]",
+              "c" : "Ships"
+            } ]
+          } ]
         }
       },
-      "choices": {
-        "terr": [
-          {
-            "u": "[Markets].[NA]",
-            "c": "not the cube's caption"
-          }
-        ],
-        "line": [
-          {
-            "u": "[Product].[Cars]",
-            "c": "not the cube's caption"
-          },
-          {
-            "u": "[Product].[Ships]",
-            "c": "not the cube's caption"
-          }
-        ]
-      },
-      "table": {
-        "USA": 10,
-        "Grand total": 10
-      },
-      "subtitle": "Territory: NA; Line excludes Cars, Ships",
-      "request": {
-        "file": {
-          "version": 1,
-          "kind": "analysis",
-          "title": "t",
-          "catalog": "Totals",
-          "cube": "Sales",
-          "rows": [
-            {
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "showSubtotals": true
-            },
-            {
-              "level": "[Markets].[Country]",
-              "hierarchy": "[Markets]",
-              "caption": "Country"
-            }
-          ],
-          "columns": [],
-          "measures": [
-            {
-              "id": "Amount",
-              "kind": "base",
-              "base": "[Measures].[Amount]",
-              "caption": "Amount"
-            }
-          ],
-          "filters": [
-            {
-              "id": "terr",
-              "level": "[Markets].[Territory]",
-              "hierarchy": "[Markets]",
-              "caption": "Territory",
-              "kind": "members",
-              "mode": "include",
-              "members": [
-                {
-                  "u": "[Markets].[EMEA]",
-                  "c": "EMEA"
-                }
-              ],
-              "prompt": {
-                "label": "Territory",
-                "multi": false
-              }
-            },
-            {
-              "id": "line",
-              "level": "[Product].[Line]",
-              "hierarchy": "[Product]",
-              "caption": "Line",
-              "kind": "members",
-              "mode": "exclude",
-              "members": [
-                {
-                  "u": "[Product].[Planes]",
-                  "c": "Planes"
-                },
-                {
-                  "u": "[Product].[Ships]",
-                  "c": "Ships"
-                }
-              ],
-              "prompt": {
-                "label": "Line",
-                "multi": true
-              }
-            }
-          ],
-          "view": "table",
-          "options": {
-            "showEmpty": false,
-            "grandTotalRows": true,
-            "grandTotalCols": true,
-            "legend": "top",
-            "dataLabels": false,
-            "palette": "default",
-            "emptyCellText": "",
-            "autoRefresh": true
-          },
-          "exec": {
-            "build": 1,
-            "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
-            "totalsMdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
-            "totals": [
-              {
-                "rows": 0,
-                "mdx": "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
-              },
-              {
-                "rows": "grand",
-                "mdx": "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
-              }
-            ],
-            "measureCaptions": {
-              "[Measures].[Amount]": "Amount"
-            },
-            "filterText": "Territory is EMEA; Line is not Planes, Ships",
-            "filterParts": [
-              {
-                "param": "terr",
-                "text": "Territory is EMEA"
-              },
-              {
-                "param": "line",
-                "text": "Line is not Planes, Ships"
-              }
-            ],
-            "params": [
-              {
-                "name": "terr",
-                "label": "Territory",
-                "level": "[Markets].[Territory]",
-                "hierarchy": "[Markets]",
-                "mode": "include",
-                "values": [
-                  {
-                    "u": "[Markets].[EMEA]",
-                    "c": "EMEA"
-                  }
-                ]
-              },
-              {
-                "name": "line",
-                "label": "Line",
-                "level": "[Product].[Line]",
-                "hierarchy": "[Product]",
-                "mode": "exclude",
-                "values": [
-                  {
-                    "u": "[Product].[Planes]",
-                    "c": "Planes"
-                  },
-                  {
-                    "u": "[Product].[Ships]",
-                    "c": "Ships"
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        "choices": {
-          "terr": [
-            {
-              "u": "[Markets].[NA]",
-              "c": "not the cube's caption"
-            }
-          ],
-          "line": [
-            {
-              "u": "[Product].[Cars]",
-              "c": "not the cube's caption"
-            },
-            {
-              "u": "[Product].[Ships]",
-              "c": "not the cube's caption"
-            }
-          ]
-        }
+      "choices" : {
+        "terr" : [ {
+          "u" : "[Markets].[NA]",
+          "c" : "not the cube's caption"
+        } ]
       }
     }
-  ]
+  }, {
+    "name" : "All territories",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "terr",
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Markets].[EMEA]",
+          "c" : "EMEA"
+        } ],
+        "prompt" : {
+          "label" : "Territory",
+          "multi" : false
+        }
+      }, {
+        "id" : "line",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "members",
+        "mode" : "exclude",
+        "members" : [ {
+          "u" : "[Product].[Planes]",
+          "c" : "Planes"
+        }, {
+          "u" : "[Product].[Ships]",
+          "c" : "Ships"
+        } ],
+        "prompt" : {
+          "label" : "Line",
+          "multi" : true
+        }
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
+    },
+    "choices" : {
+      "terr" : [ ]
+    },
+    "table" : {
+      "Canada" : 100,
+      "France" : 150,
+      "Italy" : 500,
+      "Spain" : 80,
+      "USA" : 700,
+      "Grand total" : 1530
+    },
+    "subtitle" : "Line is not Planes, Ships",
+    "request" : {
+      "file" : {
+        "version" : 1,
+        "kind" : "analysis",
+        "title" : "t",
+        "catalog" : "Totals",
+        "cube" : "Sales",
+        "rows" : [ {
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "showSubtotals" : true
+        }, {
+          "level" : "[Markets].[Country]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Country"
+        } ],
+        "columns" : [ ],
+        "measures" : [ {
+          "id" : "Amount",
+          "kind" : "base",
+          "base" : "[Measures].[Amount]",
+          "caption" : "Amount"
+        } ],
+        "filters" : [ {
+          "id" : "terr",
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "kind" : "members",
+          "mode" : "include",
+          "members" : [ {
+            "u" : "[Markets].[EMEA]",
+            "c" : "EMEA"
+          } ],
+          "prompt" : {
+            "label" : "Territory",
+            "multi" : false
+          }
+        }, {
+          "id" : "line",
+          "level" : "[Product].[Line]",
+          "hierarchy" : "[Product]",
+          "caption" : "Line",
+          "kind" : "members",
+          "mode" : "exclude",
+          "members" : [ {
+            "u" : "[Product].[Planes]",
+            "c" : "Planes"
+          }, {
+            "u" : "[Product].[Ships]",
+            "c" : "Ships"
+          } ],
+          "prompt" : {
+            "label" : "Line",
+            "multi" : true
+          }
+        } ],
+        "view" : "table",
+        "options" : {
+          "showEmpty" : false,
+          "grandTotalRows" : true,
+          "grandTotalCols" : true,
+          "legend" : "top",
+          "dataLabels" : false,
+          "palette" : "default",
+          "emptyCellText" : "",
+          "autoRefresh" : true
+        },
+        "exec" : {
+          "build" : 1,
+          "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
+          "totalsMdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
+          "totals" : [ {
+            "rows" : 0,
+            "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Territory].Members) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+          }, {
+            "rows" : "grand",
+            "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {Ancestor([Markets].DefaultMember, [Markets].Levels(0))} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+          } ],
+          "measureCaptions" : {
+            "[Measures].[Amount]" : "Amount"
+          },
+          "filterText" : "Line is not Planes, Ships",
+          "filterParts" : [ {
+            "param" : "line",
+            "text" : "Line is not Planes, Ships"
+          } ],
+          "params" : [ {
+            "name" : "line",
+            "label" : "Line",
+            "level" : "[Product].[Line]",
+            "hierarchy" : "[Product]",
+            "mode" : "exclude",
+            "values" : [ {
+              "u" : "[Product].[Planes]",
+              "c" : "Planes"
+            }, {
+              "u" : "[Product].[Ships]",
+              "c" : "Ships"
+            } ]
+          } ]
+        }
+      },
+      "choices" : {
+        "terr" : [ ]
+      }
+    }
+  }, {
+    "name" : "All of an excluding prompt leaves nothing out",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "terr",
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Markets].[EMEA]",
+          "c" : "EMEA"
+        } ],
+        "prompt" : {
+          "label" : "Territory",
+          "multi" : false
+        }
+      }, {
+        "id" : "line",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "members",
+        "mode" : "exclude",
+        "members" : [ {
+          "u" : "[Product].[Planes]",
+          "c" : "Planes"
+        }, {
+          "u" : "[Product].[Ships]",
+          "c" : "Ships"
+        } ],
+        "prompt" : {
+          "label" : "Line",
+          "multi" : true
+        }
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
+    },
+    "choices" : {
+      "line" : [ ]
+    },
+    "table" : {
+      "France" : 450,
+      "Italy" : 500,
+      "Spain" : 100,
+      "Grand total" : 1050
+    },
+    "subtitle" : "Territory is EMEA",
+    "request" : {
+      "file" : {
+        "version" : 1,
+        "kind" : "analysis",
+        "title" : "t",
+        "catalog" : "Totals",
+        "cube" : "Sales",
+        "rows" : [ {
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "showSubtotals" : true
+        }, {
+          "level" : "[Markets].[Country]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Country"
+        } ],
+        "columns" : [ ],
+        "measures" : [ {
+          "id" : "Amount",
+          "kind" : "base",
+          "base" : "[Measures].[Amount]",
+          "caption" : "Amount"
+        } ],
+        "filters" : [ {
+          "id" : "terr",
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "kind" : "members",
+          "mode" : "include",
+          "members" : [ {
+            "u" : "[Markets].[EMEA]",
+            "c" : "EMEA"
+          } ],
+          "prompt" : {
+            "label" : "Territory",
+            "multi" : false
+          }
+        }, {
+          "id" : "line",
+          "level" : "[Product].[Line]",
+          "hierarchy" : "[Product]",
+          "caption" : "Line",
+          "kind" : "members",
+          "mode" : "exclude",
+          "members" : [ {
+            "u" : "[Product].[Planes]",
+            "c" : "Planes"
+          }, {
+            "u" : "[Product].[Ships]",
+            "c" : "Ships"
+          } ],
+          "prompt" : {
+            "label" : "Line",
+            "multi" : true
+          }
+        } ],
+        "view" : "table",
+        "options" : {
+          "showEmpty" : false,
+          "grandTotalRows" : true,
+          "grandTotalCols" : true,
+          "legend" : "top",
+          "dataLabels" : false,
+          "palette" : "default",
+          "emptyCellText" : "",
+          "autoRefresh" : true
+        },
+        "exec" : {
+          "build" : 1,
+          "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]",
+          "totalsMdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}",
+          "totals" : [ {
+            "rows" : 0,
+            "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]"
+          }, {
+            "rows" : "grand",
+            "mdx" : "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]"
+          } ],
+          "measureCaptions" : {
+            "[Measures].[Amount]" : "Amount"
+          },
+          "filterText" : "Territory is EMEA",
+          "filterParts" : [ {
+            "param" : "terr",
+            "text" : "Territory is EMEA"
+          } ],
+          "params" : [ {
+            "name" : "terr",
+            "label" : "Territory",
+            "level" : "[Markets].[Territory]",
+            "hierarchy" : "[Markets]",
+            "mode" : "include",
+            "values" : [ {
+              "u" : "[Markets].[EMEA]",
+              "c" : "EMEA"
+            } ]
+          } ]
+        }
+      },
+      "choices" : {
+        "line" : [ ]
+      }
+    }
+  }, {
+    "name" : "several values",
+    "spec" : {
+      "version" : 1,
+      "kind" : "analysis",
+      "title" : "t",
+      "catalog" : "Totals",
+      "cube" : "Sales",
+      "rows" : [ {
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "showSubtotals" : true
+      }, {
+        "level" : "[Markets].[Country]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Country"
+      } ],
+      "columns" : [ ],
+      "measures" : [ {
+        "id" : "Amount",
+        "kind" : "base",
+        "base" : "[Measures].[Amount]",
+        "caption" : "Amount"
+      } ],
+      "filters" : [ {
+        "id" : "terr",
+        "level" : "[Markets].[Territory]",
+        "hierarchy" : "[Markets]",
+        "caption" : "Territory",
+        "kind" : "members",
+        "mode" : "include",
+        "members" : [ {
+          "u" : "[Markets].[EMEA]",
+          "c" : "EMEA"
+        } ],
+        "prompt" : {
+          "label" : "Territory",
+          "multi" : false
+        }
+      }, {
+        "id" : "line",
+        "level" : "[Product].[Line]",
+        "hierarchy" : "[Product]",
+        "caption" : "Line",
+        "kind" : "members",
+        "mode" : "exclude",
+        "members" : [ {
+          "u" : "[Product].[Planes]",
+          "c" : "Planes"
+        }, {
+          "u" : "[Product].[Ships]",
+          "c" : "Ships"
+        } ],
+        "prompt" : {
+          "label" : "Line",
+          "multi" : true
+        }
+      } ],
+      "view" : "table",
+      "options" : {
+        "showEmpty" : false,
+        "grandTotalRows" : true,
+        "grandTotalCols" : true,
+        "legend" : "top",
+        "dataLabels" : false,
+        "palette" : "default",
+        "emptyCellText" : "",
+        "autoRefresh" : true
+      }
+    },
+    "choices" : {
+      "terr" : [ {
+        "u" : "[Markets].[NA]",
+        "c" : "not the cube's caption"
+      } ],
+      "line" : [ {
+        "u" : "[Product].[Cars]",
+        "c" : "not the cube's caption"
+      }, {
+        "u" : "[Product].[Ships]",
+        "c" : "not the cube's caption"
+      } ]
+    },
+    "table" : {
+      "USA" : 10,
+      "Grand total" : 10
+    },
+    "subtitle" : "Territory: NA; Line excludes Cars, Ships",
+    "request" : {
+      "file" : {
+        "version" : 1,
+        "kind" : "analysis",
+        "title" : "t",
+        "catalog" : "Totals",
+        "cube" : "Sales",
+        "rows" : [ {
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "showSubtotals" : true
+        }, {
+          "level" : "[Markets].[Country]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Country"
+        } ],
+        "columns" : [ ],
+        "measures" : [ {
+          "id" : "Amount",
+          "kind" : "base",
+          "base" : "[Measures].[Amount]",
+          "caption" : "Amount"
+        } ],
+        "filters" : [ {
+          "id" : "terr",
+          "level" : "[Markets].[Territory]",
+          "hierarchy" : "[Markets]",
+          "caption" : "Territory",
+          "kind" : "members",
+          "mode" : "include",
+          "members" : [ {
+            "u" : "[Markets].[EMEA]",
+            "c" : "EMEA"
+          } ],
+          "prompt" : {
+            "label" : "Territory",
+            "multi" : false
+          }
+        }, {
+          "id" : "line",
+          "level" : "[Product].[Line]",
+          "hierarchy" : "[Product]",
+          "caption" : "Line",
+          "kind" : "members",
+          "mode" : "exclude",
+          "members" : [ {
+            "u" : "[Product].[Planes]",
+            "c" : "Planes"
+          }, {
+            "u" : "[Product].[Ships]",
+            "c" : "Ships"
+          } ],
+          "prompt" : {
+            "label" : "Line",
+            "multi" : true
+          }
+        } ],
+        "view" : "table",
+        "options" : {
+          "showEmpty" : false,
+          "grandTotalRows" : true,
+          "grandTotalCols" : true,
+          "legend" : "top",
+          "dataLabels" : false,
+          "palette" : "default",
+          "emptyCellText" : "",
+          "autoRefresh" : true
+        },
+        "exec" : {
+          "build" : 1,
+          "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
+          "totalsMdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin({Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country]))}, {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)})",
+          "totals" : [ {
+            "rows" : 0,
+            "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Territory].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Territory]))) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+          }, {
+            "rows" : "grand",
+            "mdx" : "WITH\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants(/*@p:terr*/{[Markets].[EMEA]}/*@/p*/, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+          } ],
+          "measureCaptions" : {
+            "[Measures].[Amount]" : "Amount"
+          },
+          "filterText" : "Territory is EMEA; Line is not Planes, Ships",
+          "filterParts" : [ {
+            "param" : "terr",
+            "text" : "Territory is EMEA"
+          }, {
+            "param" : "line",
+            "text" : "Line is not Planes, Ships"
+          } ],
+          "params" : [ {
+            "name" : "terr",
+            "label" : "Territory",
+            "level" : "[Markets].[Territory]",
+            "hierarchy" : "[Markets]",
+            "mode" : "include",
+            "values" : [ {
+              "u" : "[Markets].[EMEA]",
+              "c" : "EMEA"
+            } ]
+          }, {
+            "name" : "line",
+            "label" : "Line",
+            "level" : "[Product].[Line]",
+            "hierarchy" : "[Product]",
+            "mode" : "exclude",
+            "values" : [ {
+              "u" : "[Product].[Planes]",
+              "c" : "Planes"
+            }, {
+              "u" : "[Product].[Ships]",
+              "c" : "Ships"
+            } ]
+          } ]
+        }
+      },
+      "choices" : {
+        "terr" : [ {
+          "u" : "[Markets].[NA]",
+          "c" : "not the cube's caption"
+        } ],
+        "line" : [ {
+          "u" : "[Product].[Cars]",
+          "c" : "not the cube's caption"
+        }, {
+          "u" : "[Product].[Ships]",
+          "c" : "not the cube's caption"
+        } ]
+      }
+    }
+  } ]
 }
