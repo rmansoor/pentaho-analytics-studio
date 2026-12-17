@@ -546,7 +546,9 @@ public class OlapResource {
           } else if ( v != null ) {
             v = String.valueOf( v );
           }
-          row.add( new Object[] { v, cell.getFormattedValue() } );
+          // Mondrian's |text|style=colour form is split here, so the grid shows the text in that colour (CWBA-476)
+          StyledValue f = StyledValue.of( cell.getFormattedValue() );
+          row.add( f.style == null ? new Object[] { v, f.text } : new Object[] { v, f.text, f.style } );
         }
         cells.add( row );
       }
