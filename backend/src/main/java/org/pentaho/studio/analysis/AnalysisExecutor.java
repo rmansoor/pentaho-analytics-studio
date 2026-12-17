@@ -8,17 +8,16 @@ import org.olap4j.Cell;
 import org.olap4j.CellSet;
 import org.olap4j.CellSetAxis;
 import org.olap4j.OlapConnection;
+import org.olap4j.OlapException;
 import org.olap4j.OlapStatement;
 import org.olap4j.Position;
 import org.olap4j.metadata.Member;
-import org.pentaho.platform.engine.core.system.PentahoSessionHolder;
-import org.pentaho.platform.engine.core.system.PentahoSystem;
-import org.pentaho.platform.plugin.action.olap.IOlapService;
 import org.pentaho.studio.mdx.CubeModel;
 import org.pentaho.studio.mdx.InvalidSpec;
 import org.pentaho.studio.mdx.PivotBuilder;
 import org.pentaho.studio.mdx.SavedAnalysis;
 import org.pentaho.studio.olap.OlapResource;
+import org.pentaho.studio.olap.StyledValue;
 import org.pentaho.studio.util.Json;
 
 import java.time.LocalDate;
@@ -116,7 +115,7 @@ public class AnalysisExecutor {
     String catalog = Json.required( f, "catalog" );
     try ( OlapConnection con = connect( catalog );
           OlapStatement st = con.createStatement() ) {
-      CellSet cs = st.executeOlapQuery( mdx );
+      CellSet cs = execute( st, mdx );
       t.subtitle = withPeriods( t.subtitle, run.periods, con, Json.text( f, "cube", "" ) );
       CellSetAxis cols = cs.getAxes().get( 0 );
       CellSetAxis rows = cs.getAxes().size() > 1 ? cs.getAxes().get( 1 ) : null;
@@ -168,7 +167,7 @@ public class AnalysisExecutor {
         for ( int c = 0; c < cols.getPositionCount(); c++ ) {
           Cell cell = rows == null ? cs.getCell( c ) : cs.getCell( cols.getPositions().get( c ), rows.getPositions().get( r ) );
           Object v = cell.isNull() || cell.isError() ? null : cell.getValue();
-          cells.add( v == null ? "" : cell.getFormattedValue() );
+          cells.add( v == null ? "" : StyledValue.text( cell.getFormattedValue() ) );
           raw.add( v instanceof Number ? ( (Number) v ).doubleValue() : v );
         }
         t.addRow( TableData.RowKind.DATA, cells, raw );
@@ -281,13 +280,17 @@ public class AnalysisExecutor {
     return OlapResource.describe( catalog, cube );
   }
 
+  private static CellSet execute( OlapStatement st, String mdx ) throws Exception {
+    try {
+      return st.executeOlapQuery( mdx );
+    } catch ( OlapException e ) {
+      throw OlapResource.orNoAccess( e );
+    }
+  }
+
   /** The cube, as the current user may see it; replaceable in tests. */
   protected OlapConnection connect( String catalog ) throws Exception {
-    IOlapService olap = PentahoSystem.get( IOlapService.class, "IOlapService", PentahoSessionHolder.getSession() );
-    if ( olap == null ) {
-      olap = PentahoSystem.get( IOlapService.class );
-    }
-    return olap.getConnection( catalog, PentahoSessionHolder.getSession() );
+    return new OlapResource().connect( catalog );
   }
 
   /** The filter text with the periods each date filter covers: "Month: last 3 (2026 Oct to 2026 Dec)". */
@@ -343,7 +346,7 @@ public class AnalysisExecutor {
    */
   static Map<String, Object[]> totals( OlapConnection con, String mdx ) {
     try ( OlapStatement st = con.createStatement() ) {
-      CellSet cs = st.executeOlapQuery( mdx );
+      CellSet cs = execute( st, mdx );
       Map<String, Object[]> out = new HashMap<>();
       CellSetAxis cols = cs.getAxes().get( 0 );
       for ( int c = 0; c < cols.getPositionCount(); c++ ) {
@@ -353,7 +356,7 @@ public class AnalysisExecutor {
         }
         Cell cell = cs.getCell( c );
         Object v = cell.isNull() || cell.isError() ? null : cell.getValue();
-        out.put( key.toString(), new Object[] { v, v == null ? null : cell.getFormattedValue() } );
+        out.put( key.toString(), new Object[] { v, v == null ? null : StyledValue.text( cell.getFormattedValue() ) } );
       }
       return out;
     } catch ( Exception e ) {
