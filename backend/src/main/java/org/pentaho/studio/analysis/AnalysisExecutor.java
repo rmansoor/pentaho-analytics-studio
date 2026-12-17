@@ -64,7 +64,8 @@ public class AnalysisExecutor {
     JsonNode built = rebuilt( file, today );
     TableData t = toTable( built == null ? file : built, params, today );
     if ( built == null && SavedAnalysis.mayDiffer( file, file.path( "exec" ), List.of() ) ) {
-      t.notice = SavedAnalysis.MAY_DIFFER;
+      t.addNotice( SavedAnalysis.MAY_DIFFER );
+      t.saveAgain = true;
     }
     return t;
   }
@@ -176,7 +177,7 @@ public class AnalysisExecutor {
       if ( totalsMdx != null && rows != null && !rowLevels.isEmpty() ) {
         Map<String, Object[]> byKey = totals( con, totalsMdx );
         if ( byKey == null ) {
-          t.subtitle = ( t.subtitle == null || t.subtitle.isBlank() ? "" : t.subtitle + "  ·  " ) + "The grand total couldn't be worked out";
+          t.addNotice( SavedAnalysis.TOTALS_MISSING );
         } else {
           List<String> cells = new ArrayList<>();
           List<Object> raw = new ArrayList<>();
@@ -193,15 +194,18 @@ public class AnalysisExecutor {
           t.addRow( TableData.RowKind.TOTAL, cells, raw );
         }
       }
-      t.pivot = pivot( f, exec, params, con, cs );
+      t.pivot = pivot( t, f, exec, params, con, cs );
     }
     t.paper = Json.text( f.path( "options" ), "paper", null );
     t.orientation = Json.text( f.path( "options" ), "orientation", null );
     return t;
   }
 
-  /** The table as the screen shows it (CWBA-449), or null: then the report has the plain rows, as before. */
-  private PivotLayout pivot( JsonNode f, JsonNode exec, StudioParams params, OlapConnection con, CellSet cs ) {
+  /**
+   * The table as the screen shows it (CWBA-449), or null: then the report has the plain rows, as before. The reader is
+   * told when that wasn't to be expected; about an old stored query, {@link SavedAnalysis#mayDiffer} decides.
+   */
+  private PivotLayout pivot( TableData t, JsonNode f, JsonNode exec, StudioParams params, OlapConnection con, CellSet cs ) {
     try {
       if ( !f.path( "measures" ).isArray() || f.path( "measures" ).isEmpty() || !SavedAnalysis.hasWholeTable( f, exec ) ) {
         return null;
@@ -209,24 +213,29 @@ public class AnalysisExecutor {
       PivotBuilder.Result data = result( cs );
       JsonNode cube = PivotBuilder.fits( f, data ) ? describe( Json.text( f, "catalog", "" ), Json.text( f, "cube", "" ) ) : null;
       if ( cube == null ) {
+        LOG.warn( "The table can't be laid out as on screen: its answer isn't that of its definition, or its cube wasn't found" );
+        t.addNotice( SavedAnalysis.PLAIN_ROWS );
         return null;
       }
       List<PivotBuilder.Result> totals = new ArrayList<>();
       for ( JsonNode q : exec.path( "totals" ) ) {
-        totals.add( answer( con, params.applyMdx( Json.text( q, "mdx", null ), exec.path( "params" ) ) ) );
+        String mdx = params.applyMdx( Json.text( q, "mdx", null ), exec.path( "params" ) );
+        PivotBuilder.Result answer = mdx == null ? null : answer( con, mdx );
+        if ( mdx != null && answer == null ) {
+          t.addNotice( SavedAnalysis.TOTALS_MISSING );
+        }
+        totals.add( answer ); // without one its cells stay blank, as on screen
       }
       return PivotBuilder.build( f, new CubeModel( cube ), data, exec.path( "totals" ), totals );
     } catch ( Exception | LinkageError e ) {
       LOG.warn( "The table can't be laid out as on screen; the report has its plain rows", e );
+      t.addNotice( SavedAnalysis.PLAIN_ROWS );
       return null;
     }
   }
 
-  /** A totals query's answer; null when there is none, which leaves its cells blank, as on screen. */
+  /** A totals query's answer; null when it failed. */
   private static PivotBuilder.Result answer( OlapConnection con, String mdx ) {
-    if ( mdx == null ) {
-      return null;
-    }
     try ( OlapStatement st = con.createStatement() ) {
       return result( st.executeOlapQuery( mdx ) );
     } catch ( Exception e ) {

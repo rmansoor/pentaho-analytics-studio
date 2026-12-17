@@ -37,6 +37,8 @@ The server's PDF and CSV used to have the plain rows and a grand total. They now
 subtotals, total columns, grouped headings, number formats, colors, data bars and arrows. This applies to **PDF
 (server)**, schedules, and saved analyses in dashboard PDFs.
 
+- If some totals can't be calculated, or the table can't be laid out as on screen, the PDF and the email say so. CSV
+  files hold only the table.
 - **Scheduled CSV files can get more lines and columns**: subtotal rows, total columns and the row's labels on every
   line, as in the CSV downloaded from the screen. Whole numbers are written as 150 instead of 150.0. If another system
   reads such a file, check it, or save a copy of the analysis without subtotals and totals for it.

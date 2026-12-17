@@ -2,27 +2,41 @@ package org.pentaho.studio.olap;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.olap4j.OlapConnection;
+import org.olap4j.OlapException;
+import org.olap4j.OlapStatement;
 import org.pentaho.studio.analysis.AnalysisExecutor;
 import org.pentaho.studio.mdx.CubeModel;
 import org.pentaho.studio.mdx.SavedAnalysis;
 import org.pentaho.studio.render.PivotLayout;
 import org.pentaho.studio.render.StudioParams;
 import org.pentaho.studio.render.TableData;
+import org.pentaho.studio.render.TableRenderer;
 import org.pentaho.studio.util.Json;
 
+import java.io.ByteArrayOutputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -150,6 +164,127 @@ class SavedAnalysisRunTest {
     assertNull( t.pivot );
     assertEquals( rows( whole ), rows( t ) );
     assertEquals( SavedAnalysis.MAY_DIFFER, t.notice );
+  }
+
+  /** The connection, on which statements that {@code broken} picks fail as a database might. */
+  private static OlapConnection failing( OlapConnection con, Predicate<String> broken ) {
+    return (OlapConnection) Proxy.newProxyInstance( SavedAnalysisRunTest.class.getClassLoader(), new Class<?>[] { OlapConnection.class }, ( p, m, a ) -> {
+      Object out = call( con, m, a );
+      return !"createStatement".equals( m.getName() ) ? out
+        : Proxy.newProxyInstance( SavedAnalysisRunTest.class.getClassLoader(), new Class<?>[] { OlapStatement.class }, ( q, n, b ) -> {
+          if ( "executeOlapQuery".equals( n.getName() ) && broken.test( String.valueOf( b[ 0 ] ) ) ) {
+            throw new OlapException( "the database stopped answering" );
+          }
+          return call( out, n, b );
+        } );
+    } );
+  }
+
+  private static Object call( Object on, Method m, Object[] args ) throws Throwable {
+    try {
+      return m.invoke( on, args );
+    } catch ( InvocationTargetException e ) {
+      throw e.getCause();
+    }
+  }
+
+  private static String text( byte[] pdf ) throws Exception {
+    StringBuilder out = new StringBuilder();
+    PdfReader reader = new PdfReader( pdf );
+    for ( int i = 1; i <= reader.getNumberOfPages(); i++ ) {
+      out.append( new PdfTextExtractor( reader ).getTextFromPage( i ) ).append( ' ' );
+    }
+    return out.toString().replaceAll( "\\s+", " " );
+  }
+
+  /** Nobody watches a scheduled PDF, so the reader is told (CWBA-449); a CSV file holds nothing but the table. */
+  private static void told( TableData t, String sentence ) throws Exception {
+    assertEquals( sentence, t.notice );
+    assertFalse( t.saveAgain, "saving it again doesn't help" );
+    ByteArrayOutputStream pdf = new ByteArrayOutputStream();
+    TableRenderer.pdf( t, pdf );
+    assertTrue( text( pdf.toByteArray() ).contains( sentence ), text( pdf.toByteArray() ) );
+    ByteArrayOutputStream csv = new ByteArrayOutputStream();
+    TableRenderer.csv( t, csv );
+    assertFalse( csv.toString( StandardCharsets.UTF_8 ).contains( sentence ) );
+  }
+
+  @Test
+  void theReaderIsToldWhenTotalsFail() throws Exception {
+    JsonNode spec = named( "subtotals on an unfiltered" ).path( "spec" );
+    TableData whole = new Plugin( null ).runSaved( spec, StudioParams.none(), TODAY );
+    ObjectNode exec = SavedAnalysis.exec( spec, new CubeModel( new Plugin( null ).describe( "", spec.path( "cube" ).asText() ) ), TODAY );
+    Set<String> subtotals = new HashSet<>();
+    exec.path( "totals" ).forEach( q -> {
+      if ( q.path( "rows" ).isInt() ) {
+        subtotals.add( q.path( "mdx" ).asText() );
+      }
+    } );
+    assertFalse( subtotals.isEmpty() );
+    for ( Predicate<String> broken : List.<Predicate<String>>of( subtotals::contains, exec.path( "totalsMdx" ).asText()::equals ) ) {
+      boolean[] failed = new boolean[ 1 ];
+      TableData t = new Plugin( null ) {
+        @Override
+        protected OlapConnection connect( String catalog ) throws Exception {
+          return failing( super.connect( catalog ), mdx -> broken.test( mdx ) && ( failed[ 0 ] = true ) );
+        }
+      }.runSaved( spec, StudioParams.none(), TODAY );
+      assertTrue( failed[ 0 ], "the query ran" );
+      assertEquals( rows( whole ), rows( t ) );
+      assertEquals( whole.pivot.rows.size(), t.pivot.rows.size(), "the table stays, with empty cells" );
+      told( t, SavedAnalysis.TOTALS_MISSING );
+    }
+  }
+
+  @Test
+  void theReaderIsToldWhenTheTableCantBeLaidOut() throws Exception {
+    JsonNode spec = named( "subtotals on an unfiltered" ).path( "spec" );
+    TableData whole = new Plugin( null ).runSaved( spec, StudioParams.none(), TODAY );
+    for ( boolean gone : new boolean[] { true, false } ) {
+      int[] asked = new int[ 1 ];
+      TableData t = new Plugin( null ) {
+        @Override
+        protected JsonNode describe( String catalog, String cube ) throws Exception {
+          if ( asked[ 0 ]++ == 0 ) {
+            return super.describe( catalog, cube ); // for the query
+          }
+          if ( gone ) {
+            return null;
+          }
+          throw new IllegalStateException( "no description" );
+        }
+      }.runSaved( spec, StudioParams.none(), TODAY );
+      assertNull( t.pivot );
+      assertEquals( rows( whole ), rows( t ) );
+      told( t, SavedAnalysis.PLAIN_ROWS );
+    }
+  }
+
+  private static List<Integer> depths( JsonNode cube ) {
+    List<Integer> out = new ArrayList<>();
+    for ( JsonNode d : cube.path( "dimensions" ) ) {
+      if ( "Markets".equals( d.path( "name" ).asText() ) ) {
+        d.path( "hierarchies" ).get( 0 ).path( "levels" ).forEach( l -> out.add( l.path( "depth" ).asInt() ) );
+      }
+    }
+    return out;
+  }
+
+  /** The levels a role leaves keep their depth, which filters compare and the table finds its labels by (CWBA-449). */
+  @Test
+  void aRoleThatHidesTheTopFiltersTheSame() throws Exception {
+    JsonNode c = named( "a role that hides the All member, with filters" );
+    String role = c.path( "role" ).asText();
+    String cube = c.path( "spec" ).path( "cube" ).asText();
+    JsonNode limited = new Plugin( role ).describe( "", cube );
+    JsonNode open = new Plugin( null ).describe( "", cube );
+    assertEquals( List.of( 1, 2 ), depths( limited ) );
+    assertEquals( depths( open ), depths( limited ) );
+    TableData t = new Plugin( role ).runSaved( c.path( "spec" ), StudioParams.none(), TODAY );
+    assertNull( t.notice );
+    List<String> labels = new ArrayList<>();
+    t.pivot.rows.forEach( r -> labels.add( r.kind + " " + r.labels ) );
+    assertEquals( List.of( "data [EMEA, France]", "data [EMEA, Spain]", "subtotal [EMEA total, ]", "total [Grand total, ]" ), labels );
   }
 
   /** Otherwise anOldFileShowsWhatTheScreenShows would prove nothing. */
