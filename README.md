@@ -83,6 +83,6 @@ Security:
 - **Small multiples:** each chart scales on its own; there is no shared-scale option.
 - **Date-relative filters:** need the level's `AnalyzerDateFormat` annotation in the Mondrian schema, the same as Analyzer. Without it, use "First / last N".
 - **Drill-through:** applies every filter as the viewer sees it (studio-common `lib/details.ts`). A Top N, last N or measure filter that keeps more than 1,000 members isn't applied: the dialog names it and asks before showing rows.
-- **Totals:** subtotals, column totals and the grand total on screen are the cube's own values (studio-common `lib/totals.ts`). Ranks, running totals, shares of a measure that can't be added up, and trends over periods that are totalled away have none, so those cells are blank. The server's PDF, CSV and scheduled output still has only the grand-total row.
-- **Exports:** `.xlsx` and CSV are built in the browser, and PDF is rendered on the server.
+- **Totals:** subtotals, column totals and the grand total on screen are the cube's own values (studio-common `lib/totals.ts`). Ranks, running totals, shares of a measure that can't be added up, and trends over periods that are totalled away have none, so those cells are blank. The server's PDF, CSV and scheduled output show the same table (`PivotBuilder` in studio-common); an old stored query that can't be rebuilt gives plain rows and a note.
+- **Exports:** `.xlsx` and CSV are built in the browser, and PDF is rendered on the server. Japanese, Chinese and Korean text in PDFs uses the reader's own fonts, and Arabic, Hebrew and Indic scripts aren't supported.
 - **Platform:** no "apply calculated measure to data source".

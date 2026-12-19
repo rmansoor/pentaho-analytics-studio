@@ -216,6 +216,7 @@ public class OlapResource {
           if ( def != null ) {
             hm.put( "allMember", h.hasAll() ? def.getUniqueName() : null );
           }
+          int hidden = hiddenLevels( def );
           List<Map<String, Object>> levels = new ArrayList<>();
           for ( Level l : h.getLevels() ) {
             if ( l.getLevelType() == Level.Type.ALL || !l.isVisible() ) {
@@ -225,7 +226,7 @@ public class OlapResource {
             lm.put( "uniqueName", l.getUniqueName() );
             lm.put( "name", l.getName() );
             lm.put( "caption", l.getCaption() );
-            lm.put( "depth", l.getDepth() );
+            lm.put( "depth", l.getDepth() + hidden );
             lm.put( "levelType", String.valueOf( l.getLevelType() ) );
             lm.put( "cardinality", l.getCardinality() );
             String df = annotation( l, "AnalyzerDateFormat" );
@@ -243,6 +244,18 @@ public class OlapResource {
       out.put( "dimensions", dims );
       return out;
     }
+  }
+
+  /**
+   * How many levels a role hides at the top of a hierarchy (CWBA-449). Mondrian counts a level's depth from the first
+   * one the role shows, but a member's from the real top, and the table matches the two to find its labels.
+   */
+  private static int hiddenLevels( Member member ) {
+    Member top = member;
+    while ( top != null && top.getParentMember() != null ) {
+      top = top.getParentMember();
+    }
+    return top == null ? 0 : Math.max( 0, top.getDepth() - top.getLevel().getDepth() );
   }
 
   /** Members of a level (for filter pickers / prompts). Optional case-insensitive search. */
