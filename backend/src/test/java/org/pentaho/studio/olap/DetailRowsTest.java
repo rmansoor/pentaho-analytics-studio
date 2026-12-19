@@ -114,6 +114,22 @@ class DetailRowsTest {
     assertRows( "Partial", AMOUNT + " WHERE {TopCount([Product].[Line].Members, 1, [Measures].[Amount])}", null, 80, 100, 700 );
   }
 
+  /** The queries Show details makes for subtotals, grand totals and the corner (CWBA-501) list only what the role sees. */
+  @Test
+  void totalsListOnlyTheRowsTheRoleSees() throws Exception {
+    String countries = "Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[NA].[USA]}, [Markets].[Country])))";
+    // the subtotal of NA, the grand total of the countries shown, and the corner with lines across
+    assertRows( "Partial", AMOUNT + " WHERE Intersect(Descendants([Markets].[NA], [Markets].[Country]), " + countries + ")", null, 700 );
+    assertRows( "Partial", AMOUNT + " WHERE " + countries, null, 100, 700 );
+    assertRows( "Partial", AMOUNT + " WHERE CrossJoin(" + countries + ", {[Product].[Cars], [Product].[Planes]})", null, 100, 700 );
+    assertRows( "Two", AMOUNT + " WHERE CrossJoin(" + countries + ", {[Product].[Cars]})", null, 100, 700 );
+    // a total of the whole hierarchy lists only what the role sees
+    assertRows( "UsaOnly", AMOUNT, null, 700 );
+    // a report saved by someone who sees more names a country this role can't see: no rows at all
+    Response r = post( "Partial", AMOUNT + " WHERE Intersect(Descendants([Markets].[NA], [Markets].[Country]), {[Markets].[NA].[USA], [Markets].[NA].[Canada]})" );
+    assertTrue( r.getStatus() >= 400 && !String.valueOf( r.getEntity() ).contains( "rows" ), String.valueOf( r.getEntity() ) );
+  }
+
   @Test
   void severalPartlySeenHierarchiesAreAllLimited() throws Exception {
     assertRows( "Two", AMOUNT + " WHERE ([Calendar].[2004])", null, 500 );

@@ -28,7 +28,7 @@ import { pivotToXlsx } from '@studio/common/lib/xlsx';
 import { serverExport } from '@studio/common/lib/schedule';
 import { ScheduleDialog } from '@studio/common/components/ScheduleDialog';
 import { analysisExec } from '@studio/common/analyzer/exec';
-import { cellMembers, detailsPlan } from '@studio/common/lib/details';
+import { cellMembers, cellTotal, detailsPlan } from '@studio/common/lib/details';
 import { measureName, buildMdx } from '@studio/common/lib/mdx';
 import { isAdditive } from '@studio/common/lib/totals';
 import type { PivotHeaderCell } from '@studio/common/lib/pivot';
@@ -290,6 +290,9 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
     const col = model?.columns[c];
     if (!model || !row || !col) return [];
     const at = cellMembers(model, r, c);
+    // subtotals, grand totals and the total column too (CWBA-501); a total with no value has nothing behind it
+    const total = cellTotal(model, r, c);
+    if (total && row.values[c] === null) return [];
     const base = col.measure.kind === 'base' ? col.measure.base : undefined;
     return [
       {
@@ -300,8 +303,9 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
           setDrill({
             plan: detailsPlan(viewed, meta, depthLookup(meta), base, at),
             value: row.values[c],
-            title: `${col.measure.caption} for ${at.map((m) => m.c).join(' · ') || 'all'}`,
+            title: `${col.measure.caption}${total ? `, ${total.name},` : ''} for ${at.map((m) => m.c).join(' · ') || 'all'}`,
             note: isAdditive(col.measure, meta) ? undefined : "this number isn't a sum, so the rows don't add up to it",
+            shown: total && total.type !== 'AGG' ? total.name : undefined,
           }),
       },
     ];

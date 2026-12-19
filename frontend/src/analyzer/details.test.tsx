@@ -99,3 +99,16 @@ it('asks for nothing when the filters leave no rows', async () => {
   expect(text()).toContain('leave no rows');
   expect(api.drillThrough).not.toHaveBeenCalled();
 });
+
+it('says that a total worked out on screen isn’t what the rows make, without asking for a refresh (CWBA-501)', async () => {
+  await show({ ...drill(plain, 350), shown: 'average of the rows shown' });
+  expect(alert()).toContain('This number is the average of the rows shown, worked out on the screen');
+  expect(alert()).toContain('they make 700, not 350');
+  expect(alert()).not.toContain('Refresh');
+  expect(document.body.textContent).toContain('1 rows');
+});
+
+it('says nothing when a total worked out on screen is what the rows make', async () => {
+  await show({ ...drill(plain, 700), shown: 'sum of the rows shown' });
+  expect(alert()).toBeUndefined();
+});
