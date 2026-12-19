@@ -425,6 +425,8 @@ export interface Drill {
   value: number | null;
   title: string;
   note?: string;
+  /** For a total worked out on screen from the rows shown (a sum, an average…), which one: the cube never made it. */
+  shown?: string;
 }
 
 export function DrillThroughDialog({ open, onClose, catalog, drill, measureCaption }: { open: boolean; onClose: () => void; catalog: string; drill: Drill | null; measureCaption: (u: string) => string }) {
@@ -470,7 +472,12 @@ export function DrillThroughDialog({ open, onClose, catalog, drill, measureCapti
         </div>
       )}
       {why && <div role="alert" className="mb-2 rounded-md border border-line bg-sunken p-3 text-sm text-ink">{why}</div>}
-      {differs && !q.isLoading && !why && (
+      {differs && !q.isLoading && !why && drill?.shown && (
+        <div role="alert" className="mb-2 rounded-md border border-line bg-sunken p-3 text-sm text-ink">
+          This number is the {drill.shown}, worked out on the screen. The rows below are the ones behind those rows; together they make {number(p?.value)}, not {number(drill.value)}.
+        </div>
+      )}
+      {differs && !q.isLoading && !why && !drill?.shown && (
         <div role="alert" className="mb-2 rounded-md border border-line bg-sunken p-3 text-sm text-ink">
           These rows make {number(p?.value)}, not the {number(drill?.value)} you clicked, so they may not be the ones behind it. Refresh the analysis and try again.
         </div>
