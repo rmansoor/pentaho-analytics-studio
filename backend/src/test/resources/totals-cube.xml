@@ -11,6 +11,8 @@
     <DimensionUsage name="Markets" source="Markets" foreignKey="MID"/><DimensionUsage name="Product" source="Product" foreignKey="PID"/><DimensionUsage name="Time" source="Time" foreignKey="Y"/>
     <Measure name="Amount" column="AMT" aggregator="sum" formatString="#,##0"/><Measure name="Cost" column="COST" aggregator="sum" formatString="#,##0"/>
     <Measure name="Average" column="AMT" aggregator="avg" formatString="#,##0.00"/><Measure name="Buyers" column="CUST" aggregator="distinct-count" formatString="#,##0"/>
+    <!-- hidden: totals of Average are worked out from Amount and this (CWBA-416); the other cubes keep Mondrian's own -->
+    <Measure name="Amounts" column="AMT" aggregator="count" visible="false"/>
     <CalculatedMember name="Margin" dimension="Measures"><Formula>([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]</Formula><CalculatedMemberProperty name="FORMAT_STRING" value="0.0%"/></CalculatedMember>
   </Cube>
   <Cube name="Calendar sales"><Table name="F"/>
@@ -38,4 +40,6 @@
   <!-- sees EMEA and the USA, and not the All member -->
   <Role name="Limited"><SchemaGrant access="all"><CubeGrant cube="Sales" access="all"><HierarchyGrant hierarchy="[Markets]" access="custom" topLevel="[Markets].[Territory]" rollupPolicy="partial">
     <MemberGrant member="[Markets].[EMEA]" access="all"/><MemberGrant member="[Markets].[NA].[USA]" access="all"/></HierarchyGrant></CubeGrant></SchemaGrant></Role>
+  <Role name="AverageOnly"><SchemaGrant access="all"><CubeGrant cube="Sales" access="all"><HierarchyGrant hierarchy="[Measures]" access="custom">
+    <MemberGrant member="[Measures].[Average]" access="all"/></HierarchyGrant></CubeGrant></SchemaGrant></Role>
 </Schema>

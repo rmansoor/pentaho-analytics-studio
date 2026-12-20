@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.olap4j.OlapConnection;
 import org.pentaho.platform.api.engine.IPentahoSession;
@@ -65,7 +66,10 @@ class TotalsGoldenTest {
         "insert into P values (1,'Cars'),(2,'Planes'),(3,'Ships')", "insert into Y values (2003),(2004)",
         // buyers repeat across countries, lines and years, so their counts never add up
         "insert into F values (1,1,2003,1,100,60),(1,1,2003,2,50,40),(1,2,2004,1,300,150),(2,1,2003,1,80,70),(2,3,2004,3,20,10),(3,1,2004,2,500,100),"
-          + "(4,1,2003,9,700,600),(4,2,2004,9,10,5),(4,3,2004,8,90,30),(5,1,2003,8,40,39),(5,1,2004,7,60,30)" } ) {
+          + "(4,1,2003,9,700,600),(4,2,2004,9,10,5),(4,3,2004,8,90,30),(5,1,2003,8,40,39),(5,1,2004,7,60,30)",
+        // sales without an amount or a cost: an average and its count leave them out, so sum / count is the average only where
+        // the count counts amounts, not rows (CWBA-416). They change no other measure.
+        "insert into F values (1,2,2004,1,null,null),(4,1,2003,9,null,null),(2,1,2003,1,null,null)" } ) {
         s.execute( sql );
       }
     }
@@ -99,11 +103,16 @@ class TotalsGoldenTest {
 
   /** The endpoint, with its platform service replaced by this cube. */
   static OlapResource resource( String role ) {
+    return resource( role, false );
+  }
+
+  /** @param fresh a schema of its own, which has cached nothing */
+  private static OlapResource resource( String role, boolean fresh ) {
     IOlapService service = (IOlapService) Proxy.newProxyInstance( TotalsGoldenTest.class.getClassLoader(), new Class<?>[] { IOlapService.class }, ( p, m, a ) -> {
       if ( !"getConnection".equals( m.getName() ) ) {
         throw new UnsupportedOperationException( m.getName() );
       }
-      return connect( role );
+      return fresh ? connect( role, ";UseSchemaPool=false;" ) : connect( role );
     } );
     return new OlapResource() {
       @Override
@@ -152,9 +161,77 @@ class TotalsGoldenTest {
     return tests;
   }
 
+  /**
+   * CWBA-416, CWBA-520: Mondrian can't total an average over more members than mondrian.rolap.maxConstraints (1,000 by
+   * default) and leaves the cell blank. Worked out from its sum and count it can. Here the limit is 2, and the grand
+   * total of three countries is the same as without a limit. Distinct counts still can't be totalled; they show a message.
+   */
+  @Test
+  void anAverageIsTotalledOverMoreMembersThanMondrianLists() throws Exception {
+    JsonNode c = null;
+    for ( JsonNode x : JSON.readTree( Files.readString( GOLDEN ) ).path( "cases" ) ) {
+      c = x.path( "name" ).asText().startsWith( "a filter below the subtotal" ) ? x : c;
+    }
+    assertTrue( c != null && c.path( "rows" ).path( "Grand total" ).asText().split( "," ).length == 3, "the case totals three countries" );
+    Object limit = Class.forName( "mondrian.olap.MondrianProperties", true, mondrian ).getMethod( "instance" ).invoke( null );
+    Object maxConstraints = limit.getClass().getField( "MaxConstraints" ).get( limit );
+    java.lang.reflect.Method set = maxConstraints.getClass().getMethod( "set", int.class );
+    int before = ( (Number) maxConstraints.getClass().getMethod( "get" ).invoke( maxConstraints ) ).intValue();
+    set.invoke( maxConstraints, 2 );
+    try {
+      OlapResource olap = resource( null, true );
+      int averages = 0;
+      int blank = 0;
+      for ( int q = 0; q < c.path( "queries" ).size(); q++ ) {
+        String mdx = c.path( "queries" ).path( q ).asText();
+        JsonNode got = run( olap, mdx );
+        // the same question with Mondrian's own average, to show what the limit does to it
+        int select = mdx.indexOf( "SELECT" );
+        JsonNode own = run( olap, mdx.substring( 0, select ) + mdx.substring( select ).replace( "[__avg__Average]", "[Average]" ) );
+        JsonNode want = c.path( "results" ).path( q );
+        assertEquals( want.path( "columns" ), got.path( "columns" ) );
+        assertEquals( want.path( "rows" ), got.path( "rows" ) );
+        for ( int col = 0; col < want.path( "columns" ).size(); col++ ) {
+          JsonNode tuple = want.path( "columns" ).path( col );
+          String measure = tuple.path( tuple.size() - 1 ).path( "u" ).asText();
+          if ( measure.contains( "Buyers" ) ) {
+            continue;
+          }
+          for ( int row = 0; row < want.path( "cells" ).size(); row++ ) {
+            assertEquals( want.path( "cells" ).path( row ).path( col ).path( 0 ), got.path( "cells" ).path( row ).path( col ).path( 0 ), q + ": " + measure + " row " + row );
+            blank += measure.contains( "__avg__Average" ) && got.path( "cells" ).path( row ).path( col ).path( 0 ).isNumber()
+              && own.path( "cells" ).path( row ).path( col ).path( 0 ).isNull() ? 1 : 0;
+            averages += measure.contains( "__avg__Average" ) && got.path( "cells" ).path( row ).path( col ).path( 0 ).isNumber() ? 1 : 0;
+          }
+        }
+      }
+      assertTrue( averages > 0, "averages were asked for as sum / count" );
+      assertTrue( blank > 0, "Mondrian's own average is blank over more members than the limit" );
+    } finally {
+      set.invoke( maxConstraints, before );
+    }
+  }
+
+  /** A role that may not use the sum and the count gets Mondrian's own average: a query naming them would fail. */
+  @Test
+  void aRoleWithoutTheSumAndCountKeepsTheAverage() throws Exception {
+    for ( boolean all : new boolean[] { true, false } ) {
+      JsonNode average = null;
+      for ( JsonNode m : JSON.valueToTree( resource( all ? "Limited" : "AverageOnly", true ).describeCube( "Totals", "Sales" ) ).path( "measures" ) ) {
+        average = "[Measures].[Average]".equals( m.path( "uniqueName" ).asText() ) ? m : average;
+      }
+      assertTrue( average != null, "the role sees the average" );
+      assertEquals( all, average.has( "averageOf" ), String.valueOf( average ) );
+    }
+  }
+
   static OlapConnection connect( String role ) throws Exception {
+    return connect( role, "" );
+  }
+
+  private static OlapConnection connect( String role, String more ) throws Exception {
     String url = "jdbc:mondrian:Jdbc=" + DB + ";JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/totals-cube.xml" ).toURI() + ";"
-      + ( role == null ? "" : "Role=" + role + ";" );
+      + ( role == null ? "" : "Role=" + role + ";" ) + more;
     return driver.connect( url, new Properties() ).unwrap( OlapConnection.class );
   }
 
