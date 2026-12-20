@@ -40,4 +40,6 @@
   <!-- sees EMEA and the USA, and not the All member -->
   <Role name="Limited"><SchemaGrant access="all"><CubeGrant cube="Sales" access="all"><HierarchyGrant hierarchy="[Markets]" access="custom" topLevel="[Markets].[Territory]" rollupPolicy="partial">
     <MemberGrant member="[Markets].[EMEA]" access="all"/><MemberGrant member="[Markets].[NA].[USA]" access="all"/></HierarchyGrant></CubeGrant></SchemaGrant></Role>
+  <Role name="AverageOnly"><SchemaGrant access="all"><CubeGrant cube="Sales" access="all"><HierarchyGrant hierarchy="[Measures]" access="custom">
+    <MemberGrant member="[Measures].[Average]" access="all"/></HierarchyGrant></CubeGrant></SchemaGrant></Role>
 </Schema>

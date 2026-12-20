@@ -181,8 +181,13 @@ class TotalsGoldenTest {
     try {
       OlapResource olap = resource( null, true );
       int averages = 0;
+      int blank = 0;
       for ( int q = 0; q < c.path( "queries" ).size(); q++ ) {
-        JsonNode got = run( olap, c.path( "queries" ).path( q ).asText() );
+        String mdx = c.path( "queries" ).path( q ).asText();
+        JsonNode got = run( olap, mdx );
+        // the same question with Mondrian's own average, to show what the limit does to it
+        int select = mdx.indexOf( "SELECT" );
+        JsonNode own = run( olap, mdx.substring( 0, select ) + mdx.substring( select ).replace( "[__avg__Average]", "[Average]" ) );
         JsonNode want = c.path( "results" ).path( q );
         assertEquals( want.path( "columns" ), got.path( "columns" ) );
         assertEquals( want.path( "rows" ), got.path( "rows" ) );
@@ -194,13 +199,29 @@ class TotalsGoldenTest {
           }
           for ( int row = 0; row < want.path( "cells" ).size(); row++ ) {
             assertEquals( want.path( "cells" ).path( row ).path( col ).path( 0 ), got.path( "cells" ).path( row ).path( col ).path( 0 ), q + ": " + measure + " row " + row );
+            blank += measure.contains( "__avg__Average" ) && got.path( "cells" ).path( row ).path( col ).path( 0 ).isNumber()
+              && own.path( "cells" ).path( row ).path( col ).path( 0 ).isNull() ? 1 : 0;
             averages += measure.contains( "__avg__Average" ) && got.path( "cells" ).path( row ).path( col ).path( 0 ).isNumber() ? 1 : 0;
           }
         }
       }
       assertTrue( averages > 0, "averages were asked for as sum / count" );
+      assertTrue( blank > 0, "Mondrian's own average is blank over more members than the limit" );
     } finally {
       set.invoke( maxConstraints, before );
+    }
+  }
+
+  /** A role that may not use the sum and the count gets Mondrian's own average: a query naming them would fail. */
+  @Test
+  void aRoleWithoutTheSumAndCountKeepsTheAverage() throws Exception {
+    for ( boolean all : new boolean[] { true, false } ) {
+      JsonNode average = null;
+      for ( JsonNode m : JSON.valueToTree( resource( all ? "Limited" : "AverageOnly", true ).describeCube( "Totals", "Sales" ) ).path( "measures" ) ) {
+        average = "[Measures].[Average]".equals( m.path( "uniqueName" ).asText() ) ? m : average;
+      }
+      assertTrue( average != null, "the role sees the average" );
+      assertEquals( all, average.has( "averageOf" ), String.valueOf( average ) );
     }
   }
 
