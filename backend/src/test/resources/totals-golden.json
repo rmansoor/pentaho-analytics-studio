@@ -25,7 +25,11 @@
         "caption" : "Average",
         "description" : null,
         "aggregator" : "AVG",
-        "calculated" : false
+        "calculated" : false,
+        "averageOf" : {
+          "sum" : "[Measures].[Amount]",
+          "count" : "[Measures].[Amounts]"
+        }
       }, {
         "uniqueName" : "[Measures].[Buyers]",
         "name" : "Buyers",
@@ -793,8 +797,8 @@
         "k" : false,
         "key" : "2003"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -883,8 +887,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -986,8 +990,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -1066,7 +1070,7 @@
         "k" : true,
         "key" : "NA"
       } ] ],
-      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.67" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 0.23711340206185566, "23.71%" ], [ 820.0, "820" ], [ 273.3333333333333, "273.33" ], [ 3.0, "3" ], [ 0.6829268292682927, "68.3%" ], [ 0.6829268292682927, "1" ], [ 0.8367346938775511, "83.67%" ], [ 230.0, "230" ], [ 1050.0, "1,050" ], [ 175.0, "175.00" ], [ 3.0, "3" ], [ 0.5904761904761905, "59.0%" ], [ 0.5904761904761905, "1" ], [ 0.5384615384615384, "53.85%" ] ], [ [ 740.0, "740" ], [ 370.0, "370.00" ], [ 2.0, "2" ], [ 0.13648648648648648, "13.6%" ], [ 0.13648648648648648, "0" ], [ 0.7628865979381443, "76.29%" ], [ 160.0, "160" ], [ 53.333333333333336, "53.33" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ], [ 0.16326530612244897, "16.33%" ], [ 740.0, "740" ], [ 900.0, "900" ], [ 180.0, "180.00" ], [ 3.0, "3" ], [ 0.21777777777777776, "21.8%" ], [ 0.21777777777777776, "0" ], [ 0.46153846153846156, "46.15%" ] ] ]
+      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.667" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 0.23711340206185566, "23.71%" ], [ 820.0, "820" ], [ 273.3333333333333, "273.333" ], [ 3.0, "3" ], [ 0.6829268292682927, "68.3%" ], [ 0.6829268292682927, "1" ], [ 0.8367346938775511, "83.67%" ], [ 230.0, "230" ], [ 1050.0, "1,050" ], [ 175.0, "175" ], [ 3.0, "3" ], [ 0.5904761904761905, "59.0%" ], [ 0.5904761904761905, "1" ], [ 0.5384615384615384, "53.85%" ] ], [ [ 740.0, "740" ], [ 370.0, "370" ], [ 2.0, "2" ], [ 0.13648648648648648, "13.6%" ], [ 0.13648648648648648, "0" ], [ 0.7628865979381443, "76.29%" ], [ 160.0, "160" ], [ 53.333333333333336, "53.333" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ], [ 0.16326530612244897, "16.33%" ], [ 740.0, "740" ], [ 900.0, "900" ], [ 180.0, "180" ], [ 3.0, "3" ], [ 0.21777777777777776, "21.8%" ], [ 0.21777777777777776, "0" ], [ 0.46153846153846156, "46.15%" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[2003]",
@@ -1092,8 +1096,8 @@
         "k" : false,
         "key" : "2003"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -1182,8 +1186,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -1285,8 +1289,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -1356,7 +1360,7 @@
         "d" : 0,
         "k" : true
       } ] ],
-      "cells" : [ [ [ 970.0, "970" ], [ 194.0, "194.00" ], [ 4.0, "4" ], [ 0.16597938144329896, "16.6%" ], [ 0.16597938144329896, "0" ], [ 1.0, "100.00%" ], [ 980.0, "980" ], [ 163.33333333333334, "163.33" ], [ 6.0, "6" ], [ 0.6683673469387755, "66.8%" ], [ 0.6683673469387755, "1" ], [ 1.0, "100.00%" ], [ 970.0, "970" ], [ 1950.0, "1,950" ], [ 177.27272727272728, "177.27" ], [ 6.0, "6" ], [ 0.41846153846153844, "41.8%" ], [ 0.41846153846153844, "0" ], [ 1.0, "100.00%" ] ] ]
+      "cells" : [ [ [ 970.0, "970" ], [ 194.0, "194" ], [ 4.0, "4" ], [ 0.16597938144329896, "16.6%" ], [ 0.16597938144329896, "0" ], [ 1.0, "100.00%" ], [ 980.0, "980" ], [ 163.33333333333334, "163.333" ], [ 6.0, "6" ], [ 0.6683673469387755, "66.8%" ], [ 0.6683673469387755, "1" ], [ 1.0, "100.00%" ], [ 970.0, "970" ], [ 1950.0, "1,950" ], [ 177.27272727272728, "177.273" ], [ 6.0, "6" ], [ 0.41846153846153844, "41.8%" ], [ 0.41846153846153844, "0" ], [ 1.0, "100.00%" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[All Times]",
@@ -1380,8 +1384,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -1484,7 +1488,7 @@
         "k" : false,
         "key" : "USA"
       } ] ],
-      "cells" : [ [ [ 450.0, "450" ], [ 150.0, "150.00" ], [ 2.0, "2" ], [ 0.4444444444444444, "44.4%" ], [ 0.4444444444444444, "0" ], [ 0.23076923076923078, "23.08%" ] ], [ [ 500.0, "500" ], [ 500.0, "500.00" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ], [ 0.2564102564102564, "25.64%" ] ], [ [ 100.0, "100" ], [ 50.0, "50.00" ], [ 2.0, "2" ], [ 0.2, "20.0%" ], [ 0.2, "0" ], [ 0.05128205128205128, "5.13%" ] ], [ [ 100.0, "100" ], [ 50.0, "50.00" ], [ 2.0, "2" ], [ 0.31, "31.0%" ], [ 0.31, "0" ], [ 0.05128205128205128, "5.13%" ] ], [ [ 800.0, "800" ], [ 266.6666666666667, "266.67" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ], [ 0.41025641025641024, "41.03%" ] ] ]
+      "cells" : [ [ [ 450.0, "450" ], [ 150.0, "150" ], [ 2.0, "2" ], [ 0.4444444444444444, "44.4%" ], [ 0.4444444444444444, "0" ], [ 0.23076923076923078, "23.08%" ] ], [ [ 500.0, "500" ], [ 500.0, "500" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ], [ 0.2564102564102564, "25.64%" ] ], [ [ 100.0, "100" ], [ 50.0, "50" ], [ 2.0, "2" ], [ 0.2, "20.0%" ], [ 0.2, "0" ], [ 0.05128205128205128, "5.13%" ] ], [ [ 100.0, "100" ], [ 50.0, "50" ], [ 2.0, "2" ], [ 0.31, "31.0%" ], [ 0.31, "0" ], [ 0.05128205128205128, "5.13%" ] ], [ [ 800.0, "800" ], [ 266.6666666666667, "266.667" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ], [ 0.41025641025641024, "41.03%" ] ] ]
     } ],
     "truth" : {
       "EMEA total|2003|Amount" : 230.0,
@@ -1524,7 +1528,7 @@
       "Grand total|Total|Buyers" : 6.0,
       "Grand total|Total|Margin" : 0.41846153846153844
     },
-    "queries" : [ "WITH\n  SET [__rows] AS NonEmpty(Hierarchize([Markets].[Country].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin]})\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf(Sum([__rows], [Measures].[Amount]) = 0, NULL, [Measures].[Amount] / Sum([__rows], [Measures].[Amount])), FORMAT_STRING = \"0.00%\"\n  SET [__ranked_rank] AS Order([__rows], [Measures].[Amount], BDESC)\n  MEMBER [Measures].[__rank] AS IIf(IsEmpty([Measures].[Amount]), NULL, Rank([Markets].CurrentMember, [__ranked_rank])), FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__rank], [Measures].[__prev]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]", "WITH\n  SET [__rows] AS NonEmpty(Hierarchize([Markets].[Country].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin]})\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf(Sum([__rows], [Measures].[Amount]) = 0, NULL, [Measures].[Amount] / Sum([__rows], [Measures].[Amount])), FORMAT_STRING = \"0.00%\"\n  SET [__ranked_rank] AS Order([__rows], [Measures].[Amount], BDESC)\n  MEMBER [Measures].[__rank] AS IIf(IsEmpty([Measures].[Amount]), NULL, Rank([Markets].CurrentMember, [__ranked_rank])), FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__prev]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__prev]})} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Territory].Members) ON ROWS\nFROM [Sales]", "WITH\n  SET [__rows] AS NonEmpty(Hierarchize([Markets].[Country].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin]})\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf(Sum([__rows], [Measures].[Amount]) = 0, NULL, [Measures].[Amount] / Sum([__rows], [Measures].[Amount])), FORMAT_STRING = \"0.00%\"\n  SET [__ranked_rank] AS Order([__rows], [Measures].[Amount], BDESC)\n  MEMBER [Measures].[__rank] AS IIf(IsEmpty([Measures].[Amount]), NULL, Rank([Markets].CurrentMember, [__ranked_rank])), FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__prev]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__prev]})} ON COLUMNS,\n  NON EMPTY {Ancestor([Markets].DefaultMember, [Markets].Levels(0))} ON ROWS\nFROM [Sales]", "WITH\n  SET [__rows] AS NonEmpty(Hierarchize([Markets].[Country].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin]})\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf(Sum([__rows], [Measures].[Amount]) = 0, NULL, [Measures].[Amount] / Sum([__rows], [Measures].[Amount])), FORMAT_STRING = \"0.00%\"\n  SET [__ranked_rank] AS Order([__rows], [Measures].[Amount], BDESC)\n  MEMBER [Measures].[__rank] AS IIf(IsEmpty([Measures].[Amount]), NULL, Rank([Markets].CurrentMember, [__ranked_rank])), FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\nSELECT\n  NON EMPTY CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]" ],
+    "queries" : [ "WITH\n  SET [__rows] AS NonEmpty(Hierarchize([Markets].[Country].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin]})\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf(Sum([__rows], [Measures].[Amount]) = 0, NULL, [Measures].[Amount] / Sum([__rows], [Measures].[Amount])), FORMAT_STRING = \"0.00%\"\n  SET [__ranked_rank] AS Order([__rows], [Measures].[Amount], BDESC)\n  MEMBER [Measures].[__rank] AS IIf(IsEmpty([Measures].[Amount]), NULL, Rank([Markets].CurrentMember, [__ranked_rank])), FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__rank], [Measures].[__prev]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]", "WITH\n  SET [__rows] AS NonEmpty(Hierarchize([Markets].[Country].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin]})\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf(Sum([__rows], [Measures].[Amount]) = 0, NULL, [Measures].[Amount] / Sum([__rows], [Measures].[Amount])), FORMAT_STRING = \"0.00%\"\n  SET [__ranked_rank] AS Order([__rows], [Measures].[Amount], BDESC)\n  MEMBER [Measures].[__rank] AS IIf(IsEmpty([Measures].[Amount]), NULL, Rank([Markets].CurrentMember, [__ranked_rank])), FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__prev]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__prev]})} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Territory].Members) ON ROWS\nFROM [Sales]", "WITH\n  SET [__rows] AS NonEmpty(Hierarchize([Markets].[Country].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin]})\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf(Sum([__rows], [Measures].[Amount]) = 0, NULL, [Measures].[Amount] / Sum([__rows], [Measures].[Amount])), FORMAT_STRING = \"0.00%\"\n  SET [__ranked_rank] AS Order([__rows], [Measures].[Amount], BDESC)\n  MEMBER [Measures].[__rank] AS IIf(IsEmpty([Measures].[Amount]), NULL, Rank([Markets].CurrentMember, [__ranked_rank])), FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__prev]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share], [Measures].[__prev]})} ON COLUMNS,\n  NON EMPTY {Ancestor([Markets].DefaultMember, [Markets].Levels(0))} ON ROWS\nFROM [Sales]", "WITH\n  SET [__rows] AS NonEmpty(Hierarchize([Markets].[Country].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin]})\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__share] AS IIf(Sum([__rows], [Measures].[Amount]) = 0, NULL, [Measures].[Amount] / Sum([__rows], [Measures].[Amount])), FORMAT_STRING = \"0.00%\"\n  SET [__ranked_rank] AS Order([__rows], [Measures].[Amount], BDESC)\n  MEMBER [Measures].[__rank] AS IIf(IsEmpty([Measures].[Amount]), NULL, Rank([Markets].CurrentMember, [__ranked_rank])), FORMAT_STRING = \"#,##0\"\n  MEMBER [Measures].[__prev] AS ([Measures].[Amount], [Time].CurrentMember.Lag(1))\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc], [Measures].[__share]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]" ],
     "layout" : {
       "labels" : [ "Territory", "Country" ],
       "heads" : [ [ {
@@ -2395,8 +2399,8 @@
         "k" : false,
         "key" : "2003"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -2470,8 +2474,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -2543,8 +2547,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -2623,7 +2627,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.67" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 320.0, "320" ], [ 160.0, "160.00" ], [ 2.0, "2" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 550.0, "550" ], [ 110.0, "110.00" ], [ 3.0, "3" ], [ 0.4, "40.0%" ], [ 0.4, "0" ] ], [ [ 700.0, "700" ], [ 700.0, "700.00" ], [ 1.0, "1" ], [ 0.14285714285714285, "14.3%" ], [ 0.14285714285714285, "0" ], [ 100.0, "100" ], [ 50.0, "50.00" ], [ 2.0, "2" ], [ 0.65, "65.0%" ], [ 0.65, "1" ], [ 800.0, "800" ], [ 266.6666666666667, "266.67" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ] ] ]
+      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.667" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 320.0, "320" ], [ 160.0, "160" ], [ 2.0, "2" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 550.0, "550" ], [ 110.0, "110" ], [ 3.0, "3" ], [ 0.4, "40.0%" ], [ 0.4, "0" ] ], [ [ 700.0, "700" ], [ 700.0, "700" ], [ 1.0, "1" ], [ 0.14285714285714285, "14.3%" ], [ 0.14285714285714285, "0" ], [ 100.0, "100" ], [ 50.0, "50" ], [ 2.0, "2" ], [ 0.65, "65.0%" ], [ 0.65, "1" ], [ 800.0, "800" ], [ 266.6666666666667, "266.667" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[2003]",
@@ -2649,8 +2653,8 @@
         "k" : false,
         "key" : "2003"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -2724,8 +2728,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -2797,8 +2801,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -2854,7 +2858,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 930.0, "930" ], [ 232.5, "232.50" ], [ 3.0, "3" ], [ 0.17204301075268819, "17.2%" ], [ 0.17204301075268819, "0" ], [ 420.0, "420" ], [ 105.0, "105.00" ], [ 4.0, "4" ], [ 0.5357142857142857, "53.6%" ], [ 0.5357142857142857, "1" ], [ 1350.0, "1,350" ], [ 168.75, "168.75" ], [ 5.0, "5" ], [ 0.2851851851851852, "28.5%" ], [ 0.2851851851851852, "0" ] ] ]
+      "cells" : [ [ [ 930.0, "930" ], [ 232.5, "232.5" ], [ 3.0, "3" ], [ 0.17204301075268819, "17.2%" ], [ 0.17204301075268819, "0" ], [ 420.0, "420" ], [ 105.0, "105" ], [ 4.0, "4" ], [ 0.5357142857142857, "53.6%" ], [ 0.5357142857142857, "1" ], [ 1350.0, "1,350" ], [ 168.75, "168.75" ], [ 5.0, "5" ], [ 0.2851851851851852, "28.5%" ], [ 0.2851851851851852, "0" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[All Times]",
@@ -2878,8 +2882,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -2952,7 +2956,7 @@
         "k" : false,
         "key" : "USA"
       } ] ],
-      "cells" : [ [ [ 450.0, "450" ], [ 150.0, "150.00" ], [ 2.0, "2" ], [ 0.4444444444444444, "44.4%" ], [ 0.4444444444444444, "0" ] ], [ [ 100.0, "100" ], [ 50.0, "50.00" ], [ 2.0, "2" ], [ 0.2, "20.0%" ], [ 0.2, "0" ] ], [ [ 800.0, "800" ], [ 266.6666666666667, "266.67" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ] ] ]
+      "cells" : [ [ [ 450.0, "450" ], [ 150.0, "150" ], [ 2.0, "2" ], [ 0.4444444444444444, "44.4%" ], [ 0.4444444444444444, "0" ] ], [ [ 100.0, "100" ], [ 50.0, "50" ], [ 2.0, "2" ], [ 0.2, "20.0%" ], [ 0.2, "0" ] ], [ [ 800.0, "800" ], [ 266.6666666666667, "266.667" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ] ] ]
     } ],
     "truth" : {
       "EMEA total|2003|Amount" : 230.0,
@@ -2992,7 +2996,7 @@
       "Grand total|Total|Buyers" : 5.0,
       "Grand total|Total|Margin" : 0.2851851851851852
     },
-    "queries" : [ "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country]))) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country])))\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country]))) ON ROWS\nFROM [Sales]" ],
+    "queries" : [ "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country]))) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country])))\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country]))) ON ROWS\nFROM [Sales]" ],
     "layout" : {
       "labels" : [ "Territory", "Country" ],
       "heads" : [ [ {
@@ -3582,8 +3586,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -3655,8 +3659,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -3735,7 +3739,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400.00" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ], [ 800.0, "800" ], [ 400.0, "400.00" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ], [ [ 10.0, "10" ], [ 10.0, "10.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 10.0, "10" ], [ 10.0, "10.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ] ]
+      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ], [ 800.0, "800" ], [ 400.0, "400" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ], [ [ 10.0, "10" ], [ 10.0, "10" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 10.0, "10" ], [ 10.0, "10" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[2004]",
@@ -3761,8 +3765,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -3834,8 +3838,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -3929,7 +3933,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 300.0, "300" ], [ 300.0, "300.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 300.0, "300" ], [ 300.0, "300.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ], [ [ 500.0, "500" ], [ 500.0, "500.00" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ], [ 500.0, "500" ], [ 500.0, "500.00" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ] ], [ [ 10.0, "10" ], [ 10.0, "10.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 10.0, "10" ], [ 10.0, "10.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ] ]
+      "cells" : [ [ [ 300.0, "300" ], [ 300.0, "300" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 300.0, "300" ], [ 300.0, "300" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ], [ [ 500.0, "500" ], [ 500.0, "500" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ], [ 500.0, "500" ], [ 500.0, "500" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ] ], [ [ 10.0, "10" ], [ 10.0, "10" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 10.0, "10" ], [ 10.0, "10" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[2004]",
@@ -3955,8 +3959,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -4028,8 +4032,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -4092,7 +4096,7 @@
         "d" : 0,
         "k" : true
       } ] ],
-      "cells" : [ [ [ 810.0, "810" ], [ 270.0, "270.00" ], [ 3.0, "3" ], [ 0.6851851851851852, "68.5%" ], [ 0.6851851851851852, "1" ], [ 810.0, "810" ], [ 270.0, "270.00" ], [ 3.0, "3" ], [ 0.6851851851851852, "68.5%" ], [ 0.6851851851851852, "1" ] ] ]
+      "cells" : [ [ [ 810.0, "810" ], [ 270.0, "270" ], [ 3.0, "3" ], [ 0.6851851851851852, "68.5%" ], [ 0.6851851851851852, "1" ], [ 810.0, "810" ], [ 270.0, "270" ], [ 3.0, "3" ], [ 0.6851851851851852, "68.5%" ], [ 0.6851851851851852, "1" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[__ct]",
@@ -4116,8 +4120,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -4214,7 +4218,7 @@
         "k" : false,
         "key" : "Planes"
       } ] ],
-      "cells" : [ [ [ 300.0, "300" ], [ 300.0, "300.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ], [ [ 500.0, "500" ], [ 500.0, "500.00" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ] ], [ [ 10.0, "10" ], [ 10.0, "10.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ] ]
+      "cells" : [ [ [ 300.0, "300" ], [ 300.0, "300" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ], [ [ 500.0, "500" ], [ 500.0, "500" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ] ], [ [ 10.0, "10" ], [ 10.0, "10" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ] ]
     } ],
     "truth" : {
       "EMEA total|2004|Amount" : 800.0,
@@ -4266,7 +4270,7 @@
       "Grand total|Total|Buyers" : 3.0,
       "Grand total|Total|Margin" : 0.6851851851851852
     },
-    "queries" : [ "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country]))), Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country])))\n  SET [__r1] AS Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), [__r1])), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r1] AS Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))\n  MEMBER [Product].[__rt] AS Aggregate([__r1]), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country]))), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country])))\n  SET [__r1] AS Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))\n  MEMBER [Markets].[__rt] AS Aggregate(CrossJoin([__r0], [__r1])), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin({[Markets].[__rt]}, {Ancestor([Product].DefaultMember, [Product].Levels(0))}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country]))), Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))) ON ROWS\nFROM [Sales]" ],
+    "queries" : [ "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country]))), Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country])))\n  SET [__r1] AS Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), [__r1])), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r1] AS Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))\n  MEMBER [Product].[__rt] AS Aggregate([__r1]), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country]))), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country])))\n  SET [__r1] AS Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))\n  MEMBER [Markets].[__rt] AS Aggregate(CrossJoin([__r0], [__r1])), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin({[Markets].[__rt]}, {Ancestor([Product].DefaultMember, [Product].Levels(0))}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Italy], [Markets].[NA].[USA]}, [Markets].[Country]))), Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line])))) ON ROWS\nFROM [Sales]" ],
     "layout" : {
       "labels" : [ "Territory", "Country", "Line" ],
       "heads" : [ [ {
@@ -4744,8 +4748,8 @@
         "d" : 0,
         "k" : false
       } ], [ {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -4788,7 +4792,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400.00" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ] ]
+      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Measures].[Amount]",
@@ -4798,8 +4802,8 @@
         "d" : 0,
         "k" : false
       } ], [ {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -4834,7 +4838,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400.00" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ] ]
+      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ] ]
     } ],
     "truth" : {
       "EMEA total||Amount" : 800.0,
@@ -4846,7 +4850,7 @@
       "Grand total||Buyers" : 2.0,
       "Grand total||Margin" : 0.6875
     },
-    "queries" : [ "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY Hierarchize([__s1]) ON ROWS\nFROM [Sales]\nWHERE {{[Time].[2004]}}", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s1])\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]\nWHERE {{[Time].[2004]}}", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s1])\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {{[Time].[2004]}}" ],
+    "queries" : [ "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY Hierarchize([__s1]) ON ROWS\nFROM [Sales]\nWHERE {{[Time].[2004]}}", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s1])\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]\nWHERE {{[Time].[2004]}}", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, [Measures].[Amount])\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s1])\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]\nWHERE {{[Time].[2004]}}" ],
     "layout" : {
       "labels" : [ "Territory", "Country" ],
       "heads" : [ ],
@@ -6974,8 +6978,8 @@
         "k" : false,
         "key" : "2003"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -7049,8 +7053,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -7122,8 +7126,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -7188,7 +7192,7 @@
         "k" : true,
         "key" : "NA"
       } ] ],
-      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.67" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 820.0, "820" ], [ 273.3333333333333, "273.33" ], [ 3.0, "3" ], [ 0.6829268292682927, "68.3%" ], [ 0.6829268292682927, "1" ], [ 1050.0, "1,050" ], [ 175.0, "175.00" ], [ 3.0, "3" ], [ 0.5904761904761905, "59.0%" ], [ 0.5904761904761905, "1" ] ], [ [ 700.0, "700" ], [ 700.0, "700.00" ], [ 1.0, "1" ], [ 0.14285714285714285, "14.3%" ], [ 0.14285714285714285, "0" ], [ 100.0, "100" ], [ 50.0, "50.00" ], [ 2.0, "2" ], [ 0.65, "65.0%" ], [ 0.65, "1" ], [ 800.0, "800" ], [ 266.6666666666667, "266.67" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ] ] ]
+      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.667" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 820.0, "820" ], [ 273.3333333333333, "273.333" ], [ 3.0, "3" ], [ 0.6829268292682927, "68.3%" ], [ 0.6829268292682927, "1" ], [ 1050.0, "1,050" ], [ 175.0, "175" ], [ 3.0, "3" ], [ 0.5904761904761905, "59.0%" ], [ 0.5904761904761905, "1" ] ], [ [ 700.0, "700" ], [ 700.0, "700" ], [ 1.0, "1" ], [ 0.14285714285714285, "14.3%" ], [ 0.14285714285714285, "0" ], [ 100.0, "100" ], [ 50.0, "50" ], [ 2.0, "2" ], [ 0.65, "65.0%" ], [ 0.65, "1" ], [ 800.0, "800" ], [ 266.6666666666667, "266.667" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[2003]",
@@ -7214,8 +7218,8 @@
         "k" : false,
         "key" : "2003"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -7289,8 +7293,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -7362,8 +7366,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -7419,7 +7423,7 @@
         "d" : 0,
         "k" : true
       } ] ],
-      "cells" : [ [ [ 930.0, "930" ], [ 232.5, "232.50" ], [ 3.0, "3" ], [ 0.17204301075268819, "17.2%" ], [ 0.17204301075268819, "0" ], [ 920.0, "920" ], [ 184.0, "184.00" ], [ 5.0, "5" ], [ 0.6793478260869565, "67.9%" ], [ 0.6793478260869565, "1" ], [ 1850.0, "1,850" ], [ 205.55555555555554, "205.56" ], [ 5.0, "5" ], [ 0.4243243243243243, "42.4%" ], [ 0.4243243243243243, "0" ] ] ]
+      "cells" : [ [ [ 930.0, "930" ], [ 232.5, "232.5" ], [ 3.0, "3" ], [ 0.17204301075268819, "17.2%" ], [ 0.17204301075268819, "0" ], [ 920.0, "920" ], [ 184.0, "184" ], [ 5.0, "5" ], [ 0.6793478260869565, "67.9%" ], [ 0.6793478260869565, "1" ], [ 1850.0, "1,850" ], [ 205.55555555555554, "205.556" ], [ 5.0, "5" ], [ 0.4243243243243243, "42.4%" ], [ 0.4243243243243243, "0" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[All Times]",
@@ -7443,8 +7447,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -7525,7 +7529,7 @@
         "k" : false,
         "key" : "USA"
       } ] ],
-      "cells" : [ [ [ 450.0, "450" ], [ 150.0, "150.00" ], [ 2.0, "2" ], [ 0.4444444444444444, "44.4%" ], [ 0.4444444444444444, "0" ] ], [ [ 500.0, "500" ], [ 500.0, "500.00" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ] ], [ [ 100.0, "100" ], [ 50.0, "50.00" ], [ 2.0, "2" ], [ 0.2, "20.0%" ], [ 0.2, "0" ] ], [ [ 800.0, "800" ], [ 266.6666666666667, "266.67" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ] ] ]
+      "cells" : [ [ [ 450.0, "450" ], [ 150.0, "150" ], [ 2.0, "2" ], [ 0.4444444444444444, "44.4%" ], [ 0.4444444444444444, "0" ] ], [ [ 500.0, "500" ], [ 500.0, "500" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ] ], [ [ 100.0, "100" ], [ 50.0, "50" ], [ 2.0, "2" ], [ 0.2, "20.0%" ], [ 0.2, "0" ] ], [ [ 800.0, "800" ], [ 266.6666666666667, "266.667" ], [ 2.0, "2" ], [ 0.20625, "20.6%" ], [ 0.20625, "0" ] ] ]
     } ],
     "truth" : {
       "EMEA total|2003|Amount" : 230.0,
@@ -7565,7 +7569,7 @@
       "Grand total|Total|Buyers" : 5.0,
       "Grand total|Total|Margin" : 0.4243243243243243
     },
-    "queries" : [ "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Territory].Members) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {Ancestor([Markets].DefaultMember, [Markets].Levels(0))} ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]" ],
+    "queries" : [ "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Territory].Members) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {Ancestor([Markets].DefaultMember, [Markets].Levels(0))} ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]" ],
     "layout" : {
       "labels" : [ "Territory", "Country" ],
       "heads" : [ [ {
@@ -8021,7 +8025,7 @@
       "EMEA total" : "{[Markets].[EMEA].[France], [Markets].[EMEA].[Spain]}",
       "Grand total" : "{[Markets].[EMEA].[France], [Markets].[EMEA].[Spain]}"
     },
-    "queries" : [ "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Except(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA]}, [Markets].[Country])), Descendants({[Markets].[EMEA].[Italy]}, [Markets].[Country]))) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Except(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA]}, [Markets].[Country])), Descendants({[Markets].[EMEA].[Italy]}, [Markets].[Country])))\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Except(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA]}, [Markets].[Country])), Descendants({[Markets].[EMEA].[Italy]}, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Except(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA]}, [Markets].[Country])), Descendants({[Markets].[EMEA].[Italy]}, [Markets].[Country]))) ON ROWS\nFROM [Sales]" ],
+    "queries" : [ "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Except(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA]}, [Markets].[Country])), Descendants({[Markets].[EMEA].[Italy]}, [Markets].[Country]))) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Except(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA]}, [Markets].[Country])), Descendants({[Markets].[EMEA].[Italy]}, [Markets].[Country])))\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize(Except(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA]}, [Markets].[Country])), Descendants({[Markets].[EMEA].[Italy]}, [Markets].[Country])))\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize([Time].[Years].Members), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]", "WITH\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\nSELECT\n  NON EMPTY CrossJoin({Ancestor([Time].DefaultMember, [Time].Levels(0))}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize(Except(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA]}, [Markets].[Country])), Descendants({[Markets].[EMEA].[Italy]}, [Markets].[Country]))) ON ROWS\nFROM [Sales]" ],
     "results" : [ {
       "columns" : [ [ {
         "u" : "[Time].[2003]",
@@ -8217,8 +8221,8 @@
         "k" : false,
         "key" : "2003"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -8292,8 +8296,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -8365,8 +8369,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -8430,7 +8434,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.67" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 320.0, "320" ], [ 160.0, "160.00" ], [ 2.0, "2" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 550.0, "550" ], [ 110.0, "110.00" ], [ 3.0, "3" ], [ 0.4, "40.0%" ], [ 0.4, "0" ] ] ]
+      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.667" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 320.0, "320" ], [ 160.0, "160" ], [ 2.0, "2" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 550.0, "550" ], [ 110.0, "110" ], [ 3.0, "3" ], [ 0.4, "40.0%" ], [ 0.4, "0" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[2003]",
@@ -8456,8 +8460,8 @@
         "k" : false,
         "key" : "2003"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -8531,8 +8535,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -8604,8 +8608,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -8661,7 +8665,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.67" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 320.0, "320" ], [ 160.0, "160.00" ], [ 2.0, "2" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 550.0, "550" ], [ 110.0, "110.00" ], [ 3.0, "3" ], [ 0.4, "40.0%" ], [ 0.4, "0" ] ] ]
+      "cells" : [ [ [ 230.0, "230" ], [ 76.66666666666667, "76.667" ], [ 2.0, "2" ], [ 0.2608695652173913, "26.1%" ], [ 0.2608695652173913, "0" ], [ 320.0, "320" ], [ 160.0, "160" ], [ 2.0, "2" ], [ 0.5, "50.0%" ], [ 0.5, "1" ], [ 550.0, "550" ], [ 110.0, "110" ], [ 3.0, "3" ], [ 0.4, "40.0%" ], [ 0.4, "0" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[All Times]",
@@ -8685,8 +8689,8 @@
         "d" : 0,
         "k" : true
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -8751,7 +8755,7 @@
         "k" : false,
         "key" : "Spain"
       } ] ],
-      "cells" : [ [ [ 450.0, "450" ], [ 150.0, "150.00" ], [ 2.0, "2" ], [ 0.4444444444444444, "44.4%" ], [ 0.4444444444444444, "0" ] ], [ [ 100.0, "100" ], [ 50.0, "50.00" ], [ 2.0, "2" ], [ 0.2, "20.0%" ], [ 0.2, "0" ] ] ]
+      "cells" : [ [ [ 450.0, "450" ], [ 150.0, "150" ], [ 2.0, "2" ], [ 0.4444444444444444, "44.4%" ], [ 0.4444444444444444, "0" ] ], [ [ 100.0, "100" ], [ 50.0, "50" ], [ 2.0, "2" ], [ 0.2, "20.0%" ], [ 0.2, "0" ] ] ]
     } ],
     "truth" : {
       "EMEA total|2003|Amount" : 230.0,
@@ -10067,8 +10071,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -10140,8 +10144,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -10205,7 +10209,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400.00" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ], [ 800.0, "800" ], [ 400.0, "400.00" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ] ]
+      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ], [ 800.0, "800" ], [ 400.0, "400" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[2004]",
@@ -10231,8 +10235,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -10304,8 +10308,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -10361,7 +10365,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400.00" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ], [ 800.0, "800" ], [ 400.0, "400.00" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ] ]
+      "cells" : [ [ [ 800.0, "800" ], [ 400.0, "400" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ], [ 800.0, "800" ], [ 400.0, "400" ], [ 2.0, "2" ], [ 0.6875, "68.8%" ], [ 0.6875, "1" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[__ct]",
@@ -10385,8 +10389,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -10451,7 +10455,7 @@
         "k" : false,
         "key" : "Italy"
       } ] ],
-      "cells" : [ [ [ 300.0, "300" ], [ 300.0, "300.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ], [ [ 500.0, "500" ], [ 500.0, "500.00" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ] ] ]
+      "cells" : [ [ [ 300.0, "300" ], [ 300.0, "300" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ], [ [ 500.0, "500" ], [ 500.0, "500" ], [ 1.0, "1" ], [ 0.8, "80.0%" ], [ 0.8, "1" ] ] ]
     } ],
     "truth" : {
       "EMEA total|2004|Amount" : 800.0,
@@ -10471,7 +10475,7 @@
       "Grand total|Total|Buyers" : 2.0,
       "Grand total|Total|Margin" : 0.6875
     },
-    "queries" : [ "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([__s1]) ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s1])\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s1])\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([__s1]) ON ROWS\nFROM [Sales]" ],
+    "queries" : [ "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([__s1]) ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s1])\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s1])\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS TopCount([Markets].[Country].Members, 2, ([Time].[2004], [Measures].[Amount]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([__s1]) ON ROWS\nFROM [Sales]" ],
     "layout" : {
       "labels" : [ "Territory", "Country" ],
       "heads" : [ [ {
@@ -10852,8 +10856,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -10925,8 +10929,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -10990,7 +10994,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 160.0, "160" ], [ 53.333333333333336, "53.33" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ], [ 160.0, "160" ], [ 53.333333333333336, "53.33" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ] ] ]
+      "cells" : [ [ [ 160.0, "160" ], [ 53.333333333333336, "53.333" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ], [ 160.0, "160" ], [ 53.333333333333336, "53.333" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[2004]",
@@ -11016,8 +11020,8 @@
         "k" : false,
         "key" : "2004"
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -11089,8 +11093,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -11146,7 +11150,7 @@
         "d" : 0,
         "k" : false
       } ] ],
-      "cells" : [ [ [ 160.0, "160" ], [ 53.333333333333336, "53.33" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ], [ 160.0, "160" ], [ 53.333333333333336, "53.33" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ] ] ]
+      "cells" : [ [ [ 160.0, "160" ], [ 53.333333333333336, "53.333" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ], [ 160.0, "160" ], [ 53.333333333333336, "53.333" ], [ 3.0, "3" ], [ 0.59375, "59.4%" ], [ 0.59375, "1" ] ] ]
     }, {
       "columns" : [ [ {
         "u" : "[Time].[__ct]",
@@ -11170,8 +11174,8 @@
         "d" : 0,
         "k" : false
       }, {
-        "u" : "[Measures].[Average]",
-        "c" : "Average",
+        "u" : "[Measures].[__avg__Average]",
+        "c" : "__avg__Average",
         "l" : "[Measures].[MeasuresLevel]",
         "h" : "[Measures]",
         "d" : 0,
@@ -11236,7 +11240,7 @@
         "k" : false,
         "key" : "USA"
       } ] ],
-      "cells" : [ [ [ 60.0, "60" ], [ 60.0, "60.00" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ], [ [ 100.0, "100" ], [ 50.0, "50.00" ], [ 2.0, "2" ], [ 0.65, "65.0%" ], [ 0.65, "1" ] ] ]
+      "cells" : [ [ [ 60.0, "60" ], [ 60.0, "60" ], [ 1.0, "1" ], [ 0.5, "50.0%" ], [ 0.5, "1" ] ], [ [ 100.0, "100" ], [ 50.0, "50" ], [ 2.0, "2" ], [ 0.65, "65.0%" ], [ 0.65, "1" ] ] ]
     } ],
     "truth" : {
       "NA total|2004|Amount" : 160.0,
@@ -11256,7 +11260,7 @@
       "Grand total|Total|Buyers" : 3.0,
       "Grand total|Total|Margin" : 0.59375
     },
-    "queries" : [ "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  SET [__s2] AS Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([__s2]) ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  SET [__s2] AS Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s2])\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  SET [__s2] AS Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s2])\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  SET [__s2] AS Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([__s2]) ON ROWS\nFROM [Sales]" ],
+    "queries" : [ "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  SET [__s2] AS Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\nSELECT\n  NON EMPTY CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([__s2]) ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  SET [__s2] AS Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s2])\n  MEMBER [Product].[__rt] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__r0]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY CrossJoin(Generate([__r0], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), {[Product].[__rt]}) ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  SET [__s2] AS Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  SET [__r0] AS Hierarchize([__s2])\n  MEMBER [Markets].[__rt] AS Aggregate([__r0]), SOLVE_ORDER = -10\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY {CrossJoin(Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years]))), {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}), CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]})} ON COLUMNS,\n  NON EMPTY {[Markets].[__rt]} ON ROWS\nFROM [Sales]", "WITH\n  SET [__s1] AS Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[Spain], [Markets].[NA].[USA], [Markets].[NA].[Canada]}, [Markets].[Country]))\n  MEMBER [Product].[__f1] AS Aggregate(CrossJoin(Intersect(Descendants([Markets].CurrentMember, [Markets].[Country]), [__s1]), {Ancestor([Product].DefaultMember, [Product].Levels(0))})), SOLVE_ORDER = -12\n  SET [__s2] AS Intersect([__s1], Descendants(TopCount(Generate([__s1], {Ancestor([Markets].CurrentMember, [Markets].[Territory])}), 1, ([Time].[2004], [Product].[__f1], [Measures].[Amount])), [Markets].[Country]))\n  MEMBER [Measures].[__calc] AS ([Measures].[Amount] - [Measures].[Cost]) / [Measures].[Amount]\n  MEMBER [Measures].[__avg__Average] AS IIf(IsEmpty([Measures].[Amounts]) OR [Measures].[Amounts] = 0, NULL, [Measures].[Amount] / [Measures].[Amounts])\n  SET [__cols] AS Hierarchize(Intersect([Time].[Years].Members, Descendants({[Time].[2004]}, [Time].[Years])))\n  MEMBER [Time].[__ct] AS Aggregate([__cols]), SOLVE_ORDER = -11\nSELECT\n  NON EMPTY CrossJoin({[Time].[__ct]}, {[Measures].[Amount], [Measures].[__avg__Average], [Measures].[Buyers], [Measures].[Margin], [Measures].[__calc]}) ON COLUMNS,\n  NON EMPTY Hierarchize([__s2]) ON ROWS\nFROM [Sales]" ],
     "layout" : {
       "labels" : [ "Territory", "Country" ],
       "heads" : [ [ {
