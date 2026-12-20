@@ -212,6 +212,19 @@ class TotalsGoldenTest {
     }
   }
 
+  /** A distinct count of the column counts equal amounts once: sum / distinct count would be a wrong average. */
+  @Test
+  void aDistinctCountIsNoCountForAnAverage() throws Exception {
+    for ( String cube : new String[] { "Sales", "Yearly sales" } ) {
+      JsonNode average = null;
+      for ( JsonNode m : JSON.valueToTree( resource( null, true ).describeCube( "Totals", cube ) ).path( "measures" ) ) {
+        average = "[Measures].[Average]".equals( m.path( "uniqueName" ).asText() ) ? m : average;
+      }
+      assertTrue( average != null, cube + " has the average" );
+      assertEquals( "Sales".equals( cube ), average.has( "averageOf" ), cube + ": " + average );
+    }
+  }
+
   /** A role that may not use the sum and the count gets Mondrian's own average: a query naming them would fail. */
   @Test
   void aRoleWithoutTheSumAndCountKeepsTheAverage() throws Exception {
