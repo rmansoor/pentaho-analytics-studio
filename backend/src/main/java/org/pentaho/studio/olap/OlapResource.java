@@ -29,6 +29,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.olap4j.OlapException;
 import org.pentaho.platform.api.engine.IPentahoSession;
+import org.pentaho.platform.api.engine.PentahoAccessControlException;
 import org.pentaho.platform.engine.core.system.PentahoSessionHolder;
 import org.pentaho.platform.engine.core.system.PentahoSystem;
 import org.pentaho.platform.plugin.action.olap.IOlapService;
@@ -37,9 +38,11 @@ import org.pentaho.studio.common.NoDataAccess;
 import org.pentaho.studio.util.Json;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * OLAP endpoints used by the Analyzer workspace. Served at /pentaho/plugin/analytics-studio/api/olap/*.
@@ -86,7 +89,8 @@ public class OlapResource {
   /** Whether the catalog is there for the user, so that {@code e} is another failure. */
   private boolean isListed( String catalog, IOlapServiceException e ) {
     // the service asks for the folder's permissions; those of the data source itself show when Mondrian reads its schema
-    if ( e.getReason() == IOlapServiceException.Reason.ACCESS_DENIED || rootMessage( e ).contains( "Virtual file is not readable" ) ) {
+    if ( e.getReason() == IOlapServiceException.Reason.ACCESS_DENIED || rootMessage( e ).contains( "Virtual file is not readable" )
+      || hasNoRoleIn( e ) ) {
       return false;
     }
     try {
@@ -94,6 +98,16 @@ public class OlapResource {
     } catch ( RuntimeException unknown ) {
       return true;
     }
+  }
+
+  /** Whether the model has roles and the user has none of them: the platform's role mapper then refuses the connection. */
+  private static boolean hasNoRoleIn( Throwable e ) {
+    for ( Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause() ) {
+      if ( t instanceof PentahoAccessControlException ) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static final Pattern NO_CUBE = Pattern.compile( "MDX cube '(.+)' not found" );
@@ -104,7 +118,30 @@ public class OlapResource {
     return m.find() ? new NoDataAccess( m.group( 1 ) ) : e;
   }
 
-  /** Lists every cube the current user can see: [{catalog, schema, cube, caption}]. */
+  /**
+   * The names of the catalog's cubes that the current user's roles allow, none when the catalog isn't open to them, or
+   * null when it can't be read for another reason. The service's own list is the same for everybody (CWBA-485).
+   */
+  private Set<String> usableCubes( String catalog ) {
+    try ( OlapConnection con = connect( catalog ) ) {
+      Set<String> names = new HashSet<>();
+      for ( org.olap4j.metadata.Catalog cat : con.getOlapCatalogs() ) {
+        for ( org.olap4j.metadata.Schema s : cat.getSchemas() ) {
+          for ( Cube c : s.getCubes() ) {
+            names.add( c.getName() );
+          }
+        }
+      }
+      return names;
+    } catch ( NoDataAccess e ) {
+      return Set.of();
+    } catch ( Exception e ) {
+      LOG.warn( "The cubes of " + catalog + " are listed without the user's roles: " + rootMessage( e ) );
+      return null;
+    }
+  }
+
+  /** Lists every cube the current user can open: [{catalog, schema, cube}]. */
   @GET
   @Path( "/cubes" )
   @Produces( MediaType.APPLICATION_JSON )
@@ -112,8 +149,14 @@ public class OlapResource {
     try {
       List<Map<String, Object>> out = new ArrayList<>();
       for ( IOlapService.Catalog c : olap().getCatalogs( session() ) ) {
+        // without roles in the model, everybody who has the model has all its cubes
+        boolean roles = c.getSchemas().stream().anyMatch( s -> s.getRoleNames() == null || !s.getRoleNames().isEmpty() );
+        Set<String> usable = roles ? usableCubes( c.getName() ) : null;
         for ( IOlapService.Schema s : c.getSchemas() ) {
           for ( IOlapService.Cube cube : s.getCubes() ) {
+            if ( usable != null && !usable.contains( cube.getName() ) ) {
+              continue;
+            }
             Map<String, Object> m = new LinkedHashMap<>();
             m.put( "catalog", c.getName() );
             m.put( "schema", s.getName() );
