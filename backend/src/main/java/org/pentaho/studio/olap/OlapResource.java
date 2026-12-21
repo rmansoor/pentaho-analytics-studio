@@ -216,6 +216,7 @@ public class OlapResource {
       out.put( "caption", cube.getCaption() );
 
       List<Map<String, Object>> measures = new ArrayList<>();
+      Map<String, Map<String, String>> averages = averagePairs( cube.getMeasures() );
       for ( Measure m : cube.getMeasures() ) {
         if ( !m.isVisible() ) {
           continue;
@@ -227,6 +228,9 @@ public class OlapResource {
         mm.put( "description", m.getDescription() );
         mm.put( "aggregator", String.valueOf( m.getAggregator() ) );
         mm.put( "calculated", m.isCalculated() );
+        if ( averages.containsKey( m.getUniqueName() ) ) {
+          mm.put( "averageOf", averages.get( m.getUniqueName() ) );
+        }
         Object fmt = safeProp( m, "FORMAT_STRING" );
         if ( fmt != null ) {
           mm.put( "formatString", String.valueOf( fmt ) );
@@ -769,6 +773,68 @@ public class OlapResource {
       return v == null ? null : String.valueOf( v );
     } catch ( Throwable t ) {
       LOG.debug( "No annotation " + name + " on " + level.getUniqueName() + ": " + t );
+      return null;
+    }
+  }
+
+  /**
+   * For each average, a sum and a count of the same column of the same fact table, when the cube has both, hidden or
+   * not (CWBA-416). Totals work the average out from them: they roll up quickly and over any number of members. Mondrian's
+   * count of a column counts its values that aren't empty, as its average does. Nothing on another OLAP engine.
+   */
+  static Map<String, Map<String, String>> averagePairs( List<Measure> all ) {
+    Map<String, Map<String, String>> out = new LinkedHashMap<>();
+    Map<String, String> sums = new LinkedHashMap<>();
+    Map<String, String> counts = new LinkedHashMap<>();
+    List<String[]> averages = new ArrayList<>();
+    for ( Measure m : all ) {
+      Measure.Aggregator a = m.getAggregator();
+      if ( m.isCalculated() || a != Measure.Aggregator.SUM && a != Measure.Aggregator.COUNT && a != Measure.Aggregator.AVG ) {
+        continue;
+      }
+      String column = storedColumn( m );
+      if ( column == null ) {
+        continue;
+      }
+      if ( a == Measure.Aggregator.AVG ) {
+        averages.add( new String[] { column, m.getUniqueName() } );
+      } else {
+        ( a == Measure.Aggregator.SUM ? sums : counts ).putIfAbsent( column, m.getUniqueName() );
+      }
+    }
+    for ( String[] avg : averages ) {
+      if ( sums.containsKey( avg[ 0 ] ) && counts.containsKey( avg[ 0 ] ) ) {
+        Map<String, String> pair = new LinkedHashMap<>();
+        pair.put( "sum", sums.get( avg[ 0 ] ) );
+        pair.put( "count", counts.get( avg[ 0 ] ) );
+        out.put( avg[ 1 ], pair );
+      }
+    }
+    return out;
+  }
+
+  /** The fact table's cube and the column a stored measure reads, as Mondrian's schema says; null when it can't tell. */
+  private static String storedColumn( Measure m ) {
+    try {
+      if ( !( m instanceof org.olap4j.OlapWrapper ) ) {
+        return null;
+      }
+      ClassLoader cl = m.getClass().getClassLoader();
+      Class<?> stored = Class.forName( "mondrian.rolap.RolapStoredMeasure", false, cl );
+      Object sm = ( (org.olap4j.OlapWrapper) m ).unwrap( Class.forName( "mondrian.olap.Member", false, cl ) );
+      if ( !stored.isInstance( sm ) ) {
+        return null;
+      }
+      Object expression = stored.getMethod( "getMondrianDefExpression" ).invoke( sm );
+      Object cube = stored.getMethod( "getCube" ).invoke( sm );
+      if ( expression == null || cube == null ) {
+        return null;
+      }
+      Object generic = Class.forName( "mondrian.olap.MondrianDef$Expression", false, cl ).getMethod( "getGenericExpression" ).invoke( expression );
+      Object name = Class.forName( "mondrian.olap.OlapElement", false, cl ).getMethod( "getName" ).invoke( cube );
+      return generic == null ? null : name + "\u0000" + generic;
+    } catch ( Throwable t ) {
+      LOG.debug( "No column for " + m.getUniqueName() + ": " + t );
       return null;
     }
   }
