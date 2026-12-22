@@ -25,6 +25,8 @@ fi
 OUT="$ROOT/dist/analytics-studio"
 rm -rf "$OUT" && mkdir -p "$OUT/lib" "$OUT/resources/web"
 cp "$ROOT/plugin/plugin.xml" "$ROOT/plugin/plugin.spring.xml" "$OUT/"
+# The New menu labels (overlay resource bundle: content/analytics-studio/resources/messages[_<lang>].properties, CWBA-54)
+cp "$ROOT"/plugin/resources/messages*.properties "$OUT/resources/"
 cp "$ROOT/backend/target/analytics-studio-backend.jar" "$COMMON_JAR" "$OUT/lib/"
 cp -R "$ROOT/frontend/dist/." "$OUT/resources/web/"
 # version.xml (the Pentaho plugin convention) says which build is installed: VERSION, branch and commit.
