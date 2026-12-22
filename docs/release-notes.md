@@ -1,5 +1,13 @@
 # Studio Analysis: release notes
 
+## Helix 1.1
+
+### CSV files of data rows only
+
+A schedule that writes CSV has a new choice, **Plain rows only**, off at first. With it the file holds the headings and
+the data rows, without subtotals, grand totals or total columns. **Export** has the same as **CSV, plain rows only**.
+Existing schedules don't change.
+
 ## Helix 1.0
 
 ### Saved analyses with several filters can show different rows
@@ -41,7 +49,7 @@ subtotals, total columns, grouped headings, number formats, colors, data bars an
   files hold only the table.
 - **Scheduled CSV files can get more lines and columns**: subtotal rows, total columns and the row's labels on every
   line, as in the CSV downloaded from the screen. Whole numbers are written as 150 instead of 150.0. If another system
-  reads such a file, check it, or save a copy of the analysis without subtotals and totals for it.
+  reads such a file, check it, or schedule it with **Plain rows only** (Helix 1.1).
 - Long tables repeat the headings and the current group at the top of each page.
 - Names in Greek, Cyrillic, Polish, Japanese, Chinese and Korean print. Before, those letters were left out.
 - **Report options** has the PDF's paper (A4, Letter or A3) and orientation.
