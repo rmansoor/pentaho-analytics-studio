@@ -14,21 +14,13 @@ import org.olap4j.OlapConnection;
 import org.pentaho.platform.api.engine.IPentahoSession;
 import org.pentaho.platform.plugin.action.olap.IOlapService;
 
-import java.io.File;
 import java.lang.reflect.Proxy;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.Driver;
-import java.sql.DriverManager;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -45,60 +37,19 @@ class TotalsGoldenTest {
   private static final ObjectMapper JSON = new ObjectMapper().enable( SerializationFeature.INDENT_OUTPUT );
   private static final Path GOLDEN = Path.of( "src/test/resources/totals-golden.json" );
   private static final boolean UPDATE = Boolean.getBoolean( "update.golden" );
-  private static final String DB = "jdbc:hsqldb:mem:totals";
   private static final List<String> TRUTH = List.of( "Amount", "Average", "Buyers", "Margin" );
 
-  private static Connection db;
-  private static URLClassLoader mondrian;
   private static ClassLoader before;
-  static Driver driver;
 
   @BeforeAll
   static void start() throws Exception {
-    db = DriverManager.getConnection( DB, "sa", "" );
-    try ( Statement s = db.createStatement() ) {
-      for ( String sql : new String[] { "create table M (MID int, T varchar(20), C varchar(20))", "create table P (PID int, L varchar(20))", "create table Y (Y int)",
-        "create table MONTHS (TID int, YY int, MM int)", "create table FM (MID int, TID int, CUST int, AMT double, COST double)",
-        "insert into MONTHS values (1,2003,1),(2,2003,2),(3,2004,1),(4,2004,2)",
-        "insert into FM values (1,1,1,100,60),(1,2,1,1000,10),(1,3,2,300,150),(2,1,1,80,70),(2,4,3,2000,10),(4,1,9,700,600),(4,3,9,10,5),(4,4,8,4000,30)",
-        "create table F (MID int, PID int, Y int, CUST int, AMT double, COST double)",
-        "insert into M values (1,'EMEA','France'),(2,'EMEA','Spain'),(3,'EMEA','Italy'),(4,'NA','USA'),(5,'NA','Canada')",
-        "insert into P values (1,'Cars'),(2,'Planes'),(3,'Ships')", "insert into Y values (2003),(2004)",
-        // buyers repeat across countries, lines and years, so their counts never add up
-        "insert into F values (1,1,2003,1,100,60),(1,1,2003,2,50,40),(1,2,2004,1,300,150),(2,1,2003,1,80,70),(2,3,2004,3,20,10),(3,1,2004,2,500,100),"
-          + "(4,1,2003,9,700,600),(4,2,2004,9,10,5),(4,3,2004,8,90,30),(5,1,2003,8,40,39),(5,1,2004,7,60,30)",
-        // sales without an amount or a cost: an average and its count leave them out, so sum / count is the average only where
-        // the count counts amounts, not rows (CWBA-416). They change no other measure.
-        "insert into F values (1,2,2004,1,null,null),(4,1,2003,9,null,null),(2,1,2003,1,null,null)" } ) {
-        s.execute( sql );
-      }
-    }
-    // the server's own Mondrian and its libraries; the olap4j API stays the test's
-    File[] jars = new File( System.getProperty( "pentaho.lib" ) ).listFiles( f -> f.getName().endsWith( ".jar" ) );
-    assertTrue( jars != null && jars.length > 0, "no jars in pentaho.lib" );
-    List<URL> urls = new ArrayList<>();
-    for ( File j : jars ) {
-      urls.add( j.toURI().toURL() );
-    }
-    before = Thread.currentThread().getContextClassLoader();
-    mondrian = new URLClassLoader( urls.toArray( new URL[0] ), TotalsGoldenTest.class.getClassLoader() );
-    Thread.currentThread().setContextClassLoader( mondrian );
-    driver = (Driver) Class.forName( "mondrian.olap4j.MondrianOlap4jDriver", true, mondrian ).getDeclaredConstructor().newInstance();
+    TotalsDb.open();
+    before = ServerJars.enter();
   }
 
   @AfterAll
   static void stop() throws Exception {
-    Thread.currentThread().setContextClassLoader( before );
-    if ( db != null ) {
-      // another test may make its own database by this name
-      try ( Statement st = db.createStatement() ) {
-        st.execute( "SHUTDOWN" );
-      }
-      db.close();
-    }
-    if ( mondrian != null ) {
-      mondrian.close();
-    }
+    ServerJars.leave( before );
   }
 
   /** The endpoint, with its platform service replaced by this cube. */
@@ -173,7 +124,7 @@ class TotalsGoldenTest {
       c = x.path( "name" ).asText().startsWith( "a filter below the subtotal" ) ? x : c;
     }
     assertTrue( c != null && c.path( "rows" ).path( "Grand total" ).asText().split( "," ).length == 3, "the case totals three countries" );
-    Object limit = Class.forName( "mondrian.olap.MondrianProperties", true, mondrian ).getMethod( "instance" ).invoke( null );
+    Object limit = Class.forName( "mondrian.olap.MondrianProperties", true, ServerJars.loader() ).getMethod( "instance" ).invoke( null );
     Object maxConstraints = limit.getClass().getField( "MaxConstraints" ).get( limit );
     java.lang.reflect.Method set = maxConstraints.getClass().getMethod( "set", int.class );
     int before = ( (Number) maxConstraints.getClass().getMethod( "get" ).invoke( maxConstraints ) ).intValue();
@@ -230,9 +181,7 @@ class TotalsGoldenTest {
   }
 
   private static OlapConnection connect( String role, String more ) throws Exception {
-    String url = "jdbc:mondrian:Jdbc=" + DB + ";JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/totals-cube.xml" ).toURI() + ";"
-      + ( role == null ? "" : "Role=" + role + ";" ) + more;
-    return driver.connect( url, new Properties() ).unwrap( OlapConnection.class );
+    return TotalsDb.connect( role, more );
   }
 
   private static JsonNode run( OlapResource olap, String mdx ) throws Exception {

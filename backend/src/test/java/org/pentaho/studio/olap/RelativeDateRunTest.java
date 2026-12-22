@@ -23,18 +23,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class RelativeDateRunTest {
   /** As on the Pentaho server: a member the cube doesn't have is ignored, not an error. */
-  private static final String IGNORE = "mondrian.rolap.ignoreInvalidMembersDuringQuery";
+  private static final String IGNORE = "IgnoreInvalidMembersDuringQuery";
+
+  private static ClassLoader before;
+  private static boolean ignoredBefore;
 
   @BeforeAll
   static void start() throws Exception {
-    System.setProperty( IGNORE, "true" );
-    TotalsGoldenTest.start();
+    TotalsDb.open();
+    before = ServerJars.enter();
+    ignoredBefore = ServerJars.setMondrianFlag( IGNORE, true );
   }
 
   @AfterAll
   static void stop() throws Exception {
-    System.clearProperty( IGNORE );
-    TotalsGoldenTest.stop();
+    ServerJars.setMondrianFlag( IGNORE, ignoredBefore );
+    ServerJars.leave( before );
   }
 
   /** Amount by territory, saved in February 2003, before CWBA-407: no {@code exec.dates}. */
@@ -53,7 +57,7 @@ class RelativeDateRunTest {
     return new AnalysisExecutor() {
       @Override
       protected OlapConnection connect( String catalog ) throws Exception {
-        return TotalsGoldenTest.connect( null );
+        return TotalsDb.connect( null, "" );
       }
     }.toTable( file, StudioParams.none(), day == null ? null : LocalDate.parse( day ) );
   }
