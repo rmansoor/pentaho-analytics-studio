@@ -51,7 +51,7 @@ class TotalsGoldenTest {
   private static Connection db;
   private static URLClassLoader mondrian;
   private static ClassLoader before;
-  private static Driver driver;
+  static Driver driver;
 
   @BeforeAll
   static void start() throws Exception {

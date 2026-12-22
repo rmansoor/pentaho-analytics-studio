@@ -1,0 +1,8 @@
+<Schema name="Roles">
+  <!-- Two cubes and a role for one of them, for CubeListTest (CWBA-485). -->
+  <Cube name="Finance"><Table name="F"/><Dimension name="Year" foreignKey="Y"><Hierarchy hasAll="true"><Level name="Year" column="Y"/></Hierarchy></Dimension>
+    <Measure name="Amount" column="AMT" aggregator="sum"/></Cube>
+  <Cube name="Clinical"><Table name="F"/><Dimension name="Year" foreignKey="Y"><Hierarchy hasAll="true"><Level name="Year" column="Y"/></Hierarchy></Dimension>
+    <Measure name="Cost" column="COST" aggregator="sum"/></Cube>
+  <Role name="Finance"><SchemaGrant access="none"><CubeGrant cube="Finance" access="all"/></SchemaGrant></Role>
+</Schema>
