@@ -59,12 +59,14 @@ import {
 import { depthLookup, useAnalysisResult, useCubeMeta } from '@studio/common/analyzer/useAnalysis';
 import { useFileDocument } from '@studio/common/lib/useFile';
 import { uid } from '@studio/common/lib/history';
+import { analyticsTexts as t } from '../i18n/analytics';
+import { withNodes } from './withNodes';
 
 /** CWBA-500: a CSV schedule can leave out subtotals and grand totals (TableBackgroundAction reads csvPlainRows). */
 const PLAIN_ROWS: ScheduleToggle = {
   param: 'csvPlainRows',
-  label: 'Plain rows only',
-  hint: 'Headings and data rows, without subtotals, grand totals or total columns: for loading into another program.',
+  get label() { return t('plainRows.label'); },
+  get hint() { return t('plainRows.hint'); },
   formats: ['csv'],
 };
 
@@ -73,11 +75,11 @@ export function AnalyzerApp({ path, mode: initialMode }: { path: string | null; 
   const spec = file.doc.value;
   const meta = useCubeMeta(spec?.catalog, spec?.cube);
 
-  if (file.loading) return <Centered><Spinner label="Opening analysis…" /></Centered>;
+  if (file.loading) return <Centered><Spinner label={t('loading.analysis')} /></Centered>;
   if (file.loadError) return <ErrorBox error={file.loadError} />;
   if (!spec) return <CubePicker onPick={(c) => file.doc.replace(newSpec(c.catalog, c.cube, c.cube))} />;
   if (meta.error) return <ErrorBox error={meta.error} />;
-  if (!meta.data) return <Centered><Spinner label="Loading cube…" /></Centered>;
+  if (!meta.data) return <Centered><Spinner label={t('loading.cube')} /></Centered>;
   return <Workspace file={file} spec={spec} meta={meta.data} initialMode={initialMode} />;
 }
 
@@ -89,10 +91,10 @@ function CubePicker({ onPick }: { onPick: (c: CubeRef) => void }) {
   const cubes = useQuery({ queryKey: ['cubes'], queryFn: olapApi.cubes });
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col px-6 py-10">
-      <h1 className="text-2xl font-semibold text-ink">New analysis</h1>
-      <p className="mt-1 text-ink-soft">Choose the cube to analyze. You’ll see its dimensions and measures as fields.</p>
+      <h1 className="text-2xl font-semibold text-ink">{t('cubePicker.title')}</h1>
+      <p className="mt-1 text-ink-soft">{t('cubePicker.intro')}</p>
       <div className="mt-6 min-h-0 flex-1 overflow-auto">
-        {cubes.isLoading && <Spinner label="Loading cubes…" />}
+        {cubes.isLoading && <Spinner label={t('loading.cubes')} />}
         {cubes.error && <ErrorBox error={cubes.error} />}
         <div className="grid gap-2 sm:grid-cols-2">
           {cubes.data?.map((c) => (
@@ -105,7 +107,7 @@ function CubePicker({ onPick }: { onPick: (c: CubeRef) => void }) {
             </button>
           ))}
         </div>
-        {cubes.data?.length === 0 && <p className="text-ink-soft">No cubes are available to you. Ask an administrator to publish an analysis data source.</p>}
+        {cubes.data?.length === 0 && <p className="text-ink-soft">{t('cubePicker.none')}</p>}
       </div>
     </div>
   );
@@ -122,7 +124,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
   const [promptValues, setPromptValues] = useState<PromptValues>(() => readPromptValues(window.location.hash, spec).values);
   useEffect(() => {
     const { ignored } = readPromptValues(window.location.hash, spec);
-    if (ignored) toast(`${ignored === 1 ? 'A value' : `${ignored} values`} in the link didn't match this analysis and ${ignored === 1 ? 'was' : 'were'} ignored`, 'error');
+    if (ignored) toast(t('link.ignored', { count: ignored }), 'error');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const prompts = promptFilters(spec);
@@ -178,10 +180,10 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
         const lf = toLevelField(item.level, item.hierarchy);
         if (zone === 'filters') setFilterDlg({ level: lf });
         else if (zone === 'rows' || zone === 'columns') set((s) => placeLevel(s, lf, zone, index));
-        else toast('Levels go on rows, columns or filters', 'error');
+        else toast(t('drop.levels'), 'error');
       } else {
         if (zone === 'measures') set((s) => (s.measures.some((m) => m.kind === 'base' && m.base === item.measure.uniqueName) ? s : addMeasure(s, toMeasureField(item.measure), index)));
-        else toast('Measures go in the Measures zone', 'error');
+        else toast(t('drop.measures'), 'error');
       }
       return;
     }
@@ -220,56 +222,56 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
     const i = list.findIndex((l) => l.level === level);
     const others = hierarchyLevels(lf.hierarchy).filter((l) => !list.some((x) => x.level === l.uniqueName));
     return [
-      { label: 'Sort A → Z', checked: lf.sort === 'ASC', onSelect: () => set((s) => setLevelSort(s, level, 'ASC')) },
-      { label: 'Sort Z → A', checked: lf.sort === 'DESC', onSelect: () => set((s) => setLevelSort(s, level, 'DESC')) },
-      ...(lf.sort ? [{ label: 'Clear sort', onSelect: () => set((s) => setLevelSort(s, level, null)) }] : []),
+      { label: t('levelMenu.sortAsc'), checked: lf.sort === 'ASC', onSelect: () => set((s) => setLevelSort(s, level, 'ASC')) },
+      { label: t('levelMenu.sortDesc'), checked: lf.sort === 'DESC', onSelect: () => set((s) => setLevelSort(s, level, 'DESC')) },
+      ...(lf.sort ? [{ label: t('levelMenu.clearSort'), onSelect: () => set((s) => setLevelSort(s, level, null)) }] : []),
       { separator: true },
-      { label: 'Filter…', onSelect: () => setFilterDlg({ level: lf }) },
-      { label: 'Top / bottom N…', onSelect: () => setFilterDlg({ level: lf, tab: 'topN' }) },
-      ...(axis === 'rows' && i < list.length - 1 ? [{ label: 'Show subtotals', checked: !!lf.showSubtotals, onSelect: () => set((s) => updateLevel(s, level, { showSubtotals: !lf.showSubtotals })) }] : []),
-      ...(others.length ? [{ label: 'Also show', children: others.map((o) => ({ label: o.caption, onSelect: () => set((s) => placeLevel(s, toLevelField(o, lf.hierarchy), axis, o.depth > (idx.get(level)?.level.depth ?? 0) ? i + 1 : i)) })) }] : []),
+      { label: t('levelMenu.filter'), onSelect: () => setFilterDlg({ level: lf }) },
+      { label: t('levelMenu.topN'), onSelect: () => setFilterDlg({ level: lf, tab: 'topN' }) },
+      ...(axis === 'rows' && i < list.length - 1 ? [{ label: t('levelMenu.subtotals'), checked: !!lf.showSubtotals, onSelect: () => set((s) => updateLevel(s, level, { showSubtotals: !lf.showSubtotals })) }] : []),
+      ...(others.length ? [{ label: t('levelMenu.alsoShow'), children: others.map((o) => ({ label: o.caption, onSelect: () => set((s) => placeLevel(s, toLevelField(o, lf.hierarchy), axis, o.depth > (idx.get(level)?.level.depth ?? 0) ? i + 1 : i)) })) }] : []),
       { separator: true },
-      { label: axis === 'rows' ? 'Move to columns' : 'Move to rows', onSelect: () => set((s) => placeLevel(s, lf, axis === 'rows' ? 'columns' : 'rows')) },
-      { label: 'Remove from report', danger: true, onSelect: () => set((s) => removeLevel(s, level)) },
+      { label: axis === 'rows' ? t('levelMenu.toColumns') : t('levelMenu.toRows'), onSelect: () => set((s) => placeLevel(s, lf, axis === 'rows' ? 'columns' : 'rows')) },
+      { label: t('levelMenu.remove'), danger: true, onSelect: () => set((s) => removeLevel(s, level)) },
     ];
   };
   const measureMenu = (id: string): MenuItem[] => {
     const m = spec.measures.find((x) => x.id === id)!;
     const firstRow = spec.rows[spec.rows.length - 1] ?? spec.rows[0];
     return [
-      { label: 'Name and format…', onSelect: () => setFmtDlg(m) },
-      { label: 'Conditional formatting', children: (Object.keys(COND_LABELS) as CondFormat[]).map((k) => ({ label: COND_LABELS[k], checked: (m.conditional ?? 'none') === k, onSelect: () => set((s) => updateMeasure(s, id, { conditional: k })) })) },
+      { label: t('measureMenu.nameFormat'), onSelect: () => setFmtDlg(m) },
+      { label: t('measureMenu.conditional'), children: (Object.keys(COND_LABELS) as CondFormat[]).map((k) => ({ label: COND_LABELS[k], checked: (m.conditional ?? 'none') === k, onSelect: () => set((s) => updateMeasure(s, id, { conditional: k })) })) },
       { separator: true },
-      { label: 'Sort high → low', checked: m.sort === 'DESC', onSelect: () => set((s) => setMeasureSort(s, id, 'DESC')) },
-      { label: 'Sort low → high', checked: m.sort === 'ASC', onSelect: () => set((s) => setMeasureSort(s, id, 'ASC')) },
-      ...(m.sort ? [{ label: 'Clear sort', onSelect: () => set((s) => setMeasureSort(s, id, null)) }] : []),
+      { label: t('measureMenu.sortHigh'), checked: m.sort === 'DESC', onSelect: () => set((s) => setMeasureSort(s, id, 'DESC')) },
+      { label: t('measureMenu.sortLow'), checked: m.sort === 'ASC', onSelect: () => set((s) => setMeasureSort(s, id, 'ASC')) },
+      ...(m.sort ? [{ label: t('measureMenu.clearSort'), onSelect: () => set((s) => setMeasureSort(s, id, null)) }] : []),
       { separator: true },
       ...(firstRow
         ? [
-            { label: `Filter ${firstRow.caption} by value…`, onSelect: () => setFilterDlg({ level: firstRow, tab: 'measure' as const }) },
-            { label: `Top ${firstRow.caption} by this…`, onSelect: () => setFilterDlg({ level: firstRow, tab: 'topN' as const }) },
+            { label: t('measureMenu.filterBy', { level: firstRow.caption }), onSelect: () => setFilterDlg({ level: firstRow, tab: 'measure' as const }) },
+            { label: t('measureMenu.topBy', { level: firstRow.caption }), onSelect: () => setFilterDlg({ level: firstRow, tab: 'topN' as const }) },
           ]
         : []),
       {
-        label: 'Add derived measure',
+        label: t('measureMenu.addDerived'),
         children: [
-          { label: '% of, rank, running sum…', disabled: m.kind !== 'base', onSelect: () => setDerivedDlg(m) },
-          { label: 'Trend measure…', disabled: m.kind !== 'base', onSelect: () => setTrendDlg(m) },
-          { label: 'Calculated measure…', onSelect: () => setCalcDlg({}) },
+          { label: t('measureMenu.derived'), disabled: m.kind !== 'base', onSelect: () => setDerivedDlg(m) },
+          { label: t('measureMenu.trend'), disabled: m.kind !== 'base', onSelect: () => setTrendDlg(m) },
+          { label: t('measureMenu.calc'), onSelect: () => setCalcDlg({}) },
         ],
       },
-      ...(m.kind === 'calc' ? [{ label: 'Edit formula…', onSelect: () => setCalcDlg({ existing: m }) }] : []),
-      { label: 'Hide in chart', checked: !!m.hideInChart, onSelect: () => set((s) => updateMeasure(s, id, { hideInChart: !m.hideInChart })) },
+      ...(m.kind === 'calc' ? [{ label: t('measureMenu.editFormula'), onSelect: () => setCalcDlg({ existing: m }) }] : []),
+      { label: t('measureMenu.hideInChart'), checked: !!m.hideInChart, onSelect: () => set((s) => updateMeasure(s, id, { hideInChart: !m.hideInChart })) },
       { separator: true },
-      { label: 'Remove from report', danger: true, onSelect: () => set((s) => removeMeasure(s, id)) },
+      { label: t('measureMenu.remove'), danger: true, onSelect: () => set((s) => removeMeasure(s, id)) },
     ];
   };
   const filterMenu = (id: string): MenuItem[] => {
     const f = spec.filters.find((x) => x.id === id)!;
     return [
-      { label: 'Edit…', onSelect: () => setFilterDlg({ level: levelField(f.level)!, existing: f }) },
-      ...(f.kind === 'members' ? [{ label: f.prompt ? 'Ask viewers (on)…' : 'Ask viewers…', checked: !!f.prompt, onSelect: () => setPromptDlg(f) }] : []),
-      { label: 'Remove', danger: true, onSelect: () => set((s) => ({ ...s, filters: s.filters.filter((x) => x.id !== id) })) },
+      { label: t('filterMenu.edit'), onSelect: () => setFilterDlg({ level: levelField(f.level)!, existing: f }) },
+      ...(f.kind === 'members' ? [{ label: f.prompt ? t('filterMenu.askOn') : t('filterMenu.ask'), checked: !!f.prompt, onSelect: () => setPromptDlg(f) }] : []),
+      { label: t('filterMenu.remove'), danger: true, onSelect: () => set((s) => ({ ...s, filters: s.filters.filter((x) => x.id !== id) })) },
     ];
   };
   const memberMenu = (cell: PivotHeaderCell): MenuItem[] => {
@@ -280,12 +282,12 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
     const axis: 'rows' | 'columns' = spec.rows.some((r) => r.level === lf.level) ? 'rows' : 'columns';
     const keep = (mode: 'include' | 'exclude') => upsertFilter({ id: uid('f'), kind: 'members', mode, level: lf.level, hierarchy: lf.hierarchy, caption: lf.caption, members: [{ u: m.u, c: m.c }] });
     return [
-      { label: `Keep only ${m.c}`, onSelect: () => keep('include') },
-      { label: `Exclude ${m.c}`, onSelect: () => keep('exclude') },
+      { label: t('memberMenu.keepOnly', { member: m.c }), onSelect: () => keep('include') },
+      { label: t('memberMenu.exclude', { member: m.c }), onSelect: () => keep('exclude') },
       ...(next
         ? [
-            { label: `Keep only ${m.c} and show ${next.caption}`, onSelect: () => { keep('include'); set((s) => placeLevel(s, toLevelField(next, lf.hierarchy), axis, s[axis].findIndex((x) => x.level === lf.level) + 1)); } },
-            { label: `Drill down to ${next.caption}`, onSelect: () => set((s) => (s[axis].some((x) => x.level === next.uniqueName) ? s : placeLevel(s, toLevelField(next, lf.hierarchy), axis, s[axis].findIndex((x) => x.level === lf.level) + 1))) },
+            { label: t('memberMenu.keepAndShow', { member: m.c, level: next.caption }), onSelect: () => { keep('include'); set((s) => placeLevel(s, toLevelField(next, lf.hierarchy), axis, s[axis].findIndex((x) => x.level === lf.level) + 1)); } },
+            { label: t('memberMenu.drillDown', { level: next.caption }), onSelect: () => set((s) => (s[axis].some((x) => x.level === next.uniqueName) ? s : placeLevel(s, toLevelField(next, lf.hierarchy), axis, s[axis].findIndex((x) => x.level === lf.level) + 1))) },
           ]
         : []),
     ];
@@ -305,15 +307,15 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
     const base = col.measure.kind === 'base' ? col.measure.base : undefined;
     return [
       {
-        label: base ? 'Show details (drill-through)' : 'Details are only available for stored measures',
+        label: base ? t('cellMenu.details') : t('cellMenu.storedOnly'),
         disabled: !base,
         onSelect: () =>
           base &&
           setDrill({
             plan: detailsPlan(viewed, meta, depthLookup(meta), base, at),
             value: row.values[c],
-            title: `${col.measure.caption}${total ? `, ${total.name},` : ''} for ${at.map((m) => m.c).join(' · ') || 'all'}`,
-            note: isAdditive(col.measure, meta) ? undefined : "this number isn't a sum, so the rows don't add up to it",
+            title: t(total ? 'cellMenu.titleTotal' : 'cellMenu.title', { measure: col.measure.caption, total: total?.name, members: at.map((m) => m.c).join(' · ') || t('cellMenu.all') }),
+            note: isAdditive(col.measure, meta) ? undefined : t('cellMenu.notSum'),
             shown: total && total.type !== 'AGG' ? total.name : undefined,
           }),
       },
@@ -334,13 +336,13 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
 
   // ---------- export ----------
   const exportItems: MenuItem[] = [
-    { label: 'CSV', disabled: !result.model, onSelect: () => result.model && download(`${safeName(spec.title)}.csv`, pivotToCsv(result.model), 'text/csv') },
+    { label: t('export.csv'), disabled: !result.model, onSelect: () => result.model && download(`${safeName(spec.title)}.csv`, pivotToCsv(result.model), 'text/csv') },
     // CWBA-500: for loading into another program, without what the table adds up
-    { label: 'CSV, plain rows only', disabled: !result.model, onSelect: () => result.model && download(`${safeName(spec.title)}.csv`, pivotToPlainCsv(result.model), 'text/csv') },
-    { label: 'Excel (.xlsx)', disabled: !result.model, onSelect: () => result.model && pivotToXlsx(`${safeName(spec.title)}.xlsx`, result.model).catch((e) => toast(String(e), 'error')) },
-    { label: 'Chart image (PNG)', disabled: spec.view === 'table' || spec.view === 'kpi' || !!spec.options.multiChartLevel, onSelect: () => { const u = chartRef.current?.toDataURL(); if (u) downloadDataUrl(`${safeName(spec.title)}.png`, u); } },
+    { label: t('export.csvPlain'), disabled: !result.model, onSelect: () => result.model && download(`${safeName(spec.title)}.csv`, pivotToPlainCsv(result.model), 'text/csv') },
+    { label: t('export.excel'), disabled: !result.model, onSelect: () => result.model && pivotToXlsx(`${safeName(spec.title)}.xlsx`, result.model).catch((e) => toast(String(e), 'error')) },
+    { label: t('export.png'), disabled: spec.view === 'table' || spec.view === 'kpi' || !!spec.options.multiChartLevel, onSelect: () => { const u = chartRef.current?.toDataURL(); if (u) downloadDataUrl(`${safeName(spec.title)}.png`, u); } },
     {
-      label: 'PDF (server)',
+      label: t('export.pdf'),
       disabled: !result.model,
       onSelect: () => {
         // what is on screen: the fields last run, with this viewer's choices, which the server checks (CWBA-408)
@@ -350,12 +352,12 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
       },
     },
     {
-      label: 'Print (browser)',
+      label: t('export.print'),
       disabled: !result.model,
       onSelect: () => {
         const img = spec.view !== 'table' && spec.view !== 'kpi' ? chartRef.current?.toDataURL() : null;
         const tableHtml = document.querySelector('.pivot')?.outerHTML ?? '';
-        if (!printHtml(spec.title, img ? `<img src="${img}">` : tableHtml)) toast('Allow pop-ups to print', 'error');
+        if (!printHtml(spec.title, img ? `<img src="${img}">` : tableHtml)) toast(t('export.popups'), 'error');
       },
     },
   ];
@@ -372,7 +374,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
       <AppHeader
         kind="analysis"
         title={spec.title}
-        onTitle={(t) => set((s) => ({ ...s, title: t }))}
+        onTitle={(title) => set((s) => ({ ...s, title }))}
         path={file.path}
         dirty={file.dirty}
         mode={mode}
@@ -383,40 +385,40 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
         onSchedule={() => setScheduleOpen(true)}
         right={
           <>
-            <Menu items={exportItems} align="end" trigger={<Button size="sm" variant="ghost"><Download size={15} /> Export</Button>} />
+            <Menu items={exportItems} align="end" trigger={<Button size="sm" variant="ghost"><Download size={15} /> {t('export.button')}</Button>} />
           </>
         }
       >
         {edit && (
           <>
-            <IconButton label="Undo (Ctrl+Z)" disabled={!file.doc.canUndo} onClick={file.doc.undo}><Undo2 size={17} /></IconButton>
-            <IconButton label="Redo (Ctrl+Shift+Z)" disabled={!file.doc.canRedo} onClick={file.doc.redo}><Redo2 size={17} /></IconButton>
+            <IconButton label={t('toolbar.undo')} disabled={!file.doc.canUndo} onClick={file.doc.undo}><Undo2 size={17} /></IconButton>
+            <IconButton label={t('toolbar.redo')} disabled={!file.doc.canRedo} onClick={file.doc.redo}><Redo2 size={17} /></IconButton>
             <Divider vertical />
-            <IconButton label={panels ? 'Hide field panels' : 'Show field panels'} onClick={() => setPanels(!panels)}>{panels ? <PanelLeftClose size={17} /> : <PanelLeft size={17} />}</IconButton>
+            <IconButton label={panels ? t('toolbar.hidePanels') : t('toolbar.showPanels')} onClick={() => setPanels(!panels)}>{panels ? <PanelLeftClose size={17} /> : <PanelLeft size={17} />}</IconButton>
           </>
         )}
         <Divider vertical />
-        <IconButton label="Table" active={spec.view === 'table'} onClick={() => set((s) => ({ ...s, view: 'table' }))}><Table2 size={17} /></IconButton>
+        <IconButton label={t('toolbar.table')} active={spec.view === 'table'} onClick={() => set((s) => ({ ...s, view: 'table' }))}><Table2 size={17} /></IconButton>
         <Menu
           items={groups.filter((g) => g !== 'Table').map((g) => ({ label: g, children: choices.filter((c) => c.group === g).map((c) => ({ label: c.label, hint: c.blocked ? NEEDS_SUMS_HINT : undefined, disabled: c.blocked && spec.view !== c.id, checked: spec.view === c.id, onSelect: () => set((s) => ({ ...s, view: c.id })) })) }))}
-          trigger={<Button size="sm" variant="ghost" active={chartMode}><BarChart3 size={16} /> {chartMode ? CHART_TYPES.find((c) => c.id === spec.view)?.label : 'Chart'}</Button>}
+          trigger={<Button size="sm" variant="ghost" active={chartMode}><BarChart3 size={16} /> {chartMode ? CHART_TYPES.find((c) => c.id === spec.view)?.label : t('toolbar.chart')}</Button>}
         />
         {edit && (
           <>
             <Divider vertical />
             {!spec.options.autoRefresh && (
-              <Button size="sm" variant="primary" onClick={() => setCommitted(spec)} disabled={committed === spec}><RefreshCw size={14} /> Refresh</Button>
+              <Button size="sm" variant="primary" onClick={() => setCommitted(spec)} disabled={committed === spec}><RefreshCw size={14} /> {t('toolbar.refresh')}</Button>
             )}
             <Menu
               items={[
-                { label: 'Report options…', onSelect: () => setOptionsDlg(true) },
-                { label: 'Auto refresh', checked: spec.options.autoRefresh, onSelect: () => { setCommitted(spec); set((s) => ({ ...s, options: { ...s.options, autoRefresh: !s.options.autoRefresh } })); } },
-                { label: 'New calculated measure…', onSelect: () => setCalcDlg({}) },
-                { label: 'View MDX', icon: <Code2 size={14} />, disabled: !result.mdx, onSelect: () => setMdxDlg(true) },
+                { label: t('toolbar.reportOptions'), onSelect: () => setOptionsDlg(true) },
+                { label: t('toolbar.autoRefresh'), checked: spec.options.autoRefresh, onSelect: () => { setCommitted(spec); set((s) => ({ ...s, options: { ...s.options, autoRefresh: !s.options.autoRefresh } })); } },
+                { label: t('toolbar.newCalc'), onSelect: () => setCalcDlg({}) },
+                { label: t('toolbar.viewMdx'), icon: <Code2 size={14} />, disabled: !result.mdx, onSelect: () => setMdxDlg(true) },
                 { separator: true },
-                { label: 'Reset report', danger: true, onSelect: () => set((s) => ({ ...s, rows: [], columns: [], measures: [], filters: [] })) },
+                { label: t('toolbar.reset'), danger: true, onSelect: () => set((s) => ({ ...s, rows: [], columns: [], measures: [], filters: [] })) },
               ]}
-              trigger={<IconButton label="More actions"><Settings2 size={17} /></IconButton>}
+              trigger={<IconButton label={t('toolbar.more')}><Settings2 size={17} /></IconButton>}
             />
           </>
         )}
@@ -460,33 +462,33 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
                 {spec.filters.filter((f) => edit || !isPrompt(f)).map((f) => (
                   <span key={f.id} className="inline-flex items-center gap-1 rounded-full border border-line bg-sunken px-2.5 py-0.5 text-xs text-ink">
                     <button className="hover:text-accent" onClick={() => setFilterDlg({ level: levelField(f.level)!, existing: f })}>{describeFilter(f, measureCaption)}</button>
-                    {edit && isPrompt(f) && <button className="text-[10px] font-medium uppercase tracking-wide text-accent" title={`Viewers choose: “${f.prompt.label}”`} onClick={() => setPromptDlg(f)}>asks viewers</button>}
-                    {edit && <button aria-label="Remove filter" className="text-ink-faint hover:text-danger" onClick={() => set((s) => ({ ...s, filters: s.filters.filter((x) => x.id !== f.id) }))}><X size={12} /></button>}
+                    {edit && isPrompt(f) && <button className="text-[10px] font-medium uppercase tracking-wide text-accent" title={t('filterBar.viewersChoose', { label: f.prompt.label })} onClick={() => setPromptDlg(f)}>{t('filterBar.asksViewers')}</button>}
+                    {edit && <button aria-label={t('filterBar.remove')} className="text-ink-faint hover:text-danger" onClick={() => set((s) => ({ ...s, filters: s.filters.filter((x) => x.id !== f.id) }))}><X size={12} /></button>}
                   </span>
                 ))}
               </div>
             )}
             <div className="flex items-center justify-between px-3 py-1.5 text-xs text-ink-soft">
-              <span>{result.model ? `${result.model.rowCount.toLocaleString()} rows × ${result.model.colCount.toLocaleString()} columns` : ''}{result.totalsProblem && <span className="ml-2 text-danger" role="status">{result.totalsProblem}</span>}</span>
+              <span>{result.model ? t('status.size', { rows: result.model.rowCount, columns: result.model.colCount }) : ''}{result.totalsProblem && <span className="ml-2 text-danger" role="status">{result.totalsProblem}</span>}</span>
               <span className="flex items-center gap-2">
                 {result.loading && <Spinner />}
-                {result.elapsedMs !== undefined && !result.loading && `${result.elapsedMs} ms`}
+                {result.elapsedMs !== undefined && !result.loading && t('status.elapsed', { ms: String(result.elapsedMs) })}
               </span>
             </div>
             <div className="relative min-h-0 flex-1 overflow-hidden px-3 pb-3">
               {!ready ? (
-                <Empty icon={<BarChart3 size={40} />} title="Build your analysis">
-                  Drag a measure such as <b>{meta.measures[0]?.caption ?? 'Sales'}</b> into <b>Measures</b> and a level into <b>Rows</b>. You can also double-click a field to add it.
+                <Empty icon={<BarChart3 size={40} />} title={t('empty.title')}>
+                  {withNodes((v) => t('empty.body', v), { measure: <b>{meta.measures[0]?.caption ?? t('empty.sampleMeasure')}</b>, measures: <b>{t('empty.measures')}</b>, rows: <b>{t('empty.rows')}</b> })}
                 </Empty>
               ) : result.buildError ? (
                 <ErrorBox error={result.buildError} />
               ) : result.queryError ? (
                 <ErrorBox error={result.queryError} />
               ) : result.model && result.model.rows.every((r) => r.kind !== 'data') ? (
-                <Empty icon={<FilterIcon size={36} />} title="No data matches these filters">
+                <Empty icon={<FilterIcon size={36} />} title={t('empty.noData')}>
                   {spec.filters.some((f) => f.kind === 'relativeDate' && !f.asOf)
-                    ? 'A date filter is relative to today, and the cube may not have data that recent. Edit the filter and set an “As of” date, or use “First / last N” to follow the latest data.'
-                    : 'Remove or widen a filter to see results.'}
+                    ? t('empty.relativeDate')
+                    : t('empty.widen')}
                 </Empty>
               ) : result.model ? (
                 <AnalysisView
@@ -506,7 +508,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
                   onPoint={(cell, at) => cell?.member && openMenu(memberMenu(cell), at)}
                 />
               ) : (
-                <Centered><Spinner label="Running query…" /></Centered>
+                <Centered><Spinner label={t('loading.query')} /></Centered>
               )}
             </div>
           </main>
@@ -545,8 +547,8 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
         }}
       />
       <MdxDialog open={mdxDlg} onClose={() => setMdxDlg(false)} mdx={result.mdx ?? ''} cube={meta.cube} />
-      <FileDialog open={openDlg} onOpenChange={setOpenDlg} mode="open" extensions={['xview', 'xtable', 'xboard']} title="Open" initialPath={file.path ?? undefined} onChoose={(p) => window.location.assign(studioUrl(null, p, 'edit'))} />
-      <FileDialog open={file.saveAsOpen} onOpenChange={file.setSaveAsOpen} mode="save" extensions={['xview']} title="Save analysis as" initialPath={file.path ?? undefined} defaultName={file.path ? file.path.split('/').pop() : safeName(spec.title)} onChoose={(p) => { file.setSaveAsOpen(false); file.saveTo(p); }} />
+      <FileDialog open={openDlg} onOpenChange={setOpenDlg} mode="open" extensions={['xview', 'xtable', 'xboard']} title={t('files.open')} initialPath={file.path ?? undefined} onChoose={(p) => window.location.assign(studioUrl(null, p, 'edit'))} />
+      <FileDialog open={file.saveAsOpen} onOpenChange={file.setSaveAsOpen} mode="save" extensions={['xview']} title={t('files.saveAs')} initialPath={file.path ?? undefined} defaultName={file.path ? file.path.split('/').pop() : safeName(spec.title)} onChoose={(p) => { file.setSaveAsOpen(false); file.saveTo(p); }} />
     </div>
   );
 }
