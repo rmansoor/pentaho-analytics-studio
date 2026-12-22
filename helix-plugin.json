@@ -1,0 +1,37 @@
+{
+  "manifestVersion": 1,
+  "id": "analytics-studio",
+  "name": "Analytics Studio",
+  "version": "0.1.0",
+  "vendor": "Helix",
+  "description": "Interactive analysis of OLAP cubes: pivot tables and charts.",
+  "kind": "server",
+  "license": "helix.analytics-studio",
+  "requires": {
+    "helix": ">=1.0.0 <2.0.0",
+    "java": 17,
+    "plugins": [
+      {
+        "id": "studio-common",
+        "version": "^0.2.0"
+      }
+    ]
+  },
+  "provides": {
+    "contentTypes": [
+      "xview"
+    ],
+    "menus": [
+      "startup.analyticsStudio"
+    ],
+    "restPaths": [
+      "/plugin/analytics-studio/api"
+    ],
+    "bundles": [
+      {
+        "id": "studio-common",
+        "version": "0.2.0"
+      }
+    ]
+  }
+}
