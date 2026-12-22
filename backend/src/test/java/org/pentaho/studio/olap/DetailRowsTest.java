@@ -15,8 +15,6 @@ import org.pentaho.platform.plugin.action.olap.IOlapService;
 
 import java.io.File;
 import java.lang.reflect.Proxy;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.DriverManager;
@@ -42,7 +40,6 @@ class DetailRowsTest {
   private static final String AMOUNT = "SELECT {[Measures].[Amount]} ON COLUMNS FROM [Sales]";
 
   private static Connection db;
-  private static URLClassLoader mondrian;
   private static ClassLoader before;
   private static Driver driver;
 
@@ -62,26 +59,15 @@ class DetailRowsTest {
         s.execute( sql );
       }
     }
-    File[] jars = new File( System.getProperty( "pentaho.lib" ) ).listFiles( f -> f.getName().endsWith( ".jar" ) );
-    assertTrue( jars != null && jars.length > 0, "no jars in pentaho.lib" );
-    List<URL> urls = new ArrayList<>();
-    for ( File j : jars ) {
-      urls.add( j.toURI().toURL() );
-    }
-    before = Thread.currentThread().getContextClassLoader();
-    mondrian = new URLClassLoader( urls.toArray( new URL[0] ), DetailRowsTest.class.getClassLoader() );
-    Thread.currentThread().setContextClassLoader( mondrian );
-    driver = (Driver) Class.forName( "mondrian.olap4j.MondrianOlap4jDriver", true, mondrian ).getDeclaredConstructor().newInstance();
+    before = ServerJars.enter();
+    driver = ServerJars.driver();
   }
 
   @AfterAll
   static void stop() throws Exception {
-    Thread.currentThread().setContextClassLoader( before );
+    ServerJars.leave( before );
     if ( db != null ) {
       db.close();
-    }
-    if ( mondrian != null ) {
-      mondrian.close();
     }
   }
 

@@ -50,16 +50,19 @@ class SavedAnalysisRunTest {
   private static JsonNode golden;
   private static JsonNode old;
 
+  private static ClassLoader before;
+
   @BeforeAll
   static void start() throws Exception {
     golden = Json.parse( Files.readString( Path.of( "src/test/resources/totals-golden.json" ) ) );
     old = Json.parse( Files.readString( Path.of( "src/test/resources/old-exec.json" ) ) ).path( "exec" );
-    TotalsGoldenTest.start();
+    TotalsDb.open();
+    before = ServerJars.enter();
   }
 
   @AfterAll
   static void stop() throws Exception {
-    TotalsGoldenTest.stop();
+    ServerJars.leave( before );
   }
 
   /** The plugin on the test's cubes, as a user with this role. */
@@ -72,7 +75,7 @@ class SavedAnalysisRunTest {
 
     @Override
     protected OlapConnection connect( String catalog ) throws Exception {
-      return TotalsGoldenTest.connect( role );
+      return TotalsDb.connect( role, "" );
     }
 
     @Override
