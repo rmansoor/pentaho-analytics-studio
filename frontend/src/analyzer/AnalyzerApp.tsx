@@ -23,10 +23,11 @@ import { Button, Divider, Empty, ErrorBox, IconButton, Menu, PointMenu, Spinner,
 import { olapApi } from '@studio/common/lib/api';
 import { CHART_TYPES, NEEDS_SUMS_HINT, chartChoices, chartMeasures } from '@studio/common/lib/chart';
 import { COND_LABELS } from '@studio/common/lib/format';
-import { download, downloadDataUrl, pivotToCsv, printHtml, safeName } from '@studio/common/lib/export';
+import { download, downloadDataUrl, pivotToCsv, pivotToPlainCsv, printHtml, safeName } from '@studio/common/lib/export';
 import { pivotToXlsx } from '@studio/common/lib/xlsx';
 import { serverExport } from '@studio/common/lib/schedule';
 import { ScheduleDialog } from '@studio/common/components/ScheduleDialog';
+import type { ScheduleToggle } from '@studio/common/lib/schedule';
 import { analysisExec } from '@studio/common/analyzer/exec';
 import { cellMembers, cellTotal, detailsPlan } from '@studio/common/lib/details';
 import { measureName, buildMdx } from '@studio/common/lib/mdx';
@@ -58,6 +59,14 @@ import {
 import { depthLookup, useAnalysisResult, useCubeMeta } from '@studio/common/analyzer/useAnalysis';
 import { useFileDocument } from '@studio/common/lib/useFile';
 import { uid } from '@studio/common/lib/history';
+
+/** CWBA-500: a CSV schedule can leave out subtotals and grand totals (TableBackgroundAction reads csvPlainRows). */
+const PLAIN_ROWS: ScheduleToggle = {
+  param: 'csvPlainRows',
+  label: 'Plain rows only',
+  hint: 'Headings and data rows, without subtotals, grand totals or total columns: for loading into another program.',
+  formats: ['csv'],
+};
 
 export function AnalyzerApp({ path, mode: initialMode }: { path: string | null; mode: 'edit' | 'view' }) {
   const file = useFileDocument<AnalysisSpec>('analysis', path);
@@ -326,6 +335,8 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
   // ---------- export ----------
   const exportItems: MenuItem[] = [
     { label: 'CSV', disabled: !result.model, onSelect: () => result.model && download(`${safeName(spec.title)}.csv`, pivotToCsv(result.model), 'text/csv') },
+    // CWBA-500: for loading into another program, without what the table adds up
+    { label: 'CSV, plain rows only', disabled: !result.model, onSelect: () => result.model && download(`${safeName(spec.title)}.csv`, pivotToPlainCsv(result.model), 'text/csv') },
     { label: 'Excel (.xlsx)', disabled: !result.model, onSelect: () => result.model && pivotToXlsx(`${safeName(spec.title)}.xlsx`, result.model).catch((e) => toast(String(e), 'error')) },
     { label: 'Chart image (PNG)', disabled: spec.view === 'table' || spec.view === 'kpi' || !!spec.options.multiChartLevel, onSelect: () => { const u = chartRef.current?.toDataURL(); if (u) downloadDataUrl(`${safeName(spec.title)}.png`, u); } },
     {
@@ -522,6 +533,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
           f.kind === 'members' ? [{ name: f.id, label: f.caption, values: f.members, mode: f.mode, source: { type: 'olap' as const, catalog: spec.catalog, cube: spec.cube, level: f.level } }] : [],
         )}
         alertFields={spec.measures.map((m) => ({ key: measureName(m), label: m.caption }))}
+        toggles={[PLAIN_ROWS]}
       />
       <PromptDialog
         filter={promptDlg}

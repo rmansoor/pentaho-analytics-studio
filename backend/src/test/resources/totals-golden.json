@@ -1543,6 +1543,7 @@
       } ] ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc", "Share", "Rank", "Amount", "Average", "Buyers", "Margin", "Calc", "Share", "Rank", "Previous", "Amount total", "Average total", "Buyers total", "Margin total", "Calc total", "Share total", "Rank total", "Previous total" ],
       "names" : [ "2003 / Amount", "2003 / Average", "2003 / Buyers", "2003 / Margin", "2003 / Calc", "2003 / Share", "2003 / Rank", "2004 / Amount", "2004 / Average", "2004 / Buyers", "2004 / Margin", "2004 / Calc", "2004 / Share", "2004 / Rank", "2004 / Previous", "Total / Amount", "Total / Average", "Total / Buyers", "Total / Margin", "Total / Calc", "Total / Share", "Total / Rank", "Total / Previous" ],
+      "totalColumns" : [ 15, 16, 17, 18, 19, 20, 21, 22 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "EMEA", "France" ],
@@ -3011,6 +3012,7 @@
       } ] ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc", "Amount", "Average", "Buyers", "Margin", "Calc", "Amount total", "Average total", "Buyers total", "Margin total", "Calc total" ],
       "names" : [ "2003 / Amount", "2003 / Average", "2003 / Buyers", "2003 / Margin", "2003 / Calc", "2004 / Amount", "2004 / Average", "2004 / Buyers", "2004 / Margin", "2004 / Calc", "Total / Amount", "Total / Average", "Total / Buyers", "Total / Margin", "Total / Calc" ],
+      "totalColumns" : [ 10, 11, 12, 13, 14 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "EMEA", "France" ],
@@ -4282,6 +4284,7 @@
       } ] ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc", "Amount total", "Average total", "Buyers total", "Margin total", "Calc total" ],
       "names" : [ "2004 / Amount", "2004 / Average", "2004 / Buyers", "2004 / Margin", "2004 / Calc", "Total / Amount", "Total / Average", "Total / Buyers", "Total / Margin", "Total / Calc" ],
+      "totalColumns" : [ 5, 6, 7, 8, 9 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "EMEA", "France", "Planes" ],
@@ -4856,6 +4859,7 @@
       "heads" : [ ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc" ],
       "names" : [ "Amount", "Average", "Buyers", "Margin", "Calc" ],
+      "totalColumns" : [ ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "EMEA", "France" ],
@@ -5843,6 +5847,7 @@
       } ] ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc", "Amount", "Average", "Buyers", "Margin", "Calc", "Amount total", "Average total", "Buyers total", "Margin total", "Calc total" ],
       "names" : [ "2003 / Amount", "2003 / Average", "2003 / Buyers", "2003 / Margin", "2003 / Calc", "2004 / Amount", "2004 / Average", "2004 / Buyers", "2004 / Margin", "2004 / Calc", "Total / Amount", "Total / Average", "Total / Buyers", "Total / Margin", "Total / Calc" ],
+      "totalColumns" : [ 10, 11, 12, 13, 14 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "EMEA", "France" ],
@@ -6552,6 +6557,7 @@
       "heads" : [ ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc" ],
       "names" : [ "Amount", "Average", "Buyers", "Margin", "Calc" ],
+      "totalColumns" : [ ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "2003", "EMEA" ],
@@ -7584,6 +7590,7 @@
       } ] ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc", "Amount", "Average", "Buyers", "Margin", "Calc", "Amount total", "Average total", "Buyers total", "Margin total", "Calc total" ],
       "names" : [ "2003 / Amount", "2003 / Average", "2003 / Buyers", "2003 / Margin", "2003 / Calc", "2004 / Amount", "2004 / Average", "2004 / Buyers", "2004 / Margin", "2004 / Calc", "Total / Amount", "Total / Average", "Total / Buyers", "Total / Margin", "Total / Calc" ],
+      "totalColumns" : [ 10, 11, 12, 13, 14 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "EMEA", "France" ],
@@ -8797,6 +8804,7 @@
       } ] ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc", "Amount", "Average", "Buyers", "Margin", "Calc", "Amount total", "Average total", "Buyers total", "Margin total", "Calc total" ],
       "names" : [ "2003 / Amount", "2003 / Average", "2003 / Buyers", "2003 / Margin", "2003 / Calc", "2004 / Amount", "2004 / Average", "2004 / Buyers", "2004 / Margin", "2004 / Calc", "Total / Amount", "Total / Average", "Total / Buyers", "Total / Margin", "Total / Calc" ],
+      "totalColumns" : [ 10, 11, 12, 13, 14 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "EMEA", "France" ],
@@ -9146,6 +9154,7 @@
       "heads" : [ ],
       "measures" : [ "Amount", "Average (whole periods)" ],
       "names" : [ "Amount", "Average (whole periods)" ],
+      "totalColumns" : [ ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "2003" ],
@@ -9722,6 +9731,7 @@
       } ] ],
       "measures" : [ "Amount", "Average (whole periods)", "Amount", "Average (whole periods)", "Amount total", "Average (whole periods) total" ],
       "names" : [ "2003 / Amount", "2003 / Average (whole periods)", "2004 / Amount", "2004 / Average (whole periods)", "Total / Amount", "Total / Average (whole periods)" ],
+      "totalColumns" : [ 4, 5 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "EMEA", "France" ],
@@ -10487,6 +10497,7 @@
       } ] ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc", "Amount total", "Average total", "Buyers total", "Margin total", "Calc total" ],
       "names" : [ "2004 / Amount", "2004 / Average", "2004 / Buyers", "2004 / Margin", "2004 / Calc", "Total / Amount", "Total / Average", "Total / Buyers", "Total / Margin", "Total / Calc" ],
+      "totalColumns" : [ 5, 6, 7, 8, 9 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "EMEA", "France" ],
@@ -11272,6 +11283,7 @@
       } ] ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc", "Amount total", "Average total", "Buyers total", "Margin total", "Calc total" ],
       "names" : [ "2004 / Amount", "2004 / Average", "2004 / Buyers", "2004 / Margin", "2004 / Calc", "Total / Amount", "Total / Average", "Total / Buyers", "Total / Margin", "Total / Calc" ],
+      "totalColumns" : [ 5, 6, 7, 8, 9 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "NA", "Canada" ],
@@ -11883,6 +11895,7 @@
       } ] ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc", "Amount total", "Average total", "Buyers total", "Margin total", "Calc total" ],
       "names" : [ "2004 / Amount", "2004 / Average", "2004 / Buyers", "2004 / Margin", "2004 / Calc", "Total / Amount", "Total / Average", "Total / Buyers", "Total / Margin", "Total / Calc" ],
+      "totalColumns" : [ 5, 6, 7, 8, 9 ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "NA", "Canada" ],
@@ -12164,6 +12177,7 @@
       "heads" : [ ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc" ],
       "names" : [ "Amount", "Average", "Buyers", "Margin", "Calc" ],
+      "totalColumns" : [ ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "Cars" ],
@@ -12445,6 +12459,7 @@
       "heads" : [ ],
       "measures" : [ "Amount", "Average", "Buyers", "Margin", "Calc" ],
       "names" : [ "Amount", "Average", "Buyers", "Margin", "Calc" ],
+      "totalColumns" : [ ],
       "rows" : [ {
         "kind" : "data",
         "labels" : [ "NA", "Canada" ],

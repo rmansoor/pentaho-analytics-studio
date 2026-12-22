@@ -159,8 +159,10 @@ Averages, distinct counts and ratios aren't sums, so their rows don't add up to 
 
 ### Exporting and printing
 
-**Export** offers five outputs:
-- **CSV**;
+**Export** offers six outputs:
+- **CSV**, laid out as the table on screen, with subtotals and grand totals;
+- **CSV, plain rows only**: the headings and the data rows, without subtotals, grand totals or total columns. Use it to
+  load the rows into another program;
 - **PDF (server)**, which is laid out on the server and uses the choices made in the prompts. Its table is the one on
   screen, with subtotals, formats and colors;
 - **Excel (.xlsx)**;
@@ -171,6 +173,10 @@ Averages, distinct counts and ratios aren't sums, so their rows don't add up to 
 
 The schedule button runs the analysis on a timetable and saves the output (PDF or CSV) to a folder. Scheduled runs appear in
 the console under **Schedules**.
+
+A CSV file is laid out as the table on screen, with subtotals and grand totals. For a file of data rows only, choose CSV
+and turn on **Plain rows only**. The choice belongs to the schedule you create; schedules made before it keep the table's
+layout.
 
 If a file says that its rows may not match the screen, open the analysis and save it again. The same note is on your
 **Schedules** page until a run without the problem.
