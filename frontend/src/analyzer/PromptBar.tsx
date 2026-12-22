@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Button, Field, IconButton, Modal, Pop, Spinner, Toggle, cx, inputCls, toast } from '@studio/common/components/ui';
 import { olapApi } from '@studio/common/lib/api';
 import type { ParamValue } from '@studio/common/lib/types';
+import { analyticsTexts as t } from '../i18n/analytics';
+import { withNodes } from './withNodes';
 import { currentMembers, type MemberFilter, type PromptFilter, type PromptValues } from './prompts';
 
 /**
@@ -22,25 +24,25 @@ export function PromptBar({ prompts, values, catalog, cube, onChange, onReset, c
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast('Link copied, with these choices');
+      toast(t('prompts.copied'));
     } catch {
-      window.prompt('Copy this link', window.location.href);
+      window.prompt(t('prompts.copyThis'), window.location.href);
     }
   };
   return (
-    <div role="region" aria-label="Prompts" className="no-print flex flex-wrap items-end gap-3 border-b border-line bg-surface px-3 py-2">
+    <div role="region" aria-label={t('prompts.region')} className="no-print flex flex-wrap items-end gap-3 border-b border-line bg-surface px-3 py-2">
       {prompts.map((f) => (
         <MemberPicker key={f.id} filter={f} value={currentMembers(f, values)} catalog={catalog} cube={cube} onChange={(v) => onChange(f.id, v)} />
       ))}
       <span className="ml-auto flex items-center gap-1">
-        {changed && <Button size="sm" variant="ghost" onClick={onReset}>Reset</Button>}
-        <IconButton label="Copy link with these choices" onClick={copy}><Link2 size={15} /></IconButton>
+        {changed && <Button size="sm" variant="ghost" onClick={onReset}>{t('prompts.reset')}</Button>}
+        <IconButton label={t('prompts.copyLink')} onClick={copy}><Link2 size={15} /></IconButton>
       </span>
     </div>
   );
 }
 
-const summary = (v: ParamValue[]) => (!v.length ? 'All' : v.length <= 2 ? v.map((m) => m.c).join(', ') : `${v[0].c} and ${v.length - 1} more`);
+const summary = (v: ParamValue[]) => (!v.length ? t('prompts.all') : v.length <= 2 ? v.map((m) => m.c).join(', ') : t('prompts.andMore', { first: v[0].c, count: v.length - 1 }));
 
 function MemberPicker({ filter, value, catalog, cube, onChange }: { filter: PromptFilter; value: ParamValue[]; catalog: string; cube: string; onChange: (v: ParamValue[]) => void }) {
   const [q, setQ] = useState('');
@@ -63,19 +65,19 @@ function MemberPicker({ filter, value, catalog, cube, onChange }: { filter: Prom
   const exclude = filter.mode === 'exclude';
   return (
     <div className="min-w-44">
-      <div className="mb-0.5 text-xs text-ink-soft">{filter.prompt.label}{exclude ? ' (leave out)' : ''}</div>
+      <div className="mb-0.5 text-xs text-ink-soft">{exclude ? t('prompts.leaveOut', { label: filter.prompt.label }) : filter.prompt.label}</div>
       <Pop
         trigger={
           <button className={cx(inputCls, 'flex h-8 w-56 items-center justify-between text-left')} aria-label={filter.prompt.label} onClick={() => setOpen(true)}>
-            <span className="truncate">{exclude && !value.length ? 'Nothing left out' : summary(value)}</span>
+            <span className="truncate">{exclude && !value.length ? t('prompts.nothingLeftOut') : summary(value)}</span>
             <ChevronDown size={14} className="shrink-0 text-ink-faint" />
           </button>
         }
       >
-        <input type="search" autoFocus className={cx(inputCls, 'mb-2')} placeholder="Search…" aria-label={`Search ${filter.prompt.label}`} value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="max-h-64 overflow-auto" role="listbox" aria-multiselectable={filter.prompt.multi} aria-label={`${filter.prompt.label} members`}>
+        <input type="search" autoFocus className={cx(inputCls, 'mb-2')} placeholder={t('prompts.search')} aria-label={t('prompts.searchIn', { label: filter.prompt.label })} value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="max-h-64 overflow-auto" role="listbox" aria-multiselectable={filter.prompt.multi} aria-label={t('prompts.members', { label: filter.prompt.label })}>
           <label className="flex cursor-pointer items-center gap-2 py-0.5 text-sm">
-            <input type={filter.prompt.multi ? 'checkbox' : 'radio'} name={filter.id} checked={!value.length} onChange={() => onChange([])} /> {exclude ? 'Nothing' : 'All'}
+            <input type={filter.prompt.multi ? 'checkbox' : 'radio'} name={filter.id} checked={!value.length} onChange={() => onChange([])} /> {exclude ? t('prompts.nothing') : t('prompts.all')}
           </label>
           {first.isLoading && <Spinner />}
           {list.map((m) => (
@@ -83,7 +85,7 @@ function MemberPicker({ filter, value, catalog, cube, onChange }: { filter: Prom
               <input type={filter.prompt.multi ? 'checkbox' : 'radio'} name={filter.id} checked={has(m.u)} onChange={() => pick(m)} /> {m.c}
             </label>
           ))}
-          {first.data?.truncated && !needle && <p className="mt-1 text-[11px] text-ink-faint">Showing the first {first.data.members.length}. Type to search.</p>}
+          {first.data?.truncated && !needle && <p className="mt-1 text-[11px] text-ink-faint">{t('prompts.showingFirst', { count: first.data.members.length })}</p>}
         </div>
       </Pop>
     </div>
@@ -104,23 +106,23 @@ export function PromptDialog({ filter, onClose, onSave }: { filter: MemberFilter
     <Modal
       open={!!filter}
       onOpenChange={(o) => !o && onClose()}
-      title="Ask viewers"
-      description="Viewers choose this filter's members when they view the analysis. The members saved now are where it starts."
+      title={t('promptDialog.title')}
+      description={t('promptDialog.description')}
       width={460}
       footer={
         <>
-          {filter?.prompt && <Button variant="ghost" className="mr-auto" onClick={() => onSave(undefined)}>Stop asking</Button>}
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" disabled={!label.trim()} onClick={() => onSave({ label: label.replace(/\s+/g, ' ').trim().slice(0, 60), multi })}><SlidersHorizontal size={14} /> Ask viewers</Button>
+          {filter?.prompt && <Button variant="ghost" className="mr-auto" onClick={() => onSave(undefined)}>{t('promptDialog.stop')}</Button>}
+          <Button onClick={onClose}>{t('promptDialog.cancel')}</Button>
+          <Button variant="primary" disabled={!label.trim()} onClick={() => onSave({ label: label.replace(/\s+/g, ' ').trim().slice(0, 60), multi })}><SlidersHorizontal size={14} /> {t('promptDialog.save')}</Button>
         </>
       }
     >
-      <Field label="Label" hint="What viewers see above the control.">
+      <Field label={t('promptDialog.label')} hint={t('promptDialog.labelHint')}>
         <input className={inputCls} value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} autoFocus />
       </Field>
-      <Toggle checked={multi} onChange={setMulti} label="Viewers can choose several" />
-      {filter?.mode === 'exclude' && <p className="mt-2 text-xs text-ink-soft">This filter leaves members out, so viewers choose what to leave out.</p>}
-      {filter && <p className="mt-2 text-xs text-ink-soft">A link can set it as <code>f.{filter.id}=</code> or <code>f.{(label || filter.caption).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}=</code>, followed by a member's unique name.</p>}
+      <Toggle checked={multi} onChange={setMulti} label={t('promptDialog.multi')} />
+      {filter?.mode === 'exclude' && <p className="mt-2 text-xs text-ink-soft">{t('promptDialog.exclude')}</p>}
+      {filter && <p className="mt-2 text-xs text-ink-soft">{withNodes((v) => t('promptDialog.link', v), { byId: <code>f.{filter.id}=</code>, byName: <code>f.{(label || filter.caption).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}=</code> })}</p>}
     </Modal>
   );
 }
