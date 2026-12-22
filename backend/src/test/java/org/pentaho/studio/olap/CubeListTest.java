@@ -24,14 +24,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class CubeListTest {
   private static final List<String> OPENED = new ArrayList<>();
 
+  private static ClassLoader before;
+
   @BeforeAll
   static void start() throws Exception {
-    TotalsGoldenTest.start();
+    TotalsDb.open();
+    before = ServerJars.enter();
   }
 
   @AfterAll
   static void stop() throws Exception {
-    TotalsGoldenTest.stop();
+    ServerJars.leave( before );
   }
 
   interface Opens {
@@ -39,9 +42,9 @@ class CubeListTest {
   }
 
   private static OlapConnection as( String role ) throws Exception {
-    String url = "jdbc:mondrian:Jdbc=jdbc:hsqldb:mem:totals;JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/roles-cube.xml" ).toURI() + ";"
+    String url = "jdbc:mondrian:Jdbc=" + TotalsDb.URL + ";JdbcUser=sa;JdbcPassword=;Catalog=" + new File( "src/test/resources/roles-cube.xml" ).toURI() + ";"
       + ( role == null ? "" : "Role=" + role + ";" );
-    return TotalsGoldenTest.driver.connect( url, new Properties() ).unwrap( OlapConnection.class );
+    return ServerJars.driver().connect( url, new Properties() ).unwrap( OlapConnection.class );
   }
 
   /** What the platform throws for somebody who has none of the model's roles. */

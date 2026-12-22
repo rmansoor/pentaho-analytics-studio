@@ -20,8 +20,6 @@ import org.pentaho.studio.util.Json;
 
 import java.io.File;
 import java.lang.reflect.Proxy;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -52,7 +50,6 @@ class DetailsGoldenTest {
   private static final String DB = "jdbc:hsqldb:mem:viewer";
 
   private static Connection db;
-  private static URLClassLoader mondrian;
   private static ClassLoader before;
   private static Driver driver;
 
@@ -73,27 +70,15 @@ class DetailsGoldenTest {
         s.execute( sql );
       }
     }
-    // the server's own Mondrian and its libraries; the olap4j API stays the test's
-    File[] jars = new File( System.getProperty( "pentaho.lib" ) ).listFiles( f -> f.getName().endsWith( ".jar" ) );
-    assertTrue( jars != null && jars.length > 0, "no jars in pentaho.lib" );
-    List<URL> urls = new ArrayList<>();
-    for ( File j : jars ) {
-      urls.add( j.toURI().toURL() );
-    }
-    before = Thread.currentThread().getContextClassLoader();
-    mondrian = new URLClassLoader( urls.toArray( new URL[0] ), DetailsGoldenTest.class.getClassLoader() );
-    Thread.currentThread().setContextClassLoader( mondrian );
-    driver = (Driver) Class.forName( "mondrian.olap4j.MondrianOlap4jDriver", true, mondrian ).getDeclaredConstructor().newInstance();
+    before = ServerJars.enter();
+    driver = ServerJars.driver();
   }
 
   @AfterAll
   static void stop() throws Exception {
-    Thread.currentThread().setContextClassLoader( before );
+    ServerJars.leave( before );
     if ( db != null ) {
       db.close();
-    }
-    if ( mondrian != null ) {
-      mondrian.close();
     }
   }
 
@@ -228,7 +213,7 @@ class DetailsGoldenTest {
 
       @Override
       protected JsonNode describe( String catalog, String cube ) throws Exception {
-        return JSON.valueToTree( TotalsGoldenTest.resource( role ).describeCube( catalog, cube ) );
+        return JSON.valueToTree( resource( role ).describeCube( catalog, cube ) );
       }
     };
   }
@@ -259,11 +244,16 @@ class DetailsGoldenTest {
   }
 
   private static OlapResource resource() {
+    return resource( null );
+  }
+
+  /** The endpoint on this test's own database and cube, for a role. */
+  private static OlapResource resource( String role ) {
     IOlapService service = (IOlapService) Proxy.newProxyInstance( DetailsGoldenTest.class.getClassLoader(), new Class<?>[] { IOlapService.class }, ( p, m, a ) -> {
       if ( !"getConnection".equals( m.getName() ) ) {
         throw new UnsupportedOperationException( m.getName() );
       }
-      return connect( null );
+      return connect( role );
     } );
     return new OlapResource() {
       @Override
