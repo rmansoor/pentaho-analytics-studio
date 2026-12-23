@@ -168,6 +168,10 @@ jobs:
         working-directory: pentaho-analytics-studio/frontend
         run: npx vitest run --passWithNoTests
 
+      - name: Browser tests (mocked server)
+        working-directory: pentaho-analytics-studio/frontend
+        run: npm run test:e2e:mock
+
       - name: Versioned zip, checksum and build notes
         env:
           VERSION: ${{ steps.version.outputs.version }}

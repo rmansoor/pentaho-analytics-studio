@@ -23,8 +23,8 @@ export const analytics: Shape<typeof en> = {
   },
   cubePicker: {
     title: '新建分析',
-    intro: '请选择要分析的多维数据集。其维度和度量将显示为字段。',
-    none: '您没有可用的多维数据集。请联系管理员发布分析数据源。',
+    intro: '请选择要分析的数据。其维度和度量将显示为字段。',
+    start: '开始分析',
   },
   plainRows: {
     label: '仅普通行',

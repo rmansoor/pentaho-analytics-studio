@@ -23,8 +23,8 @@ export const analytics: Shape<typeof en> = {
   },
   cubePicker: {
     title: 'Neue Analyse',
-    intro: 'Wählen Sie den Cube für die Analyse. Seine Dimensionen und Kennzahlen erscheinen als Felder.',
-    none: 'Ihnen stehen keine Cubes zur Verfügung. Bitten Sie einen Administrator, eine Analyse-Datenquelle zu veröffentlichen.',
+    intro: 'Wählen Sie die Daten für die Analyse. Ihre Dimensionen und Kennzahlen erscheinen als Felder.',
+    start: 'Analyse starten',
   },
   plainRows: {
     label: 'Nur einfache Zeilen',
