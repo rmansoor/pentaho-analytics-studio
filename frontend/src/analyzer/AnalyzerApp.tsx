@@ -21,7 +21,7 @@ import type { ChartHandle } from '@studio/common/components/Chart';
 import { FileDialog } from '@studio/common/components/FileDialog';
 import { Button, Divider, Empty, ErrorBox, IconButton, Menu, PointMenu, Spinner, toast, type MenuItem } from '@studio/common/components/ui';
 import { olapApi } from '@studio/common/lib/api';
-import { CHART_TYPES, NEEDS_SUMS_HINT, chartChoices, chartMeasures } from '@studio/common/lib/chart';
+import { CHART_TYPES, chartChoices, chartMeasures } from '@studio/common/lib/chart';
 import { COND_LABELS } from '@studio/common/lib/format';
 import { download, downloadDataUrl, pivotToCsv, pivotToPlainCsv, printHtml, safeName } from '@studio/common/lib/export';
 import { pivotToXlsx } from '@studio/common/lib/xlsx';
@@ -39,6 +39,7 @@ import { AnalysisView } from '@studio/common/analyzer/AnalysisView';
 import { CalcMeasureDialog, DerivedMeasureDialog, DrillThroughDialog, type Drill, FilterDialog, MdxDialog, MeasureFormatDialog, OptionsDialog, TrendDialog, describeFilter } from './dialogs';
 import { FieldList, LayoutPanel } from '@studio/common/analyzer/FieldPanels';
 import { PromptBar, PromptDialog } from './PromptBar';
+import { ChartTypeGrid } from './ChartTypeGrid';
 import { applyPrompts, changedValues, exportRequest, isPrompt, promptFilters, readPromptValues, writePromptValues, type MemberFilter, type PromptValues } from './prompts';
 import {
   addMeasure,
@@ -367,7 +368,6 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
   const ready = spec.measures.length > 0;
   // a type that can't show the chosen measures says so in the menu (CWBA-417)
   const choices = chartChoices(chartMeasures(spec, meta));
-  const groups = [...new Set(CHART_TYPES.map((c) => c.group))];
 
   return (
     <div className="flex h-full flex-col">
@@ -398,9 +398,13 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
           </>
         )}
         <Divider vertical />
-        <IconButton label={t('toolbar.table')} active={spec.view === 'table'} onClick={() => set((s) => ({ ...s, view: 'table' }))}><Table2 size={17} /></IconButton>
-        <Menu
-          items={groups.filter((g) => g !== 'Table').map((g) => ({ label: g, children: choices.filter((c) => c.group === g).map((c) => ({ label: c.label, hint: c.blocked ? NEEDS_SUMS_HINT : undefined, disabled: c.blocked && spec.view !== c.id, checked: spec.view === c.id, onSelect: () => set((s) => ({ ...s, view: c.id })) })) }))}
+        <Button size="sm" variant="ghost" active={spec.view === 'table'} aria-pressed={spec.view === 'table'} onClick={() => set((s) => ({ ...s, view: 'table' }))}><Table2 size={16} /> {t('toolbar.table')}</Button>
+        {/* CWBA-785 AN3: every chart type in one grid of pictures, not a menu of groups */}
+        <ChartTypeGrid
+          label={t('toolbar.chart')}
+          choices={choices}
+          value={spec.view}
+          onChoose={(id) => set((s) => ({ ...s, view: id }))}
           trigger={<Button size="sm" variant="ghost" active={chartMode}><BarChart3 size={16} /> {chartMode ? CHART_TYPES.find((c) => c.id === spec.view)?.label : t('toolbar.chart')}</Button>}
         />
         {edit && (
@@ -462,7 +466,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
                 {spec.filters.filter((f) => edit || !isPrompt(f)).map((f) => (
                   <span key={f.id} className="inline-flex items-center gap-1 rounded-full border border-line bg-sunken px-2.5 py-0.5 text-xs text-ink">
                     <button className="hover:text-accent" onClick={() => setFilterDlg({ level: levelField(f.level)!, existing: f })}>{describeFilter(f, measureCaption)}</button>
-                    {edit && isPrompt(f) && <button className="text-[10px] font-medium uppercase tracking-wide text-accent" title={t('filterBar.viewersChoose', { label: f.prompt.label })} onClick={() => setPromptDlg(f)}>{t('filterBar.asksViewers')}</button>}
+                    {edit && isPrompt(f) && <button className="text-xs font-medium uppercase tracking-wide text-accent" title={t('filterBar.viewersChoose', { label: f.prompt.label })} onClick={() => setPromptDlg(f)}>{t('filterBar.asksViewers')}</button>}
                     {edit && <button aria-label={t('filterBar.remove')} className="text-ink-faint hover:text-danger" onClick={() => set((s) => ({ ...s, filters: s.filters.filter((x) => x.id !== f.id) }))}><X size={12} /></button>}
                   </span>
                 ))}

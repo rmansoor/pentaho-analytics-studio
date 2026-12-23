@@ -85,7 +85,7 @@ function MemberPicker({ filter, value, catalog, cube, onChange }: { filter: Prom
               <input type={filter.prompt.multi ? 'checkbox' : 'radio'} name={filter.id} checked={has(m.u)} onChange={() => pick(m)} /> {m.c}
             </label>
           ))}
-          {first.data?.truncated && !needle && <p className="mt-1 text-[11px] text-ink-faint">{t('prompts.showingFirst', { count: first.data.members.length })}</p>}
+          {first.data?.truncated && !needle && <p className="mt-1 text-xs text-ink-faint">{t('prompts.showingFirst', { count: first.data.members.length })}</p>}
         </div>
       </Pop>
     </div>
