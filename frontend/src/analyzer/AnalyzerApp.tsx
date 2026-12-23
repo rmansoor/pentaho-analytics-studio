@@ -1,9 +1,7 @@
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
-import { useQuery } from '@tanstack/react-query';
 import {
   BarChart3,
   Code2,
-  Database,
   Download,
   Filter as FilterIcon,
   PanelLeft,
@@ -19,6 +17,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppHeader } from '@studio/common/components/AppHeader';
 import type { ChartHandle } from '@studio/common/components/Chart';
 import { FileDialog } from '@studio/common/components/FileDialog';
+import { DataPicker } from '@studio/common/components/DataPicker';
+import { choiceName } from '@studio/common/lib/dataPicker';
 import { Button, Divider, Empty, ErrorBox, IconButton, Menu, PointMenu, Spinner, toast, type MenuItem } from '@studio/common/components/ui';
 import { olapApi } from '@studio/common/lib/api';
 import { CHART_TYPES, NEEDS_SUMS_HINT, chartChoices, chartMeasures } from '@studio/common/lib/chart';
@@ -77,7 +77,7 @@ export function AnalyzerApp({ path, mode: initialMode }: { path: string | null; 
 
   if (file.loading) return <Centered><Spinner label={t('loading.analysis')} /></Centered>;
   if (file.loadError) return <ErrorBox error={file.loadError} />;
-  if (!spec) return <CubePicker onPick={(c) => file.doc.replace(newSpec(c.catalog, c.cube, c.cube))} />;
+  if (!spec) return <StartPicker onPick={(c, title) => file.doc.replace(newSpec(c.catalog, c.cube, title))} />;
   if (meta.error) return <ErrorBox error={meta.error} />;
   if (!meta.data) return <Centered><Spinner label={t('loading.cube')} /></Centered>;
   return <Workspace file={file} spec={spec} meta={meta.data} initialMode={initialMode} />;
@@ -87,28 +87,27 @@ function Centered({ children }: { children: React.ReactNode }) {
   return <div className="flex h-full items-center justify-center">{children}</div>;
 }
 
-function CubePicker({ onPick }: { onPick: (c: CubeRef) => void }) {
-  const cubes = useQuery({ queryKey: ['cubes'], queryFn: olapApi.cubes });
+/**
+ * A new analysis starts with its data: the data picker every Studio tool shares (CWBA-830), shown on the page. Analysis
+ * reads cubes, so it offers cubes and the datasets that publish one; the lists are the user's own.
+ */
+function StartPicker({ onPick }: { onPick: (c: CubeRef, title: string) => void }) {
   return (
-    <div className="mx-auto flex h-full max-w-3xl flex-col px-6 py-10">
+    <div className="mx-auto flex h-full w-full max-w-4xl flex-col px-6 py-10">
       <h1 className="text-2xl font-semibold text-ink">{t('cubePicker.title')}</h1>
-      <p className="mt-1 text-ink-soft">{t('cubePicker.intro')}</p>
-      <div className="mt-6 min-h-0 flex-1 overflow-auto">
-        {cubes.isLoading && <Spinner label={t('loading.cubes')} />}
-        {cubes.error && <ErrorBox error={cubes.error} />}
-        <div className="grid gap-2 sm:grid-cols-2">
-          {cubes.data?.map((c) => (
-            <button key={`${c.catalog}/${c.cube}`} onClick={() => onPick(c)} className="flex items-start gap-3 rounded-xl border border-line bg-surface p-4 text-left shadow-sm transition hover:border-accent hover:shadow-md">
-              <Database size={20} className="mt-0.5 shrink-0 text-accent" />
-              <span className="min-w-0">
-                <span className="block truncate font-medium text-ink">{c.cube}</span>
-                <span className="block truncate text-xs text-ink-soft">{c.catalog}{c.schema && c.schema !== c.catalog ? ` · ${c.schema}` : ''}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-        {cubes.data?.length === 0 && <p className="text-ink-soft">{t('cubePicker.none')}</p>}
-      </div>
+      <p className="mt-1 mb-6 text-ink-soft">{t('cubePicker.intro')}</p>
+      <DataPicker
+        inline
+        open
+        onClose={() => {}}
+        kinds={['dataset', 'cube']}
+        title={t('cubePicker.title')}
+        confirmLabel={t('cubePicker.start')}
+        onPick={(c) => {
+          const cube = c.kind === 'cube' ? c.cube : c.kind === 'dataset' ? c.cube : undefined;
+          if (cube) onPick(cube, choiceName(c));
+        }}
+      />
     </div>
   );
 }
@@ -548,7 +547,7 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
       />
       <MdxDialog open={mdxDlg} onClose={() => setMdxDlg(false)} mdx={result.mdx ?? ''} cube={meta.cube} />
       <FileDialog open={openDlg} onOpenChange={setOpenDlg} mode="open" extensions={['xview', 'xtable', 'xboard']} title={t('files.open')} initialPath={file.path ?? undefined} onChoose={(p) => window.location.assign(studioUrl(null, p, 'edit'))} />
-      <FileDialog open={file.saveAsOpen} onOpenChange={file.setSaveAsOpen} mode="save" extensions={['xview']} title={t('files.saveAs')} initialPath={file.path ?? undefined} defaultName={file.path ? file.path.split('/').pop() : safeName(spec.title)} onChoose={(p) => { file.setSaveAsOpen(false); file.saveTo(p); }} />
+      <FileDialog open={file.saveAsOpen} onOpenChange={file.setSaveAsOpen} mode="save" extensions={['xview']} title={t('files.saveAs')} initialPath={file.path ?? undefined} defaultName={file.path ? file.path.split('/').pop() : safeName(spec.title)} onChoose={file.saveAsTo} />
     </div>
   );
 }

@@ -29,8 +29,8 @@ export const en = {
   },
   cubePicker: {
     title: 'New analysis',
-    intro: 'Choose the cube to analyze. You’ll see its dimensions and measures as fields.',
-    none: 'No cubes are available to you. Ask an administrator to publish an analysis data source.',
+    intro: 'Choose the data to analyze. You’ll see its dimensions and measures as fields.',
+    start: 'Start analysis',
   },
   plainRows: {
     label: 'Plain rows only',
