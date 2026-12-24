@@ -458,7 +458,7 @@ pivot table.
 | | **Box plot** | One box per member of the first row level, from the values nested under it. |
 | Other | **Geo map (countries)** | The first measure by country, from the innermost row level's names. |
 | | **Geo map (US states)** | The same for US states, by name or two-letter code. |
-| | **Geo map (regions of a country)** | Regions of one country. See "Known limits". |
+| | **Geo map (regions of a country)** | The first measure by region (state, province…) of one country, from the innermost row level's names. Choose the country in **Report options → Region map: country**; until then the chart says "Choose a country for the region map." |
 | | **Geo map (points by latitude and longitude)** | One point per row: first measure latitude, second longitude, third (optional) size. |
 | | **Gauge** | The first measure on a dial. |
 | | **KPI tiles** | One tile per column (each measure, or each column member and measure), with its total and a small trend line of the rows. |
@@ -768,9 +768,8 @@ can be stored (`extensionsReady`). The editor calls it before every save and rep
 
 ## Known limits
 
-- **Geo map (regions of a country)** is in the chart picker, but Studio Analysis has no option to choose the country, so
-  it only says "Choose a country for the region map." Use the countries or US states map.
-- Maps know countries (Natural Earth 1:110m) and US states. There are no cities, and no other countries' regions.
+- Maps know countries (Natural Earth 1:110m), US states and the regions of one country at a time (Natural Earth
+  admin-1). There are no cities.
 - Small multiples: each chart has its own scale; there is no shared scale.
 - **Relative to today** needs the `AnalyzerDateFormat` annotation. Without it, use **First / last N**.
 - There is no drill-up command; remove the lower level instead.
