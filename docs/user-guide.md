@@ -620,7 +620,8 @@ runs appear in the console under **Schedules**.
 | **Also email the result** | **To** (several addresses with commas), **Subject**, **Message**. Uses the server's mail settings. | off |
 
 The analysis must be saved first: schedules run the saved version. With unsaved changes the dialog says "Save the file
-first: schedules run the saved version." Changing **Format** counts as a change, so save after choosing it.
+first: schedules run the saved version." The **Format** belongs to the schedule you create; choosing it doesn't change
+the analysis. It starts on the format saved with the analysis.
 
 A CSV file is laid out as the table on screen, with subtotals and grand totals. For a file of data rows only, choose CSV
 and turn on **Plain rows only**. The choice belongs to the schedule you create; schedules made before it keep the table's
@@ -698,8 +699,8 @@ problem.
 
 ### Settings file
 
-Studio Analysis has one optional settings file: `pentaho-solutions/system/analytics-studio/settings.xml`. It isn't
-installed; create it to change the defaults. Its settings limit the charts drawn into **scheduled** PDFs, which the
+Studio Analysis has one settings file: `pentaho-solutions/system/analytics-studio/settings.xml`. It ships with the
+plugin, with each setting at its default; on an older install that lacks it, create it. Its settings limit the charts drawn into **scheduled** PDFs, which the
 server draws itself. A chart that isn't drawn shows as its table, and the server log says why.
 
 | Setting | What it does | Default |
@@ -807,8 +808,7 @@ or measure.
 
 **Chart image (PNG) is dimmed.** It is off for the table, KPI tiles and small multiples. Use PDF (server).
 
-**The schedule dialog says "Save the file first".** Save the analysis, including after changing the format, then create
-the schedule.
+**The schedule dialog says "Save the file first".** Save the analysis, then create the schedule.
 
 **A scheduled file says its rows may not match the screen.** Open the analysis and save it again.
 
