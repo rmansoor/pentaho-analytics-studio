@@ -32,6 +32,9 @@ WEB_ONLY=1 ./deploy.sh  # web-only changes: no restart needed
 `build.sh` reads `PENTAHO_LIB` (default the ~/Downloads/pentaho-server 11.1 install) and detects the
 platform and Jackson versions from it. plugin.xml, Spring or jar changes need a server restart.
 
+To refresh the user guide's screenshots (`docs/images/analysis-*.png`), run in `frontend` after `npm run build`:
+`DOCS_SCREENSHOTS=1 npx playwright test -c playwright.mock.config.ts docs-screenshots`. Normal runs skip them.
+
 The bean `xview.tableData` (studio-common `PluginTables` contract) lets studio-dashboards render analysis
 and KPI widgets into dashboard PDFs.
 

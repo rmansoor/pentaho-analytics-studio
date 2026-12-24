@@ -10,6 +10,7 @@ import { uid } from '@studio/common/lib/history';
 import { bracket, measureName } from '@studio/common/lib/mdx';
 import { analyticsTexts as t } from '../i18n/analytics';
 import { withNodes } from './withNodes';
+import { MapCountrySelect } from './MapCountrySelect';
 import type { AnalysisSpec, CondFormat, CubeMeta, LevelField, MeasureField, NumberFormat, OlapFilter, ParamValue, TotalType, TrendType } from '@studio/common/lib/types';
 
 // ---------------- Filter ----------------
@@ -390,6 +391,11 @@ export function OptionsDialog({ open, onClose, spec, onSave }: { open: boolean; 
   useEffect(() => { if (open) setO(spec.options); }, [open, spec.options]);
   return (
     <Modal open={open} onOpenChange={(x) => !x && onClose()} title={t('options.title')} footer={<><Button onClick={onClose}>{t('options.cancel')}</Button><Button variant="primary" onClick={() => { onSave(o); onClose(); }}>{t('options.apply')}</Button></>}>
+      {spec.view === 'regionmap' && (
+        <Field label={t('options.mapCountry')} hint={t('options.mapCountryHint')}>
+          <MapCountrySelect value={o.mapCountry} onChange={(mapCountry) => setO({ ...o, mapCountry })} />
+        </Field>
+      )}
       <Toggle checked={o.showEmpty} onChange={(v) => setO({ ...o, showEmpty: v })} label={t('options.showEmpty')} />
       <Toggle checked={o.grandTotalRows} onChange={(v) => setO({ ...o, grandTotalRows: v })} label={t('options.totalRows')} />
       <Toggle checked={o.grandTotalCols} onChange={(v) => setO({ ...o, grandTotalCols: v })} label={t('options.totalCols')} />
