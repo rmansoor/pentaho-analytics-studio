@@ -13,7 +13,7 @@ export const en = {
   app: { loading: 'Loading…' },
   launcher: {
     intro:
-      'Self-service analysis, reporting and dashboards for Pentaho Server. Files are saved in the repository and open from Browse Files like any other content. Reports and dashboards are served by the Studio Reporting and Studio Dashboards plugins.',
+      'Self-service analysis, reporting and dashboards for Helix. Files are saved in the repository and open from Browse Files like any other content. Reports and dashboards are served by the Studio Reporting and Studio Dashboards plugins.',
     new: { analysis: 'New analysis', report: 'New report', dashboard: 'New dashboard' },
     blurb: {
       analysis: 'Slice OLAP cubes with drag-and-drop pivots and 20+ chart types. Replaces Analyzer.',

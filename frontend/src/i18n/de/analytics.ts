@@ -7,7 +7,7 @@ export const analytics: Shape<typeof en> = {
   app: { loading: 'Wird geladen…' },
   launcher: {
     intro:
-      'Self-Service-Analysen, -Berichte und -Dashboards für Pentaho Server. Dateien werden im Repository gespeichert und wie andere Inhalte über „Dateien durchsuchen“ geöffnet. Berichte und Dashboards stellen die Plugins Studio Reporting und Studio Dashboards bereit.',
+      'Self-Service-Analysen, -Berichte und -Dashboards für Helix. Dateien werden im Repository gespeichert und wie andere Inhalte über „Dateien durchsuchen“ geöffnet. Berichte und Dashboards stellen die Plugins Studio Reporting und Studio Dashboards bereit.',
     new: { analysis: 'Neue Analyse', report: 'Neuer Bericht', dashboard: 'Neues Dashboard' },
     blurb: {
       analysis: 'OLAP-Cubes mit Pivots per Drag-and-drop und über 20 Diagrammtypen auswerten. Ersetzt Analyzer.',

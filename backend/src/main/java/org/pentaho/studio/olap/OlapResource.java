@@ -1,5 +1,6 @@
 package org.pentaho.studio.olap;
 
+import org.pentaho.studio.analysis.ServerTexts;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -454,7 +455,7 @@ public class OlapResource {
           mdx = limited.mdx;
           cell = con.createStatement().executeOlapQuery( mdx ).getCell( 0 );
           note = !limited.numberHasMore && sameValue( shown, value( cell ) ) ? null
-            : "Only the rows your role may see are listed, so they don't add up to the number.";
+            : ServerTexts.text( "details.partialNote" );
         }
         if ( !fields.isEmpty() ) {
           // RETURN lets the caller choose columns: only those the user's role sees in full (CWBA-146 review)

@@ -7,7 +7,7 @@ export const analytics: Shape<typeof en> = {
   app: { loading: 'Chargement…' },
   launcher: {
     intro:
-      'Analyses, rapports et tableaux de bord en libre-service pour Pentaho Server. Les fichiers sont enregistrés dans le référentiel et s’ouvrent depuis Parcourir les fichiers comme tout autre contenu. Les rapports et tableaux de bord sont fournis par les plugins Studio Reporting et Studio Dashboards.',
+      'Analyses, rapports et tableaux de bord en libre-service pour Helix. Les fichiers sont enregistrés dans le référentiel et s’ouvrent depuis Parcourir les fichiers comme tout autre contenu. Les rapports et tableaux de bord sont fournis par les plugins Studio Reporting et Studio Dashboards.',
     new: { analysis: 'Nouvelle analyse', report: 'Nouveau rapport', dashboard: 'Nouveau tableau de bord' },
     blurb: {
       analysis: 'Explorez des cubes OLAP avec des tableaux croisés par glisser-déposer et plus de 20 types de graphiques. Remplace Analyzer.',
