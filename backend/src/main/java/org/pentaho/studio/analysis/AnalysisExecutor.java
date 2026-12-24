@@ -103,9 +103,9 @@ public class AnalysisExecutor {
     }
     Map<String, String> measureCaptions = new HashMap<>();
     exec.path( "measureCaptions" ).fields().forEachRemaining( e -> measureCaptions.put( e.getKey(), e.getValue().asText() ) );
-    List<String[]> rowLevels = new ArrayList<>(); // {level, hierarchy, caption}
+    List<String[]> rowLevels = new ArrayList<>(); // {level, hierarchy, caption, "withYear" or ""}
     f.path( "rows" ).forEach( r -> rowLevels.add( new String[] { r.path( "level" ).asText(), r.path( "hierarchy" ).asText(),
-      r.path( "caption" ).asText() } ) );
+      r.path( "caption" ).asText(), r.path( "withYear" ).asBoolean( false ) ? "withYear" : "" } ) );
 
     TableData t = new TableData();
     t.title = Json.text( f, "title", "Analysis" );
@@ -157,7 +157,7 @@ public class AnalysisExecutor {
                 while ( a != null && !a.getLevel().getUniqueName().equals( rl[ 0 ] ) ) {
                   a = a.getParentMember();
                 }
-                cap = a == null ? "" : a.getCaption();
+                cap = a == null ? "" : rl.length > 3 && "withYear".equals( rl[ 3 ] ) ? withYear( a ) : a.getCaption();
               }
             }
             cells.add( cap );
@@ -328,6 +328,23 @@ public class AnalysisExecutor {
     }
     return "the cube doesn't have these periods; counted back from " + p.end;
   }
+
+  /**
+   * A period's caption with its year when the caption alone lacks one: "May" under [Time].[2005].[QTR2] reads "May 2005",
+   * as periodCaption in Studio Dashboards' kpi.ts. A row level asks for it with {@code "withYear": true} (CWBA-850: the
+   * KPI tile in a dashboard PDF). Captions that already carry a year, and members with no year above them, stay as they are.
+   */
+  static String withYear( Member m ) {
+    String caption = m.getCaption();
+    if ( caption == null || YEAR.matcher( caption ).find() ) {
+      return caption == null ? "" : caption;
+    }
+    java.util.regex.Matcher y = YEAR_NAME.matcher( m.getUniqueName() == null ? "" : m.getUniqueName() );
+    return y.find() ? caption + " " + y.group( 1 ) : caption;
+  }
+
+  private static final java.util.regex.Pattern YEAR = java.util.regex.Pattern.compile( "\\b\\d{4}\\b" );
+  private static final java.util.regex.Pattern YEAR_NAME = java.util.regex.Pattern.compile( "\\[(\\d{4})\\]" );
 
   /** "2026 QTR4 Dec": a month's own name rarely says its year. */
   private static String name( Member m ) {
