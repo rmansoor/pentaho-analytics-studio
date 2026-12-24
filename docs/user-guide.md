@@ -458,7 +458,7 @@ pivot table.
 | | **Box plot** | One box per member of the first row level, from the values nested under it. |
 | Other | **Geo map (countries)** | The first measure by country, from the innermost row level's names. |
 | | **Geo map (US states)** | The same for US states, by name or two-letter code. |
-| | **Geo map (regions of a country)** | The first measure by region (state, province…) of one country, from the innermost row level's names. Choose the country in **Report options → Region map: country**; until then the chart says "Choose a country for the region map." |
+| | **Geo map (regions of a country)** | The first measure by region (state, province…) of one country, from the innermost row level's names. When you pick it, **Report options** opens at **Region map: country**; change the country there later. Until one is chosen the chart says "Choose a country for the region map." |
 | | **Geo map (points by latitude and longitude)** | One point per row: first measure latitude, second longitude, third (optional) size. |
 | | **Gauge** | The first measure on a dial. |
 | | **KPI tiles** | One tile per column (each measure, or each column member and measure), with its total and a small trend line of the rows. |
