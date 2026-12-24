@@ -406,7 +406,11 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
           label={t('toolbar.chart')}
           choices={choices}
           value={spec.view}
-          onChoose={(id) => set((s) => ({ ...s, view: id }))}
+          onChoose={(id) => {
+            set((s) => ({ ...s, view: id }));
+            // CWBA-857: a region map needs its country first, so Report options opens with the country field
+            if (id === 'regionmap' && !spec.options.mapCountry) setOptionsDlg(true);
+          }}
           trigger={<Button size="sm" variant="ghost" active={chartMode}><BarChart3 size={16} /> {chartMode ? CHART_TYPES.find((c) => c.id === spec.view)?.label : t('toolbar.chart')}</Button>}
         />
         {edit && (
