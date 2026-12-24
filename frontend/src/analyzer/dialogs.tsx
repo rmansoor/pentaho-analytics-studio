@@ -402,7 +402,7 @@ export function OptionsDialog({ open, onClose, spec, onSave }: { open: boolean; 
       <Toggle checked={o.autoRefresh} onChange={(v) => setO({ ...o, autoRefresh: v })} label={t('options.autoRefresh')} />
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Field label={t('options.emptyCells')}><input className={inputCls} value={o.emptyCellText} onChange={(e) => setO({ ...o, emptyCellText: e.target.value })} /></Field>
-        <Field label={t('options.colors')}><Select value={o.palette} onChange={(palette) => setO({ ...o, palette })} options={[{ value: 'studio', label: 'Studio' }, { value: 'ocean', label: t('options.ocean') }, { value: 'warm', label: t('options.warm') }, { value: 'mono', label: t('options.mono') }]} /></Field>
+        <Field label={t('options.colors')}><Select value={o.palette} onChange={(palette) => setO({ ...o, palette })} options={[{ value: 'studio', label: 'Studio' }, { value: 'ocean', label: t('options.ocean') }, { value: 'warm', label: t('options.warm') }, { value: 'mono', label: t('options.mono') }, { value: 'colorblind', label: t('options.colorblind') }]} /></Field>
         <Field label={t('options.legend')}><Select value={o.legend} onChange={(legend) => setO({ ...o, legend })} options={[{ value: 'top', label: t('options.top') }, { value: 'right', label: t('options.right') }, { value: 'bottom', label: t('options.bottom') }, { value: 'none', label: t('options.hidden') }]} /></Field>
       </div>
       <Toggle checked={o.dataLabels} onChange={(v) => setO({ ...o, dataLabels: v })} label={t('options.dataLabels')} />

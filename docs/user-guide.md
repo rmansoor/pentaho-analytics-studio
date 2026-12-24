@@ -501,7 +501,7 @@ More actions → **Report options…**. **Apply** saves the choices with the ana
 | **Grand totals for columns** | Adds a total column per measure, when a level is on Columns. | off |
 | **Refresh automatically after each change** | Off shows a Refresh button. | on |
 | **Empty cells show** | The text in empty cells. | `-` |
-| **Chart colors** | **Studio**, **Ocean**, **Warm**, **Monochrome**. | Studio |
+| **Chart colors** | **Studio**, **Ocean**, **Warm**, **Monochrome**, **Colour-blind safe** (Okabe–Ito colors, told apart with common colour-vision deficiencies). | Studio |
 | **Chart legend** | **Top**, **Right**, **Bottom**, **Hidden**. | Top |
 | **Show data labels on charts** | Values on bars, points and slices. Pie and donut slices show their share for sums and counts, else their value. | off |
 | **PDF paper** | **A4**, **Letter**, **A3**. | A4 |

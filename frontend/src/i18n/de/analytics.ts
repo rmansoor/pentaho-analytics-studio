@@ -308,6 +308,7 @@ export const analytics: Shape<typeof en> = {
     ocean: 'Ozean',
     warm: 'Warm',
     mono: 'Monochrom',
+    colorblind: 'Farbenblind-sicher',
     legend: 'Diagrammlegende',
     top: 'Oben',
     right: 'Rechts',
