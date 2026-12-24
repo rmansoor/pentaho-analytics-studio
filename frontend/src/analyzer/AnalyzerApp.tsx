@@ -533,7 +533,6 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
         path={file.dirty ? null : file.path}
         title={spec.title}
         format={spec.options.scheduleFormat ?? 'pdf'}
-        onFormat={(fmt) => set((s) => ({ ...s, options: { ...s.options, scheduleFormat: fmt } }))}
         params={spec.filters.flatMap((f) =>
           f.kind === 'members' ? [{ name: f.id, label: f.caption, values: f.members, mode: f.mode, source: { type: 'olap' as const, catalog: spec.catalog, cube: spec.cube, level: f.level } }] : [],
         )}
