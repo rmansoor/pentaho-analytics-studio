@@ -547,7 +547,7 @@ The dialog explains when the rows aren't simply the number:
 | --- | --- | --- |
 | **CSV** | The table as on screen, with subtotals and grand totals, as `<title>.csv`. Numbers are plain, without formats. | Made in the browser. |
 | **CSV, plain rows only** | The headings and the data rows, without subtotals, grand totals or total columns. Use it to load the rows into another program. | Made in the browser. |
-| **Excel (.xlsx)** | The table with number formats; headings shaded and totals in bold. | Scale (K, M, B) and conditional formatting aren't kept. |
+| **Excel (.xlsx)** | The table with number formats, including the scale (K, M, B): cells keep the full number, and Excel shows it scaled. Headings are shaded and totals bold. Color scales keep their cell colors, arrows color the number green or red, and text colors from the cube's formats are kept. | Data bars aren't kept. The colors are fixed, so they don't change if you edit numbers in Excel. |
 | **Chart image (PNG)** | The chart as a picture. | Off for the table, KPI tiles and small multiples. |
 | **PDF (server)** | Made on the server: the title, the filters in words, the chart (for chart types), and the table as on screen with subtotals, formats and colors. Paper and orientation come from Report options. | No chart picture for KPI tiles or small multiples. |
 | **Print (browser)** | Opens a print page with the title and the table (or the chart) and starts printing. | Needs pop-ups: otherwise "Allow pop-ups to print". |
@@ -774,7 +774,7 @@ can be stored (`extensionsReady`). The editor calls it before every save and rep
 - Small multiples: each chart has its own scale; there is no shared scale.
 - **Relative to today** needs the `AnalyzerDateFormat` annotation. Without it, use **First / last N**.
 - There is no drill-up command; remove the lower level instead.
-- The Excel file doesn't keep the Scale (K, M, B) or conditional formatting.
+- The Excel file doesn't keep data bars, and its conditional colors are fixed: they don't change if you edit numbers in Excel.
 - Calculated measures offer Number, Currency and Percentage with decimals; set the currency symbol or a scale with
   **Name and format…** after adding the measure.
 - Analyzer reports aren't converted. They keep opening in Analyzer if it is installed.
