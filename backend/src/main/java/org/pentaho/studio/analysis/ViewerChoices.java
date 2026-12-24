@@ -34,39 +34,39 @@ final class ViewerChoices {
       return StudioParams.none();
     }
     if ( !choices.isObject() ) {
-      throw new Json.BadRequest( "The filter choices can't be read" );
+      throw new Json.BadRequest( ServerTexts.text( "choices.unreadable" ) );
     }
     ObjectNode checked = Json.MAPPER.createObjectNode();
     for ( Iterator<Map.Entry<String, JsonNode>> it = choices.fields(); it.hasNext(); ) {
       Map.Entry<String, JsonNode> choice = it.next();
       JsonNode filter = byName( file.path( "filters" ), "id", choice.getKey() );
       if ( filter == null || !"members".equals( filter.path( "kind" ).asText() ) || !filter.path( "prompt" ).isObject() ) {
-        throw new Json.BadRequest( "This analysis doesn't ask viewers for one of the filters that were sent" );
+        throw new Json.BadRequest( ServerTexts.text( "choices.notAsked" ) );
       }
       String label = Json.text( filter.path( "prompt" ), "label", Json.text( filter, "caption", choice.getKey() ) );
       JsonNode saved = byName( file.path( "exec" ).path( "params" ), "name", choice.getKey() );
       if ( !choice.getValue().isArray() ) {
-        throw new Json.BadRequest( "The choice for " + label + " can't be read" );
+        throw new Json.BadRequest( ServerTexts.text( "choices.oneUnreadable", label ) );
       }
       if ( choice.getValue().isEmpty() ) {
         // All: the browser leaves the filter out of the query, as it does on screen
         if ( saved != null ) {
-          throw new Json.BadRequest( label + " is set to All, but the query still filters by it" );
+          throw new Json.BadRequest( ServerTexts.text( "choices.allButFiltered", label ) );
         }
         continue;
       }
       if ( choice.getValue().size() > 1 && !filter.path( "prompt" ).path( "multi" ).asBoolean( false ) ) {
-        throw new Json.BadRequest( label + " takes one value" );
+        throw new Json.BadRequest( ServerTexts.text( "choices.oneValue", label ) );
       }
       String level = filter.path( "level" ).asText();
       if ( saved == null || !level.equals( saved.path( "level" ).asText() ) || !filter.path( "hierarchy" ).asText().equals( saved.path( "hierarchy" ).asText() ) ) {
-        throw new Json.BadRequest( "The query doesn't filter by " + label );
+        throw new Json.BadRequest( ServerTexts.text( "choices.notFiltered", label ) );
       }
       ArrayNode members = checked.putArray( choice.getKey() );
       for ( JsonNode v : choice.getValue() ) {
         Member m = member( con, Json.required( file, "cube" ), Json.text( v, "u", "" ) );
         if ( m == null || !level.equals( m.getLevel().getUniqueName() ) ) {
-          throw new Json.BadRequest( "A value chosen for " + label + " isn't available" );
+          throw new Json.BadRequest( ServerTexts.text( "choices.unavailable", label ) );
         }
         // the cube's own name and caption, not the ones sent
         members.addObject().put( "u", m.getUniqueName() ).put( "c", m.getCaption() );

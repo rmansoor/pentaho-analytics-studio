@@ -7,7 +7,7 @@ export const analytics: Shape<typeof en> = {
   app: { loading: '正在加载…' },
   launcher: {
     intro:
-      '面向 Pentaho Server 的自助式分析、报表和仪表板。文件保存在资源库中，可像其他内容一样从“浏览文件”中打开。报表和仪表板由 Studio Reporting 和 Studio Dashboards 插件提供。',
+      '面向 Helix 的自助式分析、报表和仪表板。文件保存在资源库中，可像其他内容一样从“浏览文件”中打开。报表和仪表板由 Studio Reporting 和 Studio Dashboards 插件提供。',
     new: { analysis: '新建分析', report: '新建报表', dashboard: '新建仪表板' },
     blurb: {
       analysis: '通过拖放式透视表和 20 多种图表类型切分 OLAP 多维数据集。替代 Analyzer。',

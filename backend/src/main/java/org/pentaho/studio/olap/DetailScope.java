@@ -1,5 +1,6 @@
 package org.pentaho.studio.olap;
 
+import org.pentaho.studio.analysis.ServerTexts;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.olap4j.CellSet;
@@ -107,7 +108,7 @@ final class DetailScope {
     long tuples = 1;
     for ( CellSetAxis axis : cell.getAxes() ) {
       if ( axis.getPositionCount() != 1 ) {
-        throw new Refused( "Details are available for one cell at a time" );
+        throw new Refused( ServerTexts.text( "details.oneCell" ) );
       }
       take( at, axis.getPositions().get( 0 ) );
     }
@@ -115,7 +116,7 @@ final class DetailScope {
     if ( slicer != null ) {
       if ( slicer.getPositionCount() == 0 ) {
         // filters that leave nothing; a query without filters has one position without members
-        throw new Refused( "There are no rows behind this number" );
+        throw new Refused( ServerTexts.text( "details.noRows" ) );
       }
       Set<List<String>> distinct = new LinkedHashSet<>();
       for ( Position p : slicer.getPositions() ) {
@@ -128,7 +129,7 @@ final class DetailScope {
     }
     Map<String, Member> measures = at.remove( MEASURES );
     if ( measures == null || measures.size() != 1 ) {
-      throw new Refused( "Details are available for one measure at a time" );
+      throw new Refused( ServerTexts.text( "details.oneMeasure" ) );
     }
     long product = 1;
     for ( Map<String, Member> s : at.values() ) {
@@ -136,7 +137,7 @@ final class DetailScope {
     }
     if ( product != tuples ) {
       // only pairs such as (France, Cars) or (Spain, Planes) would do this; the members alone would add (France, Planes)
-      throw new Refused( "Details aren't available for this combination of filters with your role" );
+      throw new Refused( ServerTexts.text( "details.filtersRole" ) );
     }
 
     List<String> sets = new ArrayList<>();
@@ -152,12 +153,12 @@ final class DetailScope {
         given = Map.of( h.getDefaultMember().getUniqueName(), h.getDefaultMember() );
       }
       if ( limited && access.parentChild( h ) ) {
-        throw new Refused( "Details aren't available: your role sees only part of " + h.getCaption() );
+        throw new Refused( ServerTexts.text( "details.partOf", h.getCaption() ) );
       }
       Map<String, Member> keep = new LinkedHashMap<>();
       for ( Member m : given.values() ) {
         if ( m.isCalculated() ) {
-          throw new Refused( "Details aren't available for " + m.getCaption() + " with your role" );
+          throw new Refused( ServerTexts.text( "details.measureRole", m.getCaption() ) );
         }
         if ( limited ) {
           if ( !access.all( m ) && !access.addsUpVisibleOnly( h ) ) {
@@ -170,7 +171,7 @@ final class DetailScope {
       }
       named += keep.size();
       if ( keep.isEmpty() ) {
-        throw new Refused( "Your role sees no rows behind this number" );
+        throw new Refused( ServerTexts.text( "details.roleNoRows" ) );
       }
       if ( named > max ) {
         throw tooMany();
@@ -178,7 +179,7 @@ final class DetailScope {
       sets.add( "{" + String.join( ", ", keep.keySet() ) + "}" );
     }
     if ( !at.isEmpty() ) {
-      throw new Refused( "Details aren't available for this number with your role" );
+      throw new Refused( ServerTexts.text( "details.numberRole" ) );
     }
     String where = sets.stream().reduce( ( a, b ) -> "CrossJoin(" + a + ", " + b + ")" ).orElseThrow();
     String mdx = "SELECT {" + measures.keySet().iterator().next() + "} ON COLUMNS FROM [" + cube.getName().replace( "]", "]]" ) + "] WHERE " + where;
@@ -207,11 +208,11 @@ final class DetailScope {
 
   private static Refused unreadable( Throwable e ) {
     LOG.warn( "details refused: couldn't read what the role may see", e );
-    return new Refused( "Details aren't available: what your role may see in this cube couldn't be read" );
+    return new Refused( ServerTexts.text( "details.roleUnreadable" ) );
   }
 
   private static Refused tooMany() {
-    return new Refused( "Too many rows to list with your role. Choose a smaller number, for example one country" );
+    return new Refused( ServerTexts.text( "details.tooMany" ) );
   }
 
   /**

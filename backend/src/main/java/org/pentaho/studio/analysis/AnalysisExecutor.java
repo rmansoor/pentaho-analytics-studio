@@ -75,7 +75,7 @@ public class AnalysisExecutor {
     try {
       JsonNode cube = describe( Json.text( file, "catalog", "" ), Json.text( file, "cube", "" ) );
       if ( cube == null ) {
-        throw new InvalidSpec( "Its cube wasn't found." );
+        throw new InvalidSpec( ServerTexts.text( "analysis.noCube" ) );
       }
       ObjectNode out = file.deepCopy();
       out.set( "exec", SavedAnalysis.exec( file, new CubeModel( cube ), today ) );
@@ -99,7 +99,7 @@ public class AnalysisExecutor {
     JsonNode exec = run.exec;
     String mdx = params.applyMdx( Json.text( exec, "mdx", null ), exec.path( "params" ) );
     if ( mdx == null || !mdx.trim().toUpperCase( Locale.ROOT ).matches( "^(WITH|SELECT)[\\s\\S]*" ) ) {
-      throw new Json.BadRequest( "This analysis has no saved query yet. Open it in Analytics Studio and save it once." );
+      throw new Json.BadRequest( ServerTexts.text( "analysis.noQuery" ) );
     }
     Map<String, String> measureCaptions = new HashMap<>();
     exec.path( "measureCaptions" ).fields().forEachRemaining( e -> measureCaptions.put( e.getKey(), e.getValue().asText() ) );
