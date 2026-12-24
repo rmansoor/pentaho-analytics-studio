@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings>
+  <!--
+    Charts in scheduled and background PDFs of analyses (CWBA-805): drawn on the server by the browser's own chart
+    code and ECharts, run in a sandbox (no access to Java) and written into the PDF as vectors. A chart that isn't
+    drawn prints as its table. Changes apply when the server restarts.
+      pdf-chart-engines           charts drawn at once (each takes about 25 MB while it draws)
+      pdf-chart-wait-seconds      how long a PDF waits for a free engine before it prints the table instead
+      pdf-chart-timeout-seconds   a chart taking longer is stopped and printed as its table
+      pdf-chart-max-instructions  the same, counted in script instructions
+      pdf-chart-max-cells         charts of more cells (rows times series) print as their table
+  -->
+  <pdf-chart-engines>2</pdf-chart-engines>
+  <pdf-chart-wait-seconds>10</pdf-chart-wait-seconds>
+  <pdf-chart-timeout-seconds>10</pdf-chart-timeout-seconds>
+  <pdf-chart-max-instructions>2000000000</pdf-chart-max-instructions>
+  <pdf-chart-max-cells>50000</pdf-chart-max-cells>
+</settings>
