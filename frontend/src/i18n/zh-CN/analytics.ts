@@ -305,6 +305,7 @@ export const analytics: Shape<typeof en> = {
     ocean: '海洋',
     warm: '暖色',
     mono: '单色',
+    colorblind: '色盲友好',
     legend: '图表图例',
     top: '顶部',
     right: '右侧',

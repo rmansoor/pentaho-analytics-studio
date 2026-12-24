@@ -314,6 +314,7 @@ export const en = {
     ocean: 'Ocean',
     warm: 'Warm',
     mono: 'Monochrome',
+    colorblind: 'Colour-blind safe',
     legend: 'Chart legend',
     top: 'Top',
     right: 'Right',
