@@ -5,8 +5,10 @@ import { cubeHandlers } from './cube';
 /*
  * The screenshots of the user guide (docs/user-guide.md), taken from the real app with a pretend server and cube
  * (cube.ts). Each test opens one screen, checks it shows what the guide says, and saves docs/images/analysis-*.png.
- * Build first (npm run build), then: npx playwright test -c playwright.mock.config.ts docs-screenshots
+ * They rewrite docs/images, so they run only when asked: build first (npm run build), then
+ * DOCS_SCREENSHOTS=1 npx playwright test -c playwright.mock.config.ts docs-screenshots
  */
+test.skip(process.env.DOCS_SCREENSHOTS !== '1', 'Refreshes the user guide screenshots; set DOCS_SCREENSHOTS=1 to run.');
 const IMAGES = new URL('../../../docs/images/', import.meta.url).pathname;
 const PATH = '/public/Steel Wheels/Sales by territory.xview';
 const OPTIONS = { showEmpty: false, grandTotalRows: true, grandTotalCols: false, legend: 'top', dataLabels: false, palette: 'studio', emptyCellText: '-', autoRefresh: true };
