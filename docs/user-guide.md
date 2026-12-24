@@ -355,6 +355,8 @@ Change one later with **Edit formula…** in its menu.
 | `+ - * / ( )` and **Clear** | Add an operator, or empty the formula. | |
 | **Format** | **Default**, **Number**, **Currency** or **Percentage**. | Number |
 | **Decimals** | 0 to 6. | 2 |
+| **Scale** | **None**, **Thousands (K)**, **Millions (M)** or **Billions (B)**, as in **Name and format…**. | None |
+| **Currency symbol** | Shown for **Currency**. | `$` |
 
 ![A new calculated measure](images/analysis-calc.png)
 
@@ -775,8 +777,6 @@ can be stored (`extensionsReady`). The editor calls it before every save and rep
 - **Relative to today** needs the `AnalyzerDateFormat` annotation. Without it, use **First / last N**.
 - There is no drill-up command; remove the lower level instead.
 - The Excel file doesn't keep data bars, and its conditional colors are fixed: they don't change if you edit numbers in Excel.
-- Calculated measures offer Number, Currency and Percentage with decimals; set the currency symbol or a scale with
-  **Name and format…** after adding the measure.
 - Analyzer reports aren't converted. They keep opening in Analyzer if it is installed.
 - There is no "apply calculated measure to the data source": a calculated measure belongs to the analysis.
 - PDFs don't support Arabic, Hebrew or Indic scripts.
