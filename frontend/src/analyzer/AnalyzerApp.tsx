@@ -155,11 +155,14 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
 
   /** Execution snapshot saved with the file so the server can run it (schedules, server PDF). */
   const withExec = useCallback((s: AnalysisSpec): AnalysisSpec => ({ ...s, exec: analysisExec(s, meta) }), [meta]);
-  const { setPrepare } = file;
+  const { setPrepare, setReadOnly } = file;
   useEffect(() => {
     setPrepare(withExec);
     return () => setPrepare(null);
   }, [setPrepare, withExec]);
+  // View mode explores without saving (CWBA-860): Keep only, Exclude, drill and filter chips change the page, but
+  // Ctrl+S saves nothing until the user switches to Edit.
+  useEffect(() => setReadOnly(mode === 'view'), [setReadOnly, mode]);
 
   const levelField = useCallback((level: string): LevelField | null => {
     const inSpec = [...spec.rows, ...spec.columns].find((l) => l.level === level);
