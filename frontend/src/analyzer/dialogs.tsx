@@ -221,6 +221,29 @@ export function FilterDialog({
 export { describeFilter } from '@studio/common/analyzer/describe';
 
 // ---------------- Measure format / conditional / totals ----------------
+/**
+ * A measure's number format: kind, decimals, scale and (for currency) the symbol. The same fields in Name and format…
+ * and in the calculated measure dialog (CWBA-863).
+ */
+export function NumberFormatFields({ value: fmt, onChange: setFmt, defaultLabel }: { value: NumberFormat; onChange: (f: NumberFormat) => void; defaultLabel: string }) {
+  return (
+    <>
+      <div className="grid grid-cols-3 gap-2">
+        <Field label={t('measureFormat.format')}>
+          <Select value={fmt.category} onChange={(category) => setFmt({ ...fmt, category })} options={[{ value: 'default', label: defaultLabel }, { value: 'number', label: t('measureFormat.number') }, { value: 'currency', label: t('measureFormat.currency') }, { value: 'percent', label: t('measureFormat.percent') }]} />
+        </Field>
+        <Field label={t('measureFormat.decimals')}>
+          <Select value={String(fmt.decimals)} onChange={(d) => setFmt({ ...fmt, decimals: Number(d) })} options={Array.from({ length: 7 }, (_, i) => ({ value: String(i), label: String(i) }))} />
+        </Field>
+        <Field label={t('measureFormat.scale')}>
+          <Select value={fmt.scale ?? 'none'} onChange={(scale) => setFmt({ ...fmt, scale })} options={[{ value: 'none', label: t('measureFormat.none') }, { value: 'K', label: t('measureFormat.thousands') }, { value: 'M', label: t('measureFormat.millions') }, { value: 'B', label: t('measureFormat.billions') }]} />
+        </Field>
+      </div>
+      {fmt.category === 'currency' && <Field label={t('measureFormat.currencySymbol')}><input className={inputCls} value={fmt.currencySymbol ?? '$'} onChange={(e) => setFmt({ ...fmt, currencySymbol: e.target.value })} /></Field>}
+    </>
+  );
+}
+
 export function MeasureFormatDialog({ open, onClose, measure, onSave }: { open: boolean; onClose: () => void; measure: MeasureField | null; onSave: (patch: Partial<MeasureField>) => void }) {
   const [caption, setCaption] = useState('');
   const [fmt, setFmt] = useState<NumberFormat>({ category: 'default', decimals: 0 });
@@ -237,18 +260,7 @@ export function MeasureFormatDialog({ open, onClose, measure, onSave }: { open: 
   return (
     <Modal open={open} onOpenChange={(o) => !o && onClose()} title={t('measureFormat.title')} footer={<><Button onClick={onClose}>{t('measureFormat.cancel')}</Button><Button variant="primary" disabled={!caption.trim()} onClick={() => { onSave({ caption: caption.trim(), format: fmt, conditional: cond, totals }); onClose(); }}>{t('measureFormat.apply')}</Button></>}>
       <Field label={t('measureFormat.columnName')}><input className={inputCls} value={caption} onChange={(e) => setCaption(e.target.value)} /></Field>
-      <div className="grid grid-cols-3 gap-2">
-        <Field label={t('measureFormat.format')}>
-          <Select value={fmt.category} onChange={(category) => setFmt({ ...fmt, category })} options={[{ value: 'default', label: t('measureFormat.defaultFromCube') }, { value: 'number', label: t('measureFormat.number') }, { value: 'currency', label: t('measureFormat.currency') }, { value: 'percent', label: t('measureFormat.percent') }]} />
-        </Field>
-        <Field label={t('measureFormat.decimals')}>
-          <Select value={String(fmt.decimals)} onChange={(d) => setFmt({ ...fmt, decimals: Number(d) })} options={Array.from({ length: 7 }, (_, i) => ({ value: String(i), label: String(i) }))} />
-        </Field>
-        <Field label={t('measureFormat.scale')}>
-          <Select value={fmt.scale ?? 'none'} onChange={(scale) => setFmt({ ...fmt, scale })} options={[{ value: 'none', label: t('measureFormat.none') }, { value: 'K', label: t('measureFormat.thousands') }, { value: 'M', label: t('measureFormat.millions') }, { value: 'B', label: t('measureFormat.billions') }]} />
-        </Field>
-      </div>
-      {fmt.category === 'currency' && <Field label={t('measureFormat.currencySymbol')}><input className={inputCls} value={fmt.currencySymbol ?? '$'} onChange={(e) => setFmt({ ...fmt, currencySymbol: e.target.value })} /></Field>}
+      <NumberFormatFields value={fmt} onChange={setFmt} defaultLabel={t('measureFormat.defaultFromCube')} />
       <Field label={t('measureFormat.conditional')}>
         <Select value={cond} onChange={setCond} options={(Object.keys(COND_LABELS) as CondFormat[]).map((k) => ({ value: k, label: COND_LABELS[k] }))} />
       </Field>
@@ -314,10 +326,7 @@ export function CalcMeasureDialog({ open, onClose, meta, spec, existing, onSave,
         {['+', '-', '*', '/', '(', ')'].map((o) => <Button key={o} size="sm" onClick={() => insert(o)} className="w-9 font-mono">{o}</Button>)}
         <Button size="sm" variant="ghost" onClick={() => setExpr('')}>{t('calc.clear')}</Button>
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <Field label={t('measureFormat.format')}><Select value={fmt.category} onChange={(category) => setFmt({ ...fmt, category })} options={[{ value: 'default', label: t('measureFormat.default') }, { value: 'number', label: t('measureFormat.number') }, { value: 'currency', label: t('measureFormat.currency') }, { value: 'percent', label: t('measureFormat.percent') }]} /></Field>
-        <Field label={t('measureFormat.decimals')}><Select value={String(fmt.decimals)} onChange={(d) => setFmt({ ...fmt, decimals: Number(d) })} options={Array.from({ length: 7 }, (_, i) => ({ value: String(i), label: String(i) }))} /></Field>
-      </div>
+      <NumberFormatFields value={fmt} onChange={setFmt} defaultLabel={t('measureFormat.default')} />
       {error && <div className="rounded-md border border-danger/30 bg-danger/5 p-2 font-mono text-xs text-danger">{error}</div>}
     </Modal>
   );
