@@ -37,3 +37,24 @@ test('exploring in View mode and pressing Ctrl+S saves nothing; Edit saves again
   await page.keyboard.press('ControlOrMeta+s');
   await expect.poll(() => saves.length).toBe(1);
 });
+
+test('scheduling still works in View mode', async ({ page }) => {
+  const server = await mockServer(page);
+  const jobs: { jobParameters?: { name: string; stringValue: string[] }[] }[] = [];
+  server.handlers.push(
+    ...cubeHandlers(),
+    on('GET', '/pentaho/plugin/analytics-studio/api/file', (route) => json(route, FILE)),
+    on('POST', '/pentaho/plugin/scheduler-plugin/api/scheduler/job', (route) => {
+      jobs.push(route.request().postDataJSON());
+      return route.fulfill({ status: 200, body: 'job-1', contentType: 'text/plain' });
+    }),
+  );
+  await page.goto(`${ORIGIN}/pentaho/api/repos/${repoId(PATH)}/xview.view`);
+  await page.getByRole('button', { name: 'Schedule…' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Format').selectOption('csv');
+  await expect(dialog).not.toContainText('Save the file first');
+  await dialog.getByRole('button', { name: 'Create schedule' }).click();
+  await expect.poll(() => jobs.length).toBe(1);
+  expect(jobs[0].jobParameters?.find((p) => p.name === 'outputFormat')?.stringValue).toEqual(['csv']);
+});
