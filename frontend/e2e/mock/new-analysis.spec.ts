@@ -4,7 +4,8 @@ import { NEW_ANALYSIS, json, mockServer, on } from './harness';
 /*
  * CWBA-830 in the browser with a pretend server: a new analysis starts from the data picker every Studio tool shares.
  * It lists the user's cubes and the datasets that publish one, grouped by catalog, says "Data" rather than "Cube", and
- * picking one from the keyboard opens the analysis on it.
+ * picking one from the keyboard opens the analysis on it. A published dataset with nothing to analyse is listed apart,
+ * with why, and links to Datasets only for someone who may change it (CWBA-1039).
  */
 const OLAP = '/pentaho/plugin/analytics-studio/api/olap';
 const META = {
@@ -24,16 +25,22 @@ test('a new analysis starts from the shared data picker', async ({ page }) => {
     on('GET', '/pentaho/plugin/data-access/api/v2/datasets', (route) =>
       json(route, { datasets: [
         { id: 'd1', name: 'Regional sales', published: { domainId: 'lake.xmi', catalogName: 'Lake' }, certification: { by: 'pat', at: '2026-12-01' } },
-        // a table-only dataset isn't offered to Analysis
+        // a table-only dataset (no measures, so nothing to analyse) can't be picked: it is listed apart, with why
         { id: 'd2', name: 'Staff list', published: { domainId: 'staff.xmi' } },
       ] })),
+    on('GET', '/pentaho/plugin/data-access/api/v2/datasets/d2/access', (route) => json(route, { canEdit: true })),
   );
   await page.goto(NEW_ANALYSIS);
   await expect(page.getByRole('heading', { name: 'New analysis' })).toBeVisible();
   const picker = page.getByRole('region', { name: 'New analysis' });
   // the certified dataset first, then all data by catalog
   await expect(picker.getByRole('option', { name: /Regional sales/ })).toHaveAttribute('aria-selected', /true|false/);
-  await expect(picker).not.toContainText('Staff list');
+  await expect(picker.getByRole('option', { name: /Staff list/ })).toHaveCount(0);
+  const apart = picker.getByTestId('unusable-dataset');
+  await expect(apart).toContainText('Staff list');
+  await expect(apart).toContainText('Nothing to analyse: its model has no measures.');
+  await expect(apart.getByRole('link', { name: 'Open in Datasets' })).toHaveAttribute('href', '/pentaho/console/datasets/d2');
+  expect(server.requests).toContain('GET /pentaho/plugin/data-access/api/v2/datasets/d2/access');
   await picker.getByRole('tab', { name: 'All data' }).click();
   const list = picker.getByRole('listbox');
   // the Lake cube is offered once, as the dataset that publishes it
