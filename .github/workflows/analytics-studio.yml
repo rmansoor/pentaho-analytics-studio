@@ -222,7 +222,7 @@ jobs:
           dependency-snapshot: false
       - name: Plugin package (.hpk)
         id: hpk
-        uses: rmansoor/helix-plugin-core/.github/actions/build-hpk@009872db0b126a567a789e9b86fa83f09667df39
+        uses: rmansoor/helix-plugin-core/.github/actions/build-hpk@8303f443f62e39a9e6ddbd5c5e8dd438c6b0e619 # v0.4.0: reads guards and newItems (CWBA-1116)
         with:
           manifest: ${{ runner.temp }}/helix-plugin.json
           version: ${{ steps.version.outputs.version }}
