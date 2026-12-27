@@ -11,15 +11,98 @@
     "helix": ">=1.0.0 <2.0.0",
     "java": 17
   },
+  "permissions": [
+    {
+      "id": "analysis.use",
+      "name": "Use analysis",
+      "description": "See and open analyses, explore their cubes, and export or schedule them.",
+      "labels": {
+        "de": "Analysen verwenden",
+        "es": "Usar análisis",
+        "fr": "Utiliser les analyses",
+        "zh-CN": "使用分析"
+      },
+      "descriptions": {
+        "de": "Analysen sehen und öffnen, ihre Cubes erkunden und sie exportieren oder planen.",
+        "es": "Ver y abrir análisis, explorar sus cubos y exportarlos o programarlos.",
+        "fr": "Voir et ouvrir les analyses, explorer leurs cubes, et les exporter ou les planifier.",
+        "zh-CN": "查看和打开分析，浏览其多维数据集，并导出或计划它们。"
+      },
+      "defaultRoles": [
+        "Analyst"
+      ]
+    },
+    {
+      "id": "analysis.design",
+      "name": "Design analyses",
+      "description": "Create, edit and save analyses.",
+      "labels": {
+        "de": "Analysen entwerfen",
+        "es": "Diseñar análisis",
+        "fr": "Concevoir des analyses",
+        "zh-CN": "设计分析"
+      },
+      "descriptions": {
+        "de": "Analysen erstellen, bearbeiten und speichern.",
+        "es": "Crear, editar y guardar análisis.",
+        "fr": "Créer, modifier et enregistrer des analyses.",
+        "zh-CN": "创建、编辑和保存分析。"
+      },
+      "defaultRoles": [
+        "Analyst"
+      ]
+    }
+  ],
   "provides": {
     "contentTypes": [
-      "xview"
+      {
+        "id": "xview",
+        "guards": {
+          "view": "analysis.use",
+          "run": "analysis.use",
+          "edit": "analysis.design"
+        }
+      }
     ],
     "menus": [
       "startup.analyticsStudio"
     ],
+    "newItems": [
+      {
+        "id": "studio-new-analysis",
+        "guards": {
+          "edit": "analysis.design"
+        }
+      }
+    ],
     "restPaths": [
-      "/plugin/analytics-studio/api"
+      {
+        "path": "/plugin/analytics-studio/api",
+        "guards": {
+          "view": "analysis.use",
+          "edit": "analysis.design"
+        }
+      },
+      {
+        "path": "/plugin/analytics-studio/api/olap",
+        "guards": {
+          "view": "analysis.use"
+        },
+        "methods": {
+          "POST": "view"
+        }
+      },
+      {
+        "path": "/plugin/analytics-studio/api/export",
+        "guards": {
+          "view": "analysis.use",
+          "run": "analysis.use",
+          "edit": "analysis.design"
+        },
+        "methods": {
+          "POST": "run"
+        }
+      }
     ],
     "bundles": [
       {

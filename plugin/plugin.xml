@@ -16,7 +16,8 @@
   <overlays>
     <overlay id="startup.analyticsStudio" priority="3" resourcebundle="content/analytics-studio/resources/messages">
       <menubar id="newmenu">
-        <menuitem id="studio-new-analysis" label="${newAnalysis}" type="MENU_ITEM" how="LAST_CHILD"
+        <!-- helix-item: the New item helix-plugin.json guards with analysis.design (CWBA-1116) -->
+        <menuitem id="studio-new-analysis" helix-item="studio-new-analysis" label="${newAnalysis}" type="MENU_ITEM" how="LAST_CHILD"
                   command="mantleXulHandler.openUrl('${newAnalysis}','${newAnalysis}','api/repos/analytics-studio/studio.new?type=analysis')"/>
       </menubar>
     </overlay>
