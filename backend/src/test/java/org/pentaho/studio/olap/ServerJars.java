@@ -18,7 +18,7 @@ import java.util.List;
  * Mondrian its properties and caches. A test class that closed its own loader left later test classes with classes
  * they could no longer load (NoClassDefFoundError), depending on the order the classes ran in.</p>
  */
-final class ServerJars {
+public final class ServerJars {
 
   private static ClassLoader loader;
   private static Driver driver;
@@ -27,7 +27,7 @@ final class ServerJars {
   }
 
   /** The loader, made on first use. */
-  static synchronized ClassLoader loader() throws Exception {
+  public static synchronized ClassLoader loader() throws Exception {
     if ( loader == null ) {
       String lib = System.getProperty( "pentaho.lib" );
       File[] jars = lib == null ? null : new File( lib ).listFiles( f -> f.getName().endsWith( ".jar" ) );
@@ -45,7 +45,7 @@ final class ServerJars {
   }
 
   /** Mondrian's olap4j driver from the server's jars. */
-  static synchronized Driver driver() throws Exception {
+  public static synchronized Driver driver() throws Exception {
     if ( driver == null ) {
       driver = (Driver) Class.forName( "mondrian.olap4j.MondrianOlap4jDriver", true, loader() ).getDeclaredConstructor()
         .newInstance();
@@ -58,7 +58,7 @@ final class ServerJars {
    * {@link #leave}. Mondrian's schemas, and what they've cached (level sizes, members), are dropped, so a test
    * class starts as it did with a loader of its own, whatever ran before it.
    */
-  static ClassLoader enter() throws Exception {
+  public static ClassLoader enter() throws Exception {
     ClassLoader before = Thread.currentThread().getContextClassLoader();
     Thread.currentThread().setContextClassLoader( loader() );
     Class<?> pool = Class.forName( "mondrian.rolap.RolapSchemaPool", true, loader() );
@@ -68,7 +68,7 @@ final class ServerJars {
     return before;
   }
 
-  static void leave( ClassLoader before ) {
+  public static void leave( ClassLoader before ) {
     Thread.currentThread().setContextClassLoader( before );
   }
 
@@ -77,7 +77,16 @@ final class ServerJars {
    * reads system properties once, when the shared loader first uses it, so a test sets the property itself and puts it
    * back when done.
    */
-  static boolean setMondrianFlag( String field, boolean value ) throws Exception {
+  /** Sets one of Mondrian's whole-number properties and returns what it was; see {@link #setMondrianFlag}. */
+  public static int setMondrianNumber( String field, int value ) throws Exception {
+    Object props = Class.forName( "mondrian.olap.MondrianProperties", true, loader() ).getMethod( "instance" ).invoke( null );
+    Object property = props.getClass().getField( field ).get( props );
+    int was = (Integer) property.getClass().getMethod( "get" ).invoke( property );
+    property.getClass().getMethod( "set", int.class ).invoke( property, value );
+    return was;
+  }
+
+  public static boolean setMondrianFlag( String field, boolean value ) throws Exception {
     Object props = Class.forName( "mondrian.olap.MondrianProperties", true, loader() ).getMethod( "instance" ).invoke( null );
     Object property = props.getClass().getField( field ).get( props );
     boolean was = (Boolean) property.getClass().getMethod( "get" ).invoke( property );

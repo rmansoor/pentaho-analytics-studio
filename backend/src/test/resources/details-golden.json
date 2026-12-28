@@ -938,7 +938,7 @@
     "at" : [ ],
     "rows" : [ 10, 20, 40, 50, 60, 80, 90, 100, 300, 500, 700 ],
     "lookups" : [ ],
-    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Calendar sales]\nWHERE Hierarchize([Calendar].[Year].Members)",
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Calendar sales]\nWHERE [Calendar].[Year].Members",
     "found" : [ ]
   }, {
     "name" : "a distinct count lists every buyer's row",
@@ -1835,11 +1835,11 @@
         },
         "exec" : {
           "build" : 1,
-          "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Country].Members) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
+          "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY [Markets].[Country].Members ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
           "totalsMdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}",
           "totals" : [ {
             "rows" : 0,
-            "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY Hierarchize([Markets].[Territory].Members) ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
+            "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY [Markets].[Territory].Members ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"
           }, {
             "rows" : "grand",
             "mdx" : "SELECT\n  NON EMPTY {[Measures].[Amount]} ON COLUMNS,\n  NON EMPTY {Ancestor([Markets].DefaultMember, [Markets].Levels(0))} ON ROWS\nFROM [Sales]\nWHERE {Except([Product].[Line].Members, /*@p:line*/{[Product].[Planes], [Product].[Ships]}/*@/p*/)}"

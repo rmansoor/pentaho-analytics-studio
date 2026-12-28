@@ -368,6 +368,14 @@ public class OlapResource {
     } catch ( NoDataAccess e ) {
       return Json.error( 403, e.getMessage() );
     } catch ( Exception e ) {
+      java.util.Optional<com.crosswalkdata.helix.analytics.QueryLimits.Exceeded> limit =
+        com.crosswalkdata.helix.analytics.QueryLimits.of( e );
+      if ( limit.isPresent() ) {
+        // not a fault: the view asks for more than the server computes; the page says what to change (CWBA-1226)
+        LOG.info( "MDX query stopped at a Mondrian result limit: " + rootMessage( e ) );
+        return Response.status( com.crosswalkdata.helix.analytics.QueryLimits.STATUS )
+          .type( jakarta.ws.rs.core.MediaType.APPLICATION_JSON_TYPE ).entity( limit.get().json() ).build();
+      }
       LOG.warn( "MDX query failed: " + e.getMessage() );
       return Json.error( 500, rootMessage( e ) );
     }

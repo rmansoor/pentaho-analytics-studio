@@ -40,6 +40,7 @@ import { CalcMeasureDialog, DerivedMeasureDialog, DrillThroughDialog, type Drill
 import { FieldList, LayoutPanel } from '@studio/common/analyzer/FieldPanels';
 import { PromptBar, PromptDialog } from './PromptBar';
 import { ChartTypeGrid } from './ChartTypeGrid';
+import { TooManyValues, isTooManyValues } from './TooManyValues';
 import { applyPrompts, changedValues, exportRequest, isPrompt, promptFilters, readPromptValues, writePromptValues, type MemberFilter, type PromptValues } from './prompts';
 import {
   addMeasure,
@@ -492,6 +493,8 @@ function Workspace({ file, spec, meta, initialMode }: { file: FileDoc; spec: Ana
                 </Empty>
               ) : result.buildError ? (
                 <ErrorBox error={result.buildError} />
+              ) : isTooManyValues(result.queryError) ? (
+                <TooManyValues size={result.queryError.size} rows={spec.rows} columns={spec.columns} />
               ) : result.queryError ? (
                 <ErrorBox error={result.queryError} />
               ) : result.model && result.model.rows.every((r) => r.kind !== 'data') ? (

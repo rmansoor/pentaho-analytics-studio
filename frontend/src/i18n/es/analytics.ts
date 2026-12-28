@@ -131,6 +131,12 @@ export const analytics: Shape<typeof en> = {
       'Un filtro de fecha es relativo a hoy, y puede que el cubo no tenga datos tan recientes. Edite el filtro y establezca una fecha «A fecha de», o use «Primeros / últimos N» para seguir los datos más recientes.',
     widen: 'Quite o amplíe un filtro para ver resultados.',
   },
+  tooMany: {
+    sized: 'Esta vista combina demasiados valores (unos {n}). Añada un filtro o mueva un campo a Filtros.',
+    unsized: 'Esta vista combina demasiados valores. Añada un filtro o mueva un campo a Filtros.',
+    rows: 'En filas: {fields}',
+    columns: 'En columnas: {fields}',
+  },
   files: { open: 'Abrir', saveAs: 'Guardar análisis como' },
   prompts: {
     region: 'Solicitudes',
