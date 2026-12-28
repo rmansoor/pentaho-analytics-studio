@@ -130,6 +130,12 @@ export const analytics: Shape<typeof en> = {
       '日期筛选器以今天为基准，而多维数据集可能没有这么新的数据。请编辑筛选器并设置“截至”日期，或使用“前 / 后 N 期”来跟随最新数据。',
     widen: '请移除或放宽筛选器以查看结果。',
   },
+  tooMany: {
+    sized: '此视图组合的值过多（约 {n} 个）。请添加筛选器，或将某个字段移到“筛选器”。',
+    unsized: '此视图组合的值过多。请添加筛选器，或将某个字段移到“筛选器”。',
+    rows: '行：{fields}',
+    columns: '列：{fields}',
+  },
   files: { open: '打开', saveAs: '将分析另存为' },
   prompts: {
     region: '提示',
