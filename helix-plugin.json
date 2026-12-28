@@ -30,7 +30,8 @@
       },
       "defaultRoles": [
         "Analyst"
-      ]
+      ],
+      "keepAccess": true
     },
     {
       "id": "analysis.design",
@@ -50,7 +51,8 @@
       },
       "defaultRoles": [
         "Analyst"
-      ]
+      ],
+      "keepAccess": true
     }
   ],
   "provides": {

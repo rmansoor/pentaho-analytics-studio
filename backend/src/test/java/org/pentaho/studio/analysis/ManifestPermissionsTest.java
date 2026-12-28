@@ -63,6 +63,14 @@ class ManifestPermissionsTest {
   }
 
   @Test
+  void bothKeepTheAccessPeopleHadToAnalyses() throws Exception {
+    // analyses were usable before these permissions existed: on an upgrade, the roles that could use content get them
+    for ( JsonNode p : manifest().path( "permissions" ) ) {
+      assertTrue( p.path( "keepAccess" ).asBoolean( false ), p.path( "id" ).asText() );
+    }
+  }
+
+  @Test
   void everyGuardNamesADeclaredPermissionAndFitsItsKind() throws Exception {
     JsonNode m = manifest();
     Set<String> declared = new HashSet<>();
