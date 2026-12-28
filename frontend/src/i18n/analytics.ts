@@ -137,12 +137,6 @@ export const en = {
       'A date filter is relative to today, and the cube may not have data that recent. Edit the filter and set an “As of” date, or use “First / last N” to follow the latest data.',
     widen: 'Remove or widen a filter to see results.',
   },
-  tooMany: {
-    sized: 'This view combines too many values (about {n}). Add a filter or move a field to Filters.',
-    unsized: 'This view combines too many values. Add a filter or move a field to Filters.',
-    rows: 'On rows: {fields}',
-    columns: 'On columns: {fields}',
-  },
   files: { open: 'Open', saveAs: 'Save analysis as' },
   prompts: {
     region: 'Prompts',
