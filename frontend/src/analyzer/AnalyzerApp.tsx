@@ -40,7 +40,7 @@ import { CalcMeasureDialog, DerivedMeasureDialog, DrillThroughDialog, type Drill
 import { FieldList, LayoutPanel } from '@studio/common/analyzer/FieldPanels';
 import { PromptBar, PromptDialog } from './PromptBar';
 import { ChartTypeGrid } from './ChartTypeGrid';
-import { TooManyValues, isTooManyValues } from './TooManyValues';
+import { TooManyValues, isTooManyValues } from '@studio/common/components/TooManyValues';
 import { applyPrompts, changedValues, exportRequest, isPrompt, promptFilters, readPromptValues, writePromptValues, type MemberFilter, type PromptValues } from './prompts';
 import {
   addMeasure,

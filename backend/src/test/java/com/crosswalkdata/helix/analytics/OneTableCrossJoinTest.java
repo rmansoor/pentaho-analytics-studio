@@ -99,11 +99,18 @@ class OneTableCrossJoinTest {
     "[Account Manager].[Account Manager]", "[Department].[Department]" };
 
   static JsonNode spec() throws Exception {
+    return spec( new String[ LEVELS.length ] );
+  }
+
+  /** The four fields on rows, each sorted by name as given (null: in the cube's order). */
+  static JsonNode spec( String[] sorts ) throws Exception {
     StringBuilder rows = new StringBuilder();
-    for ( String l : LEVELS ) {
+    for ( int i = 0; i < LEVELS.length; i++ ) {
+      String l = LEVELS[ i ];
       String h = l.substring( 0, l.indexOf( "]." ) + 1 );
       rows.append( rows.length() == 0 ? "" : "," ).append( "{\"level\":\"" ).append( l ).append( "\",\"hierarchy\":\"" )
-        .append( h ).append( "\",\"caption\":\"x\"}" );
+        .append( h ).append( "\",\"caption\":\"x\"" ).append( sorts[ i ] == null ? "" : ",\"sort\":\"" + sorts[ i ] + "\"" )
+        .append( "}" );
     }
     return Json.parse( "{\"version\":1,\"kind\":\"analysis\",\"title\":\"t\",\"catalog\":\"customers\",\"cube\":\"customers\","
       + "\"rows\":[" + rows + "],\"columns\":[],\"measures\":["
@@ -152,5 +159,46 @@ class OneTableCrossJoinTest {
     assertTrue( answer.path( "size" ).asLong() > 5_000_000L, answer.toString() );
     assertTrue( answer.path( "error" ).asText().startsWith( "This view combines too many values (about " ), answer.toString() );
     assertFalse( answer.toString().contains( "Mondrian" ), answer.toString() );
+  }
+
+  /** The phones of the answer's rows, in order. */
+  static java.util.List<String> phones( JsonNode answer ) {
+    java.util.List<String> out = new java.util.ArrayList<>();
+    answer.path( "rows" ).forEach( r -> out.add( r.path( 0 ).path( "c" ).asText() ) );
+    return out;
+  }
+
+  // CWBA-1227: a field sorted by name no longer keeps Mondrian from working out the rows in SQL
+  @Test
+  void aNearlyUniqueFieldSortedByNameStillComesBackInSql() throws Exception {
+    String[] sorts = { "DESC", null, null, "ASC" };
+    String mdx = SavedAnalysis.exec( spec( sorts ), new CubeModel( Json.parse( String.valueOf( resource().cube( "customers",
+      "customers" ).getEntity() ) ) ), LocalDate.of( 2026, 12, 28 ) ).path( "mdx" ).asText();
+    assertTrue( mdx.contains( "Order(CrossJoin(" ), mdx );
+    java.util.List<String> got = phones( Json.parse( query( mdx, 200 ) ) );
+    assertEquals( ROWS, got.size() );
+    java.util.List<String> want = new java.util.ArrayList<>( got );
+    want.sort( java.util.Comparator.reverseOrder() );
+    assertEquals( want, got, "phones by name, descending" );
+
+    // the same order as each field sorted on its own, which Mondrian could only work out in memory
+    String perField = "CrossJoin(CrossJoin(CrossJoin(Order(" + LEVELS[ 0 ] + ".Members, [Phone Primary].CurrentMember.Caption, DESC), "
+      + LEVELS[ 1 ] + ".Members), " + LEVELS[ 2 ] + ".Members), Order(" + LEVELS[ 3 ] + ".Members, [Department].CurrentMember"
+      + ".Caption, ASC))";
+    JsonNode limit = Json.parse( query( "SELECT NON EMPTY {[Measures].[Number of Employees]} ON COLUMNS, NON EMPTY " + perField
+      + " ON ROWS FROM [customers]", QueryLimits.STATUS ) );
+    assertEquals( QueryLimits.CODE, limit.path( "code" ).asText() );
+  }
+
+  @Test
+  void anUnsortedFieldBeforeASortedOneKeepsTheCubesOrder() throws Exception {
+    String mdx = SavedAnalysis.exec( spec( new String[] { null, null, null, "DESC" } ), new CubeModel( Json.parse( String.valueOf(
+      resource().cube( "customers", "customers" ).getEntity() ) ) ), LocalDate.of( 2026, 12, 28 ) ).path( "mdx" ).asText();
+    assertTrue( mdx.contains( "Rank([Phone Primary].CurrentMember" ), mdx );
+    java.util.List<String> got = phones( Json.parse( query( mdx, 200 ) ) );
+    java.util.List<String> want = new java.util.ArrayList<>( got );
+    want.sort( null );
+    assertEquals( ROWS, got.size() );
+    assertEquals( want, got, "phones in the cube's order" );
   }
 }

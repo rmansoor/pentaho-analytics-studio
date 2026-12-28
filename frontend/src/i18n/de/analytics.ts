@@ -131,12 +131,6 @@ export const analytics: Shape<typeof en> = {
       'Ein Datumsfilter bezieht sich auf heute, und der Cube enthält möglicherweise keine so aktuellen Daten. Bearbeiten Sie den Filter und legen Sie ein „Stand“-Datum fest, oder verwenden Sie „Erste / letzte N“, um den neuesten Daten zu folgen.',
     widen: 'Entfernen oder erweitern Sie einen Filter, um Ergebnisse zu sehen.',
   },
-  tooMany: {
-    sized: 'Diese Ansicht kombiniert zu viele Werte (etwa {n}). Fügen Sie einen Filter hinzu oder verschieben Sie ein Feld nach „Filter“.',
-    unsized: 'Diese Ansicht kombiniert zu viele Werte. Fügen Sie einen Filter hinzu oder verschieben Sie ein Feld nach „Filter“.',
-    rows: 'In den Zeilen: {fields}',
-    columns: 'In den Spalten: {fields}',
-  },
   files: { open: 'Öffnen', saveAs: 'Analyse speichern unter' },
   prompts: {
     region: 'Eingabeaufforderungen',
