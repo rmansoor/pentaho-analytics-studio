@@ -1,3 +1,6 @@
+/* SPDX-FileCopyrightText: 2026 CrossWalk Data
+ * SPDX-License-Identifier: LicenseRef-CrossWalk-Proprietary */
+
 import { expect, it } from 'vitest';
 import { analysisExec } from '@studio/common/analyzer/exec';
 import { levelIndex } from '@studio/common/analyzer/fields';

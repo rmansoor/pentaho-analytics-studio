@@ -1,3 +1,6 @@
+/* SPDX-FileCopyrightText: 2026 CrossWalk Data
+ * SPDX-License-Identifier: LicenseRef-CrossWalk-Proprietary */
+
 import { useMemo } from 'react';
 import { Select } from '@studio/common/components/ui';
 import { regionMapCountries } from '@studio/common/lib/geo';

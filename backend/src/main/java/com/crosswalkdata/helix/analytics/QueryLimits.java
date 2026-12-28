@@ -1,3 +1,6 @@
+/* SPDX-FileCopyrightText: 2026 CrossWalk Data
+ * SPDX-License-Identifier: LicenseRef-CrossWalk-Proprietary */
+
 package com.crosswalkdata.helix.analytics;
 
 import java.util.LinkedHashMap;

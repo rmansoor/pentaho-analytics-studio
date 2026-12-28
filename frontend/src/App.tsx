@@ -1,3 +1,6 @@
+/* SPDX-FileCopyrightText: 2026 CrossWalk Data
+ * SPDX-License-Identifier: LicenseRef-CrossWalk-Proprietary */
+
 import { lazy, Suspense } from 'react';
 import { KIND_META } from '@studio/common/components/AppHeader';
 import { HelixBar } from '@studio/common/components/HelixBar';

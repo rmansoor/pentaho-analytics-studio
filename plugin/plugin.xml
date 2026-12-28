@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 CrossWalk Data
+     SPDX-License-Identifier: LicenseRef-CrossWalk-Proprietary -->
 <!--
   Analytics Studio - OLAP analysis (Analyzer replacement) for Pentaho Server. Reports and dashboards are
   the separate studio-reporting and studio-dashboards plugins.
