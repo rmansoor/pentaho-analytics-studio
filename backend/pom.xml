@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 CrossWalk Data
+     SPDX-License-Identifier: LicenseRef-CrossWalk-Proprietary -->
 <!--
   Analytics Studio - server side (JAX-RS, OLAP/Mondrian) for the analytics-studio Pentaho Server plugin
   (Analysis). Reports and dashboards are separate plugins (studio-reporting, studio-dashboards); shared

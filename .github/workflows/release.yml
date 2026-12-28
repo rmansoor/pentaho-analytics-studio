@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 CrossWalk Data
+# SPDX-License-Identifier: LicenseRef-CrossWalk-Proprietary
 name: release
 
 # Cuts a release of analytics-studio (see RELEASING.md). Run it from master (Actions > release > Run workflow).
