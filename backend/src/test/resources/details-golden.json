@@ -333,7 +333,7 @@
     } ],
     "rows" : [ 20, 50, 80, 100, 300 ],
     "lookups" : [ ],
-    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE Intersect(Descendants([Markets].[EMEA], [Markets].[Country]), Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain]}, [Markets].[Country]))))",
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE Intersect(Descendants([Markets].[EMEA], [Markets].[Country]), Hierarchize({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain]}))",
     "found" : [ ]
   }, {
     "name" : "two territories, grand total",
@@ -825,7 +825,7 @@
     } ],
     "rows" : [ 10, 90 ],
     "lookups" : [ ],
-    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin(CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[NA]}, [Markets].[Country]))), {[Time].[2004]}), {Except([Product].[Line].Members, {[Product].[Cars]})})",
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin(CrossJoin(Hierarchize(Descendants([Markets].[NA], [Markets].[Country])), {[Time].[2004]}), {Except([Product].[Line].Members, {[Product].[Cars]})})",
     "found" : [ ]
   }, {
     "name" : "top 1 country within the other filters",
@@ -1189,7 +1189,7 @@
     "at" : [ ],
     "rows" : [ 10, 50, 80, 100, 300, 700 ],
     "lookups" : [ ],
-    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin(Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country]))), Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line]))))",
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin(Hierarchize({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}), Hierarchize({[Product].[Cars], [Product].[Planes]}))",
     "found" : [ ]
   }, {
     "name" : "a subtotal in the total column",
@@ -1273,7 +1273,7 @@
     } ],
     "rows" : [ 50, 80, 100, 300 ],
     "lookups" : [ ],
-    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin(Intersect(Descendants([Markets].[EMEA], [Markets].[Country]), Hierarchize(Intersect([Markets].[Country].Members, Descendants({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]}, [Markets].[Country])))), Hierarchize(Intersect([Product].[Line].Members, Descendants({[Product].[Cars], [Product].[Planes]}, [Product].[Line]))))",
+    "query" : "SELECT {[Measures].[Amount]} ON COLUMNS\nFROM [Sales]\nWHERE CrossJoin(Intersect(Descendants([Markets].[EMEA], [Markets].[Country]), Hierarchize({[Markets].[EMEA].[France], [Markets].[EMEA].[Spain], [Markets].[NA].[USA]})), Hierarchize({[Product].[Cars], [Product].[Planes]}))",
     "found" : [ ]
   } ],
   "exports" : [ {
