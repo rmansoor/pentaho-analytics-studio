@@ -16,10 +16,15 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.pentaho.studio.mdx.MdxBuilder;
 import org.olap4j.OlapConnection;
 import jakarta.ws.rs.core.Response;
 import org.pentaho.studio.mdx.CubeModel;
@@ -30,8 +35,9 @@ import org.pentaho.studio.util.Json;
 
 /**
  * CWBA-1226: four fields from one uploaded table on rows, with empty rows hidden. The cube is shaped as a dataset
- * publishes one CSV: every column its own shared dimension over the fact table. The full cross join is 72 million
- * combinations, over Mondrian's result limit; Mondrian must work out the rows that have data in SQL.
+ * publishes one CSV: every column its own shared dimension over the fact table, but for Country, which has a Region
+ * above it. The full cross join is 72 million combinations, over Mondrian's result limit; Mondrian must work out the
+ * rows that have data in SQL, also when a field is filtered.
  */
 class OneTableCrossJoinTest {
 
@@ -46,17 +52,18 @@ class OneTableCrossJoinTest {
   static void start() throws Exception {
     db = DriverManager.getConnection( URL, "sa", "" );
     try ( Statement s = db.createStatement() ) {
-      s.execute( "create table CUSTOMERS (PHONE varchar(20), COUNTRY varchar(20), MANAGER varchar(20), DEPARTMENT varchar(20), "
-        + "EMPLOYEES int, REVENUE double)" );
+      s.execute( "create table CUSTOMERS (PHONE varchar(20), REGION varchar(20), COUNTRY varchar(20), MANAGER varchar(20), "
+        + "DEPARTMENT varchar(20), EMPLOYEES int, REVENUE double)" );
     }
-    try ( PreparedStatement p = db.prepareStatement( "insert into CUSTOMERS values (?, ?, ?, ?, ?, ?)" ) ) {
+    try ( PreparedStatement p = db.prepareStatement( "insert into CUSTOMERS values (?, ?, ?, ?, ?, ?, ?)" ) ) {
       for ( int i = 0; i < ROWS; i++ ) {
         p.setString( 1, String.format( "555-%04d", i ) );
-        p.setString( 2, "C" + ( i % 40 ) );
-        p.setString( 3, "M" + ( i % 60 ) );
-        p.setString( 4, "D" + ( i % 25 ) );
-        p.setInt( 5, i );
-        p.setDouble( 6, i * 10.0 );
+        p.setString( 2, "R" + ( i % 40 % 4 ) );
+        p.setString( 3, "C" + ( i % 40 ) );
+        p.setString( 4, "M" + ( i % 60 ) );
+        p.setString( 5, "D" + ( i % 25 ) );
+        p.setInt( 6, i );
+        p.setDouble( 7, i * 10.0 );
         p.addBatch();
       }
       p.executeBatch();
@@ -66,7 +73,9 @@ class OneTableCrossJoinTest {
       { "Department", "DEPARTMENT" } };
     for ( String[] d : dims ) {
       x.append( "  <Dimension name=\"" ).append( d[ 0 ] ).append( "\">\n    <Hierarchy hasAll=\"true\">\n"
-        + "      <Table name=\"CUSTOMERS\"/>\n      <Level name=\"" ).append( d[ 0 ] )
+        + "      <Table name=\"CUSTOMERS\"/>\n" ).append( "COUNTRY".equals( d[ 1 ] )
+          ? "      <Level name=\"Region\" uniqueMembers=\"true\" column=\"REGION\" type=\"String\"/>\n" : "" )
+        .append( "      <Level name=\"" ).append( d[ 0 ] )
         .append( "\" uniqueMembers=\"false\" column=\"" ).append( d[ 1 ] ).append( "\" type=\"String\">\n      </Level>\n"
           + "    </Hierarchy>\n  </Dimension>\n" );
     }
@@ -107,6 +116,11 @@ class OneTableCrossJoinTest {
 
   /** The four fields on rows, each sorted by name as given (null: in the cube's order). */
   static JsonNode spec( String[] sorts ) throws Exception {
+    return spec( sorts, "" );
+  }
+
+  /** The four fields on rows, each sorted by name as given (null: in the cube's order), with these filters. */
+  static JsonNode spec( String[] sorts, String filters ) throws Exception {
     StringBuilder rows = new StringBuilder();
     for ( int i = 0; i < LEVELS.length; i++ ) {
       String l = LEVELS[ i ];
@@ -119,7 +133,7 @@ class OneTableCrossJoinTest {
       + "\"rows\":[" + rows + "],\"columns\":[],\"measures\":["
       + "{\"id\":\"e\",\"kind\":\"base\",\"base\":\"[Measures].[Number of Employees]\",\"caption\":\"Employees\"},"
       + "{\"id\":\"r\",\"kind\":\"base\",\"base\":\"[Measures].[Annual Revenue]\",\"caption\":\"Revenue\"}],"
-      + "\"filters\":[],\"view\":\"table\",\"options\":{\"showEmpty\":false}}" );
+      + "\"filters\":[" + filters + "],\"view\":\"table\",\"options\":{\"showEmpty\":false}}" );
   }
 
   /** Analytics Studio's olap endpoints on the test cube. */
@@ -147,6 +161,62 @@ class OneTableCrossJoinTest {
     assertTrue( mdx.contains( "NON EMPTY" ) && !mdx.contains( "Hierarchize" ), mdx );
     JsonNode answer = Json.parse( query( mdx, 200 ) );
     assertEquals( ROWS, answer.path( "rows" ).size(), answer.toString().substring( 0, 300 ) );
+  }
+
+  /** A members filter on Country at {@code level} keeping these members. */
+  static String countries( String level, String... members ) {
+    StringBuilder m = new StringBuilder();
+    for ( String u : members ) {
+      m.append( m.length() == 0 ? "" : "," ).append( "{\"u\":\"" ).append( u ).append( "\",\"c\":\"x\"}" );
+    }
+    return "{\"id\":\"f\",\"kind\":\"members\",\"mode\":\"include\",\"level\":\"" + level
+      + "\",\"hierarchy\":\"[Country]\",\"caption\":\"x\",\"members\":[" + m + "]}";
+  }
+
+  /**
+   * The rows of this spec, from the MDX the page makes for it as it is edited. A saved run's MDX keeps member filters
+   * as parameters for the run's values, which can be members of any level: those keep their Intersect.
+   */
+  static JsonNode run( JsonNode spec, String... expected ) throws Exception {
+    Response cube = resource().cube( "customers", "customers" );
+    assertEquals( 200, cube.getStatus(), String.valueOf( cube.getEntity() ) );
+    CubeModel model = new CubeModel( Json.parse( String.valueOf( cube.getEntity() ) ) );
+    String mdx = MdxBuilder.build( spec, "customers", l -> model.levels.containsKey( l ) ? model.levels.get( l ).depth : 0,
+      LocalDate.of( 2026, 12, 28 ), model, Json.MAPPER.createArrayNode() );
+    for ( String e : expected ) {
+      assertTrue( mdx.contains( e ), mdx );
+    }
+    return Json.parse( query( mdx, 200 ) ).path( "rows" );
+  }
+
+  /** The countries of these rows, in their order, each once. */
+  static List<String> countriesOf( JsonNode rows ) {
+    Set<String> out = new LinkedHashSet<>();
+    rows.forEach( r -> out.add( r.path( 1 ).path( "c" ).asText() ) );
+    return new ArrayList<>( out );
+  }
+
+  @Test
+  void countriesPickedFromTheShownLevelStillComeFromSql() throws Exception {
+    // picked out of order: the rows still come in the cube's order
+    JsonNode rows = run( spec( new String[ LEVELS.length ], countries( "[Country].[Country]", "[Country].[R1].[C5]",
+      "[Country].[R1].[C1]" ) ), "NON EMPTY Hierarchize(CrossJoin(CrossJoin(CrossJoin([Phone Primary].[Phone Primary].Members, "
+        + "{[Country].[R1].[C5], [Country].[R1].[C1]}), " );
+    assertEquals( 2 * ROWS / 40, rows.size() );
+    assertEquals( List.of( "C1", "C5" ), countriesOf( rows ) );
+    List<String> phones = new ArrayList<>();
+    rows.forEach( r -> phones.add( r.path( 0 ).path( "c" ).asText() ) );
+    assertEquals( phones.stream().sorted().toList(), phones );
+  }
+
+  @Test
+  void theCountriesOfOneRegionStillComeFromSql() throws Exception {
+    JsonNode rows = run( spec( new String[ LEVELS.length ], countries( "[Country].[Region]", "[Country].[R1]" ) ),
+      "Descendants([Country].[R1], [Country].[Country])" );
+    assertEquals( 10 * ROWS / 40, rows.size() );
+    List<String> each = countriesOf( rows );
+    assertEquals( 10, each.size(), each.toString() );
+    each.forEach( c -> assertEquals( 1, Integer.parseInt( c.substring( 1 ) ) % 4, each.toString() ) );
   }
 
   @Test
