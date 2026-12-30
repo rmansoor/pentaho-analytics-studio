@@ -104,6 +104,8 @@ function StartPicker({ onPick }: { onPick: (c: CubeRef, title: string) => void }
       <DataPicker
         inline
         open
+        // CWBA-1271: datasets and data sources in one list, so the user starts from whichever they want
+        oneList
         onClose={() => {}}
         kinds={['dataset', 'cube']}
         title={t('cubePicker.title')}
