@@ -8,7 +8,7 @@
 -->
 <plugin title="Analytics Studio" loader="DEFAULT" name="analytics-studio">
 
-  <lifecycle-listener class="org.pentaho.studio.analysis.AnalysisLifecycleListener"/>
+  <lifecycle-listener class="com.crosswalkdata.studio.analysis.AnalysisLifecycleListener"/>
 
   <static-paths>
     <static-path url="/analytics-studio/resources" localFolder="resources"/>

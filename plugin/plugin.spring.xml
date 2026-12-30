@@ -37,18 +37,18 @@
 
   <!-- REST API: /pentaho/plugin/analytics-studio/api/* -->
   <bean id="api" class="org.pentaho.platform.web.servlet.JAXRSPluginServlet"/>
-  <bean class="org.pentaho.studio.olap.OlapResource"/>
-  <bean class="org.pentaho.studio.analysis.SystemResource"/>
-  <bean class="org.pentaho.studio.analysis.FileResource"/>
-  <bean class="org.pentaho.studio.analysis.ExportResource"/>
+  <bean class="com.crosswalkdata.studio.olap.OlapResource"/>
+  <bean class="com.crosswalkdata.studio.analysis.SystemResource"/>
+  <bean class="com.crosswalkdata.studio.analysis.FileResource"/>
+  <bean class="com.crosswalkdata.studio.analysis.ExportResource"/>
 
   <!-- Scheduler / Run in background: the scheduler looks up "<extension>.backgroundExecution" -->
-  <bean id="xview.backgroundExecution" class="org.pentaho.studio.analysis.AnalysisBackgroundAction" scope="prototype"/>
+  <bean id="xview.backgroundExecution" class="com.crosswalkdata.studio.analysis.AnalysisBackgroundAction" scope="prototype"/>
 
   <!-- Cross-plugin table contract (studio-common PluginTables): dashboards run analyses through this. -->
-  <bean id="xview.tableData" class="org.pentaho.studio.analysis.AnalysisTableProvider" scope="singleton"/>
+  <bean id="xview.tableData" class="com.crosswalkdata.studio.analysis.AnalysisTableProvider" scope="singleton"/>
   <!-- Cross-plugin query contract (CWBA-140): one MDX query as POST olap/query runs it; studio-dashboards batches with it -->
-  <bean id="xview.query" class="org.pentaho.studio.olap.OlapQueryProvider" scope="singleton"/>
+  <bean id="xview.query" class="com.crosswalkdata.studio.olap.OlapQueryProvider" scope="singleton"/>
 
   <!-- Make .xview importable / exportable through the repository -->
   <bean class="org.pentaho.platform.engine.core.solution.ContentInfo">
