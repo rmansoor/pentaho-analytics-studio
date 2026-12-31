@@ -45,15 +45,28 @@ There are three ways to start:
 
 A new analysis first asks for its data, on a page called **New analysis**:
 
-1. Search with **Search data…**, or pick from the list. Datasets that publish a cube come first, then **All data**,
-   grouped by data source. Only data you may open is listed.
+1. Search with **Search data…**, or pick from the list. It is one list: datasets that publish a cube come first, then
+   the data sources (analysis models), grouped by data source. There is no Datasets / All data switch. Only data you
+   may open is listed.
 2. The panel on the right lists what you picked: its measures and levels.
 3. Choose **Start analysis**. The editor opens with an empty layout and the title "*<data>* analysis".
 
-![Choosing the data for a new analysis](images/analysis-new.png)
+![Choosing the data for a new analysis: datasets and data sources in one list](images/analysis-new.png)
 
 A dataset that isn't published yet says "Publish it in Datasets to use it here". A dataset whose last refresh failed
 says "The last refresh failed. It may show older data."
+
+Datasets you can open but can't analyse are listed under **Can't be used here**, each with the reason:
+
+| Reason | What it means | What to do |
+| --- | --- | --- |
+| "Nothing to analyse: its model has no measures." | The dataset's model has no measure, so it has no cube. | Add a measure in Datasets. |
+| "Row security: an analysis would show every row. Use it in a report." | The dataset has row rules. An analysis can't apply them, so it isn't offered. | Use it in a report: its row rules apply there. |
+| "Not offered for analysis." | The dataset doesn't publish a cube. | Change it in Datasets. |
+
+If you may change the dataset, the line has **Open in Datasets**. Everyone else reads "Ask the dataset's owner".
+
+![Can't be used here, as a user who can't change the datasets](images/analysis-cant-be-used.png)
 
 ## The editor
 
@@ -163,6 +176,9 @@ By default, rows and columns with no data are hidden. To show them, turn on **Sh
 By default the result updates after each change. To make several changes first, turn off **Auto refresh** (More actions)
 or **Refresh automatically after each change** (Report options). A **Refresh** button then runs the analysis when you are
 ready. This choice is saved with the analysis.
+
+While a change is still running, the table keeps the last complete result and the status bar shows a spinner. The rows
+and the totals change together when every answer is in, so a total never shows 0 or a blank on the way.
 
 ## Menus on the table
 
@@ -677,6 +693,7 @@ problem.
 | 'Calculated measure "*name*" has no formula' / 'Trend measure "*name*" is not configured' | A measure in the file is incomplete. | Edit or remove it. |
 | "Unknown measure: …" | A formula names a measure the cube doesn't have. | Use **Insert** to add names. |
 | "Result too large (*n* cells). Add filters or reduce the number of levels." | Over 250,000 cells. | Filter, or move a level to Filters. |
+| "This view combines too many values (about *n*). Add a filter or move a field to Filters." with the fields on rows and columns | The fields on rows or columns make more combinations than the server computes (its Mondrian result limit, often 5,000,000). The layout stays as it was. | Add a filter, move a field to Filters, or turn off **Show empty rows**. Four or more fields on rows usually run when empty rows are hidden. |
 | **Something went wrong** with details | The cube refused the query. | Read the details; undo the last change. |
 | **No data matches these filters** | Nothing left after the filters. | Widen or remove a filter. |
 | "A value in the link didn't match this analysis and was ignored" | A link named a member the prompt doesn't have. | Check the link. |
