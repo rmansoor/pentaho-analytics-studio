@@ -5,6 +5,7 @@ import { lazy, Suspense } from 'react';
 import { KIND_META } from '@studio/common/components/AppHeader';
 import { HelixBar } from '@studio/common/components/HelixBar';
 import { Spinner, Toaster } from '@studio/common/components/ui';
+import { useTextChange } from '@studio/common/lib/i18n';
 import { parseRoute, studioUrl } from '@studio/common/lib/route';
 import type { FileKind } from '@studio/common/lib/types';
 import { analyticsTexts as t } from './i18n/analytics';
@@ -26,6 +27,8 @@ export function App() {
 }
 
 function Launcher() {
+  // CWBA-1491: the intro names {product}, the brand, which may arrive after the first paint
+  useTextChange();
   return (
     <div className="mx-auto max-w-4xl px-6 py-12">
       <h1 className="text-3xl font-semibold tracking-tight text-ink">Analytics Studio</h1>
