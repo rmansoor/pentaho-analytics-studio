@@ -3,6 +3,7 @@
 
 package com.crosswalkdata.studio.olap;
 
+import com.crosswalkdata.platform.access.PlatformAccess;
 import com.crosswalkdata.studio.analysis.ServerTexts;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.ws.rs.Consumes;
@@ -34,8 +35,6 @@ import java.util.regex.Pattern;
 import org.olap4j.OlapException;
 import org.pentaho.platform.api.engine.IPentahoSession;
 import org.pentaho.platform.api.engine.PentahoAccessControlException;
-import org.pentaho.platform.engine.core.system.PentahoSessionHolder;
-import org.pentaho.platform.engine.core.system.PentahoSystem;
 import org.pentaho.platform.plugin.action.olap.IOlapService;
 import org.pentaho.platform.plugin.action.olap.IOlapServiceException;
 import org.pentaho.studio.common.NoDataAccess;
@@ -60,9 +59,9 @@ public class OlapResource {
   static final int MAX_CELLS = 250_000;
 
   protected IOlapService olap() {
-    IOlapService s = PentahoSystem.get( IOlapService.class, "IOlapService", PentahoSessionHolder.getSession() );
+    IOlapService s = PlatformAccess.get( IOlapService.class, "IOlapService", PlatformAccess.session() );
     if ( s == null ) {
-      s = PentahoSystem.get( IOlapService.class );
+      s = PlatformAccess.get( IOlapService.class );
     }
     if ( s == null ) {
       throw new IllegalStateException( "IOlapService is not available on this server" );
@@ -71,7 +70,7 @@ public class OlapResource {
   }
 
   protected IPentahoSession session() {
-    return PentahoSessionHolder.getSession();
+    return PlatformAccess.session();
   }
 
   /**
