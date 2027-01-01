@@ -89,3 +89,5 @@ Security:
 - **Totals:** subtotals, column totals and the grand total on screen are the cube's own values (studio-common `lib/totals.ts`). Ranks, running totals, shares of a measure that can't be added up, and trends over periods that are totalled away have none, so those cells are blank. The server's PDF, CSV and scheduled output show the same table (`PivotBuilder` in studio-common); an old stored query that can't be rebuilt gives plain rows and a note.
 - **Exports:** `.xlsx` and CSV are built in the browser, and PDF is rendered on the server. Japanese, Chinese and Korean text in PDFs uses the reader's own fonts, and Arabic, Hebrew and Indic scripts aren't supported.
 - **Platform:** no "apply calculated measure to data source".
+
+<!-- CWBA-1318 probe: docs-only change, do not merge -->
