@@ -30,6 +30,14 @@ cp "$ROOT/plugin/plugin.xml" "$ROOT/plugin/plugin.spring.xml" "$ROOT/plugin/sett
 # The New menu labels (overlay resource bundle: content/analytics-studio/resources/messages[_<lang>].properties, CWBA-54)
 cp "$ROOT"/plugin/resources/messages*.properties "$OUT/resources/"
 cp "$ROOT/backend/target/analytics-studio-backend.jar" "$COMMON_JAR" "$OUT/lib/"
+# CWBA-1287: platform-access ships once, in the server's WEB-INF/lib; a copy in the plugin's lib would load a second
+# PlatformBridge class. Fail when lib/ holds the jar, or any jar with its classes.
+for j in "$OUT"/lib/*.jar; do
+  case "$(basename "$j")" in platform-access*.jar) echo "ERROR: $j must not be bundled (platform-access is the server's)" >&2; exit 1;; esac
+  if unzip -Z1 "$j" | grep '^com/crosswalkdata/platform/access/' >/dev/null; then
+    echo "ERROR: $j holds com/crosswalkdata/platform/access (platform-access is the server's)" >&2; exit 1
+  fi
+done
 cp -R "$ROOT/frontend/dist/." "$OUT/resources/web/"
 # The plugin's manifest, so the server reads its permissions and what they guard (CWBA-1116), with this build's version
 # and the studio-common version it carries.

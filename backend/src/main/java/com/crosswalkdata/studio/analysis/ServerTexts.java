@@ -3,8 +3,8 @@
 
 package com.crosswalkdata.studio.analysis;
 
+import com.crosswalkdata.platform.access.PlatformAccess;
 import org.pentaho.platform.api.engine.IPentahoSession;
-import org.pentaho.platform.engine.core.system.PentahoSessionHolder;
 import org.pentaho.platform.util.messages.LocaleHelper;
 
 import java.util.Locale;
@@ -46,7 +46,7 @@ public final class ServerTexts {
    * order as studio-common's NoDataAccess, so every message of one answer is in one language.
    */
   static Locale language() {
-    IPentahoSession session = PentahoSessionHolder.getSession();
+    IPentahoSession session = PlatformAccess.session();
     Object chosen = session == null ? null : session.getAttribute( IPentahoSession.ATTRIBUTE_LOCALE_OVERRIDE );
     if ( chosen != null && !chosen.toString().isBlank() ) {
       return Locale.forLanguageTag( chosen.toString().trim().replace( '_', '-' ) );
